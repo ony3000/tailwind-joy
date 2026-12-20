@@ -60,3 +60,25 @@ parity("Radios", ["RadioGroup", "Radio"], async ({ page, both, compare }) => {
   await both((p) => p.getByLabel("Second").click());
   await compare("click");
 });
+parity("Sliders", ["Slider"], async ({ page, both, compare }) => {
+  await both((p) => p.keyboard.press("Tab"));
+  await compare("focus");
+  await both((p) => p.keyboard.press("ArrowRight"));
+  await compare("key");
+  await expect(page.getByLabel("Volume")).toHaveValue("26");
+  await both(async (p) => {
+    const box = (await p.getByLabel("Volume").locator("../..").boundingBox())!;
+    await p.mouse.move(box.x + box.width / 4, box.y + box.height / 2);
+    await p.mouse.down();
+    await p.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2, {
+      steps: 5,
+    });
+  });
+  await compare("dragging");
+  await both((p) => p.mouse.up());
+  await compare("commit");
+  expect((await page.evaluate(() => window.events)).at(-1)).toEqual([
+    "commit",
+    75,
+  ]);
+});

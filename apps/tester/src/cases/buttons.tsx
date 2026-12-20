@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   RadioGroup,
   Radio,
+  Slider,
   Divider,
   Button,
   IconButton,
@@ -170,6 +171,46 @@ export function Radios() {
         <Radio value="2" label="Second" variant="soft" />
       </RadioGroup>
       <Radio label="Standalone" disableIcon size="sm" />
+    </div>
+  );
+}
+
+export function Sliders() {
+  return (
+    <div className="column" style={{ width: 320, paddingTop: 18 }}>
+      <Slider
+        aria-label="Volume"
+        defaultValue={25}
+        valueLabelDisplay="auto"
+        name="volume"
+        onChange={(_, value, index) => record("change", value, index)}
+        onChangeCommitted={(_, value) => record("commit", value)}
+        marks={[
+          { value: 0, label: "Off" },
+          { value: 50, label: "Half" },
+          { value: 100, label: "Full" },
+        ]}
+      />
+      <Slider
+        size="sm"
+        defaultValue={[20, 60]}
+        color="danger"
+        variant="soft"
+        valueLabelDisplay="on"
+        getAriaLabel={(index) => (index ? "Max" : "Min")}
+        track="inverted"
+        style={{ marginTop: 30 }}
+      />
+      <Slider defaultValue={66} variant="outlined" size="lg" disabled />
+      <div style={{ height: 130 }}>
+        <Slider
+          orientation="vertical"
+          color="success"
+          defaultValue={40}
+          marks
+          step={20}
+        />
+      </div>
     </div>
   );
 }

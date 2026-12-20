@@ -32,3 +32,5 @@ export { default as RadioGroup } from "./components/RadioGroup.js";
 export type * from "./components/RadioGroupProps.js";
 export { default as Radio } from "./components/Radio.js";
 export type * from "./components/RadioProps.js";
+export { default as Slider } from "./components/Slider.js";
+export type * from "./components/SliderProps.js";
