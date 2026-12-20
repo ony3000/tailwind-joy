@@ -60,6 +60,19 @@ parity("Radios", ["RadioGroup", "Radio"], async ({ page, both, compare }) => {
   await both((p) => p.getByLabel("Second").click());
   await compare("click");
 });
+parity("Chips", ["Chip", "ChipDelete"], async ({ page, both, compare }) => {
+  await both((p) => p.getByRole("button", { name: "Action" }).click());
+  await compare("action");
+  await both((p) => p.getByLabel("Delete", { exact: true }).click());
+  await both((p) => p.keyboard.press("Delete"));
+  await compare("delete");
+  expect(await page.evaluate(() => window.events)).toEqual([
+    ["click"],
+    ["delete", "click"],
+    ["delete", "keydown"],
+  ]);
+});
+
 parity("Sliders", ["Slider"], async ({ page, both, compare }) => {
   await both((p) => p.keyboard.press("Tab"));
   await compare("focus");

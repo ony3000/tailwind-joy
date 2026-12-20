@@ -34,3 +34,7 @@ export { default as Radio } from "./components/Radio.js";
 export type * from "./components/RadioProps.js";
 export { default as Slider } from "./components/Slider.js";
 export type * from "./components/SliderProps.js";
+export { default as Chip } from "./components/Chip.js";
+export type * from "./components/ChipProps.js";
+export { default as ChipDelete } from "./components/ChipDelete.js";
+export type * from "./components/ChipDeleteProps.js";

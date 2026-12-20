@@ -2,6 +2,8 @@ import { useState } from "react";
 import {
   RadioGroup,
   Radio,
+  Chip,
+  ChipDelete,
   Slider,
   Divider,
   Button,
@@ -171,6 +173,42 @@ export function Radios() {
         <Radio value="2" label="Second" variant="soft" />
       </RadioGroup>
       <Radio label="Standalone" disableIcon size="sm" />
+    </div>
+  );
+}
+
+export function Chips() {
+  return (
+    <div className="row">
+      <Chip startDecorator={arrow}>Default</Chip>
+      <Chip
+        size="sm"
+        variant="outlined"
+        color="success"
+        onClick={() => record("click")}
+      >
+        Action
+      </Chip>
+      <Chip
+        size="lg"
+        variant="solid"
+        color="primary"
+        endDecorator={
+          <ChipDelete
+            aria-label="Delete"
+            onDelete={(e) => record("delete", e.type)}
+          />
+        }
+      >
+        Remove
+      </Chip>
+      <Chip
+        color="danger"
+        disabled
+        endDecorator={<ChipDelete aria-label="Disabled" />}
+      >
+        Disabled
+      </Chip>
     </div>
   );
 }
