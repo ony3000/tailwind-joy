@@ -1,5 +1,14 @@
 import { useState } from "react";
-import { Tabs, Tab, TabList, TabPanel } from "tailwind-joy";
+import {
+  Tabs,
+  Tab,
+  TabList,
+  TabPanel,
+  Stepper,
+  Step,
+  StepIndicator,
+  StepButton,
+} from "tailwind-joy";
 import { record } from "../render";
 
 export function TabSets() {
@@ -51,6 +60,72 @@ export function TabSets() {
           <Tab indicatorPlacement="top">Schedule</Tab>
         </TabList>
       </Tabs>
+    </div>
+  );
+}
+export function Steps() {
+  const [current, setCurrent] = useState(1);
+  return (
+    <div className="column">
+      <Stepper style={{ width: 440 }}>
+        {["Details", "Review", "Submit"].map((v, i) => (
+          <Step
+            key={v}
+            active={current === i}
+            completed={i < current}
+            disabled={i > current}
+            indicator={
+              <StepIndicator
+                variant={current === i ? "solid" : "outlined"}
+                color={i <= current ? "primary" : "neutral"}
+              >
+                {i + 1}
+              </StepIndicator>
+            }
+          >
+            <StepButton
+              onClick={() => {
+                setCurrent(i);
+                record("step", i);
+              }}
+            >
+              {v}
+            </StepButton>
+          </Step>
+        ))}
+      </Stepper>
+      <Stepper orientation="vertical" size="lg">
+        <Step>Queue</Step>
+        <Step
+          orientation="vertical"
+          indicator={<StepIndicator>2</StepIndicator>}
+        >
+          <StepButton>
+            Active<span>In progress</span>
+          </StepButton>
+        </Step>
+        <Step>Finished</Step>
+      </Stepper>
+      <Stepper size="sm" style={{ width: 420 }}>
+        <Step
+          orientation="vertical"
+          indicator={<StepIndicator color="success">A</StepIndicator>}
+        >
+          Select
+        </Step>
+        <Step
+          orientation="vertical"
+          indicator={<StepIndicator>B</StepIndicator>}
+        >
+          Edit
+        </Step>
+        <Step
+          orientation="vertical"
+          indicator={<StepIndicator>C</StepIndicator>}
+        >
+          Save
+        </Step>
+      </Stepper>
     </div>
   );
 }
