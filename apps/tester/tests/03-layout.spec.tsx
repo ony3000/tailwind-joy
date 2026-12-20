@@ -43,6 +43,23 @@ parity(
   },
 );
 
+parity("Tables", ["Table"], async ({ page, both, compare }) => {
+  await both((p) => p.getByText("Quantity 1").hover());
+  await compare("hover");
+  const header = page.getByRole("columnheader").first();
+  const panel = (await page.getByTestId("scroll").boundingBox())!;
+  await both((p) =>
+    p.getByTestId("scroll").evaluate((el) => {
+      el.scrollTop = 100;
+    }),
+  );
+  await compare("scroll");
+  expect((await header.boundingBox())!.y).toBe(panel.y);
+  const foot = (await page.getByText("Total").boundingBox())!;
+  expect(foot.y + foot.height).toBe(panel.y + panel.height);
+  await expect(header).toHaveCSS("position", "sticky");
+});
+
 parity(
   "ResponsiveValues",
   ["Grid", "Stack", "Container"],

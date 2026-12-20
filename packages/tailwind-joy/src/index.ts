@@ -54,3 +54,5 @@ export { default as Link } from "./components/Link.js";
 export type * from "./components/LinkProps.js";
 export { default as Breadcrumbs } from "./components/Breadcrumbs.js";
 export type * from "./components/BreadcrumbsProps.js";
+export { default as Table } from "./components/Table.js";
+export type * from "./components/TableProps.js";

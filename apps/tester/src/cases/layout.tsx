@@ -1,4 +1,5 @@
 import {
+  Table,
   Box,
   Container,
   Stack,
@@ -132,6 +133,51 @@ export function Content() {
           <span>Wide</span>
         </AspectRatio>
       </div>
+    </div>
+  );
+}
+
+export function Tables() {
+  return (
+    <div
+      style={{ height: 210, width: 500, overflow: "auto" }}
+      data-testid="scroll"
+    >
+      <Table
+        hoverRow
+        stripe="odd"
+        borderAxis="bothBetween"
+        stickyHeader
+        stickyFooter
+        noWrap
+      >
+        <caption>Order details</caption>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Unit</th>
+            <th>Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: 8 }, (_, i) => (
+            <tr key={i}>
+              <th scope="row">Row {i}</th>
+              <td>
+                <Typography>Quantity {i}</Typography>
+              </td>
+              <td>Long text here with number {i}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>Total</td>
+            <td>8</td>
+            <td>23</td>
+          </tr>
+        </tfoot>
+      </Table>
     </div>
   );
 }
