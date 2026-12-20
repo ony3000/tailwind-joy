@@ -5,7 +5,9 @@
   "license": "MIT",
   "author": "Hyeonjong <nianelo4@gmail.com>",
   "scripts": {
-    "build": "pnpm --filter tailwind-joy build"
+    "build": "pnpm --filter tailwind-joy build",
+    "test": "pnpm build && pnpm --filter tester test",
+    "typecheck": "pnpm build && pnpm --filter tester typecheck"
   },
   "devDependencies": {
     "prettier": "3.8.1"

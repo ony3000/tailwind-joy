@@ -2,7 +2,10 @@
   "name": "tester",
   "private": true,
   "type": "module",
-  "scripts": {},
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
   "devDependencies": {
     "@babel/runtime": "7.28.4",
     "@emotion/cache": "11.14.0",
