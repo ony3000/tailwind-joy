@@ -1,0 +1,127 @@
+.tj-AvatarGroup-root {
+  @apply flex;
+  --Avatar-ring: 0 0 0 var(--Avatar-ringSize)
+    var(--Avatar-ringColor, var(--joy-palette-background-surface));
+  --Avatar-marginInlineStart: var(--AvatarGroup-gap);
+  margin-inline-start: calc(-1 * var(--AvatarGroup-gap));
+}
+.tj-Avatar-root {
+  @apply relative flex items-center justify-center shrink-0 overflow-hidden select-none box-content;
+  --Icon-color: currentColor;
+  margin-inline-start: var(--Avatar-marginInlineStart);
+  box-shadow: var(--Avatar-ring);
+  line-height: 1;
+  border-radius: var(--Avatar-radius, 50%);
+  width: var(--Avatar-size, var(--tj-avatarSize));
+  height: var(--Avatar-size, var(--tj-avatarSize));
+  font-weight: var(--joy-fontWeight-md);
+}
+.tj-Avatar-root.tj-colorNeutral:not(.tj-variantSolid) {
+  --Icon-color: var(--joy-palette-text-icon);
+}
+.tj-AvatarGroup-root.tj-sizeSm {
+  --AvatarGroup-gap: -0.375rem;
+  --Avatar-ringSize: 2px;
+}
+.tj-Avatar-root.tj-sizeSm {
+  --tj-avatarSize: 2rem;
+  font-size: calc(var(--Avatar-size, var(--tj-avatarSize)) * 0.4375);
+}
+.tj-AvatarGroup-root.tj-sizeMd {
+  --AvatarGroup-gap: -0.5rem;
+  --Avatar-ringSize: 2px;
+}
+.tj-Avatar-root.tj-sizeMd {
+  --tj-avatarSize: 2.5rem;
+  font-size: calc(var(--Avatar-size, var(--tj-avatarSize)) * 0.4);
+}
+.tj-AvatarGroup-root.tj-sizeLg {
+  --AvatarGroup-gap: -0.625rem;
+  --Avatar-ringSize: 4px;
+}
+.tj-Avatar-root.tj-sizeLg {
+  --tj-avatarSize: 3rem;
+  font-size: calc(var(--Avatar-size, var(--tj-avatarSize)) * 0.375);
+  font-weight: var(--joy-fontWeight-lg);
+}
+.tj-Avatar-img {
+  @apply w-full h-full text-center object-cover text-transparent;
+  text-indent: 10000px;
+}
+.tj-Avatar-root .tj-Avatar-fallback {
+  width: 64%;
+  height: 64%;
+}
+
+.tj-Badge-root {
+  @apply relative inline-flex align-middle shrink-0;
+  --Badge-ringSize: 2px;
+  --Badge-ring: 0 0 0 var(--Badge-ringSize)
+    var(--Badge-ringColor, var(--joy-palette-background-surface));
+}
+.tj-Badge-root.tj-sizeSm {
+  --Badge-minHeight: 0.5rem;
+  --Badge-paddingX: 0.25rem;
+  --tj-badgeFont: var(--joy-fontSize-xs);
+}
+.tj-Badge-root.tj-sizeSm.tj-withContent {
+  --Badge-minHeight: 1rem;
+}
+.tj-Badge-root.tj-sizeMd {
+  --Badge-minHeight: 0.75rem;
+  --Badge-paddingX: 0.375rem;
+  --tj-badgeFont: var(--joy-fontSize-sm);
+}
+.tj-Badge-root.tj-sizeMd.tj-withContent {
+  --Badge-minHeight: 1.25rem;
+}
+.tj-Badge-root.tj-sizeLg {
+  --Badge-minHeight: 1rem;
+  --Badge-paddingX: 0.5rem;
+  --tj-badgeFont: var(--joy-fontSize-md);
+}
+.tj-Badge-root.tj-sizeLg.tj-withContent {
+  --Badge-minHeight: 1.5rem;
+}
+.tj-Badge-badge {
+  @apply inline-flex flex-wrap justify-center content-center items-center absolute box-border;
+  --tj-surfaceFallback: var(--joy-palette-background-surface);
+  --Icon-color: currentColor;
+  --Icon-fontSize: calc(1em * var(--joy-lineHeight-md));
+  box-shadow: var(--Badge-ring);
+  padding: 0 calc(var(--Badge-paddingX) - var(--variant-borderWidth, 0px));
+  min-height: var(--Badge-minHeight);
+  min-width: var(--Badge-minHeight);
+  border-radius: var(--Badge-radius, var(--Badge-minHeight));
+  z-index: var(--joy-zIndex-badge);
+  font-size: var(--tj-badgeFont);
+  font-weight: var(--joy-fontWeight-md);
+  line-height: var(--joy-lineHeight-md);
+  inset: var(--tj-badgeInset);
+  transform-origin: var(--tj-originX) var(--tj-originY);
+  transform: scale(var(--tj-badgeScale, 1)) translateX(var(--tj-translateX))
+    translateY(var(--tj-translateY));
+}
+.tj-Badge-badge.tj-invisible {
+  --tj-badgeScale: 0;
+}
+.tj-Badge-badge:is(.tj-anchorOriginTopRight, .tj-anchorOriginTopLeft) {
+  bottom: auto;
+  --tj-translateY: -50%;
+  --tj-originY: 0%;
+}
+.tj-Badge-badge:is(.tj-anchorOriginBottomRight, .tj-anchorOriginBottomLeft) {
+  top: auto;
+  --tj-translateY: 50%;
+  --tj-originY: 100%;
+}
+.tj-Badge-badge:is(.tj-anchorOriginTopRight, .tj-anchorOriginBottomRight) {
+  left: auto;
+  --tj-translateX: 50%;
+  --tj-originX: 100%;
+}
+.tj-Badge-badge:is(.tj-anchorOriginTopLeft, .tj-anchorOriginBottomLeft) {
+  right: auto;
+  --tj-translateX: -50%;
+  --tj-originX: 0%;
+}

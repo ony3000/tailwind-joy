@@ -1,4 +1,8 @@
+import { useState } from "react";
 import {
+  Avatar,
+  AvatarGroup,
+  Badge,
   Table,
   Box,
   Container,
@@ -132,6 +136,52 @@ export function Content() {
         <AspectRatio maxHeight={60} style={{ width: 240 }} variant="outlined">
           <span>Wide</span>
         </AspectRatio>
+      </div>
+    </div>
+  );
+}
+
+export function Avatars() {
+  const [bad, setBad] = useState(false);
+  return (
+    <div className="column">
+      <AvatarGroup size="sm" color="primary">
+        <Avatar>A</Avatar>
+        <Avatar>B</Avatar>
+        <Avatar variant="outlined" color="danger">
+          C
+        </Avatar>
+        <Avatar />
+      </AvatarGroup>
+      <div className="row">
+        <Avatar
+          size="lg"
+          onClick={() => setBad(true)}
+          alt="Taylor"
+          src={
+            bad
+              ? "/missing.png"
+              : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect width='12' height='12' fill='teal'/%3E%3C/svg%3E"
+          }
+        />
+        <Badge badgeContent={bad ? 2 : 103} color="danger" badgeInset="4px 2px">
+          <Avatar>J</Avatar>
+        </Badge>
+        <Badge badgeContent={0}>
+          <Avatar>S</Avatar>
+        </Badge>
+        <Badge
+          badgeContent={0}
+          showZero
+          variant="soft"
+          size="lg"
+          anchorOrigin={{ horizontal: "left", vertical: "bottom" }}
+        >
+          <Avatar>Q</Avatar>
+        </Badge>
+        <Badge variant="outlined" size="sm" color="warning">
+          <Avatar>T</Avatar>
+        </Badge>
       </div>
     </div>
   );

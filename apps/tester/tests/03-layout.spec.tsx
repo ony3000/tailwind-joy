@@ -43,6 +43,17 @@ parity(
   },
 );
 
+parity(
+  "Avatars",
+  ["AvatarGroup", "Avatar", "Badge"],
+  async ({ page, both, compare }) => {
+    await expect(page.getByText("99+")).toHaveCount(1);
+    await both((p) => p.getByAltText("Taylor").click());
+    await both((p) => p.getByText("T", { exact: true }).nth(1).waitFor());
+    await compare("fallback");
+    await expect(page.getByText("2", { exact: true })).toBeVisible();
+  },
+);
 parity("Tables", ["Table"], async ({ page, both, compare }) => {
   await both((p) => p.getByText("Quantity 1").hover());
   await compare("hover");
