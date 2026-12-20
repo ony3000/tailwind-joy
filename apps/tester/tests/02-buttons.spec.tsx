@@ -50,3 +50,13 @@ parity(
     ]);
   },
 );
+
+parity("Radios", ["RadioGroup", "Radio"], async ({ page, both, compare }) => {
+  await both((p) => p.keyboard.press("Tab"));
+  await compare("focus");
+  await both((p) => p.keyboard.press("ArrowDown"));
+  await expect(page.getByLabel("Large")).toBeChecked();
+  await compare("arrow");
+  await both((p) => p.getByLabel("Second").click());
+  await compare("click");
+});

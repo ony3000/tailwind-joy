@@ -1,5 +1,7 @@
 import { useState } from "react";
 import {
+  RadioGroup,
+  Radio,
   Divider,
   Button,
   IconButton,
@@ -138,6 +140,36 @@ export function Groups() {
         <Button value="b">Beta</Button>
         <Button value="c">Gamma</Button>
       </ToggleButtonGroup>
+    </div>
+  );
+}
+
+export function Radios() {
+  const [value, setValue] = useState("small");
+  return (
+    <div className="column">
+      <RadioGroup
+        name="size"
+        value={value}
+        onChange={(e) => {
+          setValue(e.target.value);
+          record(e.target.value);
+        }}
+      >
+        <Radio value="small" label="Small" />
+        <Radio value="medium" label="Medium" disabled />
+        <Radio value="large" label="Large" />
+      </RadioGroup>
+      <RadioGroup
+        orientation="horizontal"
+        defaultValue="1"
+        name="level"
+        size="lg"
+      >
+        <Radio value="1" label="First" variant="solid" color="success" />
+        <Radio value="2" label="Second" variant="soft" />
+      </RadioGroup>
+      <Radio label="Standalone" disableIcon size="sm" />
     </div>
   );
 }
