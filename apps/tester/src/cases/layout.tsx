@@ -1,4 +1,16 @@
-import { Box, Container, Stack, Grid, Divider } from "tailwind-joy";
+import {
+  Box,
+  Container,
+  Stack,
+  Grid,
+  Divider,
+  Sheet,
+  AspectRatio,
+  Link,
+  Breadcrumbs,
+  Typography,
+  Button,
+} from "tailwind-joy";
 import { record } from "../render";
 
 export function Layout() {
@@ -56,6 +68,71 @@ export function Layout() {
         </Container>
       </Box>
     </Container>
+  );
+}
+
+export function Content() {
+  return (
+    <div className="column">
+      <Breadcrumbs aria-label="Navigation" size="sm" separator=">">
+        <Link href="#home" onClick={() => record("home")}>
+          Home
+        </Link>
+        <Link href="#docs" color="neutral" underline="always">
+          Docs
+        </Link>
+        <Typography>Current</Typography>
+      </Breadcrumbs>
+      <div className="row">
+        <Link
+          level="title-lg"
+          variant="soft"
+          color="danger"
+          startDecorator="!"
+          endDecorator="?"
+        >
+          Message
+        </Link>
+        <Link disabled>Disabled</Link>
+        <Link color="success" underline="none">
+          Green
+        </Link>
+      </div>
+      <div className="row">
+        <Sheet component="section" style={{ padding: 12 }}>
+          Plain
+        </Sheet>
+        <Sheet variant="outlined" style={{ padding: 12 }}>
+          Border
+        </Sheet>
+        <Sheet
+          color="primary"
+          variant="solid"
+          invertedColors
+          style={{ padding: 12 }}
+        >
+          <Typography>Inverse</Typography>
+          <Button variant="soft">Read</Button>
+        </Sheet>
+        <Sheet
+          color="success"
+          variant="soft"
+          invertedColors
+          style={{ padding: 12 }}
+        >
+          <Typography>Inverse</Typography>
+          <Button>Save</Button>
+        </Sheet>
+      </div>
+      <div className="row">
+        <AspectRatio ratio="4/3" style={{ width: 160 }}>
+          <div>Picture</div>
+        </AspectRatio>
+        <AspectRatio maxHeight={60} style={{ width: 240 }} variant="outlined">
+          <span>Wide</span>
+        </AspectRatio>
+      </div>
+    </div>
   );
 }
 

@@ -27,6 +27,23 @@ parity(
 );
 
 parity(
+  "Content",
+  ["Sheet", "AspectRatio", "Link", "Breadcrumbs"],
+  async ({ page, both, compare }) => {
+    await expect(
+      page.getByRole("navigation").getByRole("listitem"),
+    ).toHaveCount(3);
+    await expect(page.getByText("Picture")).toHaveCSS("height", "120px");
+    await expect(page.locator("section")).toHaveText("Plain");
+    await both((p) => p.keyboard.press("Tab"));
+    await compare("focus");
+    await both((p) => p.getByRole("link", { name: "Home" }).click());
+    await compare("navigate");
+    expect(page.url()).toMatch(/#home$/);
+  },
+);
+
+parity(
   "ResponsiveValues",
   ["Grid", "Stack", "Container"],
   async ({ both, compare }) => {
