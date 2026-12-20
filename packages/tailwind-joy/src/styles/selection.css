@@ -1,0 +1,194 @@
+.tj-listScope {
+  --NestedList-marginRight: 0px;
+  --NestedList-marginLeft: 0px;
+  --NestedListItem-paddingLeft: var(--ListItem-paddingX);
+  --ListItemButton-marginBlock: 0px;
+  --ListItemButton-marginInline: 0px;
+  --ListItem-marginBlock: 0px;
+  --ListItem-marginInline: 0px;
+}
+.tj-List-root:is(.tj-Select-listbox) {
+  @apply overflow-auto;
+  --focus-outline-offset: calc(var(--joy-focus-thickness) * -1);
+  --tj-surfaceFallback: var(--joy-palette-background-popup);
+  --ListItem-stickyBackground: var(--tj-variantBg, var(--tj-surfaceFallback));
+  --ListItem-stickyTop: calc(var(--List-padding, var(--ListDivider-gap)) * -1);
+  border-radius: var(--List-radius, var(--joy-radius-sm));
+  box-shadow: var(--joy-shadow-md);
+  z-index: var(--unstable_popup-zIndex, var(--joy-zIndex-popup));
+}
+.tj-Select-listbox {
+  min-width: max-content;
+  max-height: 44vh;
+  outline: 0;
+}
+.tj-Select-root {
+  @apply box-border relative flex items-center cursor-pointer;
+  --Select-radius: var(--joy-radius-sm);
+  --Select-gap: 0.5rem;
+  --Select-placeholderOpacity: 0.64;
+  --Select-decoratorColor: var(--joy-palette-text-icon);
+  --Select-focusedThickness: var(--joy-focus-thickness);
+  --Select-focusedHighlight: var(--joy-palette-focusVisible);
+  --Select-indicatorColor: var(--joy-palette-text-tertiary);
+  --Select-decoratorChildOffset: min(
+    calc(
+      var(--Select-paddingInline) -
+        (
+          var(--Select-minHeight) - 2 * var(--variant-borderWidth) -
+            var(--Select-decoratorChildHeight)
+        ) /
+        2
+    ),
+    var(--Select-paddingInline)
+  );
+  --_Select-paddingBlock: max(
+    (
+        var(--Select-minHeight) - 2 * var(--variant-borderWidth) -
+          var(--Select-decoratorChildHeight)
+      ) /
+      2,
+    0px
+  );
+  --Select-decoratorChildRadius: max(
+    var(--Select-radius) - var(--variant-borderWidth) -
+      var(--_Select-paddingBlock),
+    min(
+      var(--_Select-paddingBlock) + var(--variant-borderWidth),
+      var(--Select-radius) / 2
+    )
+  );
+  --Button-minHeight: var(--Select-decoratorChildHeight);
+  --Button-paddingBlock: 0px;
+  --IconButton-size: var(--Select-decoratorChildHeight);
+  --Button-radius: var(--Select-decoratorChildRadius);
+  --IconButton-radius: var(--Select-decoratorChildRadius);
+  --Icon-fontSize: var(--joy-fontSize-xl2);
+  --tj-surfaceFallback: var(--joy-palette-background-surface);
+  min-width: 0;
+  min-height: var(--Select-minHeight);
+  border-radius: var(--Select-radius);
+  padding-inline: var(--Select-paddingInline);
+  line-height: var(--joy-lineHeight-md);
+}
+.tj-Select-root:not(.tj-variantPlain) {
+  box-shadow: var(--joy-shadow-xs);
+}
+.tj-Select-root.tj-sizeSm {
+  --Select-minHeight: 2rem;
+  --Select-paddingInline: 0.5rem;
+  --Select-decoratorChildHeight: min(1.5rem, var(--Select-minHeight));
+  --Icon-fontSize: var(--joy-fontSize-xl);
+  padding-block: 2px;
+  font-size: var(--joy-fontSize-sm);
+}
+.tj-Select-root.tj-sizeMd {
+  --Select-minHeight: 2.25rem;
+  --Select-paddingInline: 0.75rem;
+  --Select-decoratorChildHeight: min(1.75rem, var(--Select-minHeight));
+  padding-block: 3px;
+  font-size: var(--joy-fontSize-md);
+}
+.tj-Select-root.tj-sizeLg {
+  --Select-minHeight: 2.75rem;
+  --Select-paddingInline: 1rem;
+  --Select-decoratorChildHeight: min(2.375rem, var(--Select-minHeight));
+  padding-block: 4px;
+  font-size: var(--joy-fontSize-lg);
+}
+.tj-Select-root::before {
+  @apply absolute block box-border pointer-events-none;
+  content: "";
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  margin: calc(var(--variant-borderWidth) * -1);
+}
+.tj-Select-root.tj-focusVisible::before {
+  box-shadow: inset 0 0 0 var(--Select-focusedThickness)
+    var(--Select-focusedHighlight);
+}
+.tj-Select-root:is(.tj-focusVisible, .tj-variantSoft, .tj-variantSolid) {
+  --Select-indicatorColor: var(--tj-variantColor);
+}
+.tj-Select-root:hover {
+  color: var(--tj-variantHoverColor, var(--tj-variantColor));
+  background-color: var(--tj-variantHoverBg);
+}
+.tj-Select-root.tj-disabled {
+  @apply pointer-events-none cursor-default;
+  --Select-indicatorColor: inherit;
+  --Icon-color: currentColor;
+  color: var(--tj-variantDisabledColor);
+  border-color: var(--tj-variantDisabledBorder, currentColor);
+  background-color: var(--tj-variantDisabledBg, var(--tj-surfaceFallback));
+}
+.tj-Select-root > input[aria-hidden="true"] {
+  all: revert;
+}
+.tj-Select-button {
+  @apply self-stretch flex items-center flex-1 cursor-pointer overflow-hidden whitespace-nowrap;
+  border: 0;
+  outline: 0;
+  background: none;
+  padding: 0;
+  font-size: inherit;
+  font-family: inherit;
+  line-height: normal;
+  font-weight: normal;
+  color: inherit;
+}
+.tj-Select-button.tj-placeholder {
+  opacity: var(--Select-placeholderOpacity);
+}
+.tj-Select-button::before {
+  @apply absolute block;
+  content: "";
+  inset: calc(-1 * var(--variant-borderWidth));
+  border-radius: var(--Select-radius);
+}
+.tj-Select-startDecorator,
+.tj-Select-endDecorator,
+.tj-Select-indicator {
+  display: inherit;
+  align-items: center;
+}
+.tj-Select-startDecorator {
+  --Button-margin: 0 0 0 calc(var(--Select-decoratorChildOffset) * -1);
+  --IconButton-margin: var(--Button-margin);
+  --Icon-margin: 0 0 0 calc(var(--Select-paddingInline) / -4);
+  color: var(--Select-decoratorColor);
+  margin-inline-end: var(--Select-gap);
+}
+.tj-Select-endDecorator {
+  --Button-margin: 0 calc(var(--Select-decoratorChildOffset) * -1) 0 0;
+  --IconButton-margin: var(--Button-margin);
+  --Icon-margin: 0 calc(var(--Select-paddingInline) / -4) 0 0;
+  color: var(--Select-decoratorColor);
+  margin-inline-start: var(--Select-gap);
+}
+.tj-Select-indicator {
+  --Icon-color: currentColor;
+  margin-inline-start: var(--Select-gap);
+  margin-inline-end: calc(var(--Select-paddingInline) / -4);
+}
+.tj-Select-root.tj-sizeSm .tj-Select-indicator {
+  --Icon-fontSize: var(--joy-fontSize-lg);
+}
+.tj-Select-root.tj-sizeMd .tj-Select-indicator {
+  --Icon-fontSize: var(--joy-fontSize-xl);
+}
+.tj-Select-root.tj-colorNeutral:not(
+    .tj-variantSolid,
+    .tj-disabled,
+    .tj-expanded
+  )
+  > .tj-Select-indicator {
+  --Icon-color: var(--joy-palette-text-icon);
+}
+.tj-Select-endDecorator + .tj-Select-indicator {
+  margin-inline-start: calc(var(--Select-gap) / 2);
+}
+.tj-Option-root.tj-highlighted:not([aria-selected="true"]) {
+  background-color: var(--tj-variantHoverBg);
+}

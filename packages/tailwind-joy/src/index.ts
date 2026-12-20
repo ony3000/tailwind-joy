@@ -88,3 +88,7 @@ export { default as AccordionSummary } from "./components/AccordionSummary.js";
 export type * from "./components/AccordionSummaryProps.js";
 export { default as AccordionDetails } from "./components/AccordionDetails.js";
 export type * from "./components/AccordionDetailsProps.js";
+export { default as Select } from "./components/Select.js";
+export type * from "./components/SelectProps.js";
+export { default as Option } from "./components/Option.js";
+export type * from "./components/OptionProps.js";
