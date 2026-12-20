@@ -108,3 +108,11 @@ export { default as AutocompleteOption } from "./components/AutocompleteOption.j
 export type * from "./components/AutocompleteOptionProps.js";
 export { default as Autocomplete } from "./components/Autocomplete.js";
 export type * from "./components/AutocompleteProps.js";
+export { default as Tabs } from "./components/Tabs.js";
+export type * from "./components/TabsProps.js";
+export { default as TabList } from "./components/TabList.js";
+export type * from "./components/TabListProps.js";
+export { default as Tab } from "./components/Tab.js";
+export type * from "./components/TabProps.js";
+export { default as TabPanel } from "./components/TabPanel.js";
+export type * from "./components/TabPanelProps.js";
