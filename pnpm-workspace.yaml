@@ -2,7 +2,4 @@ packages:
   - apps/*
   - packages/*
 onlyBuiltDependencies:
-  - '@biomejs/biome'
-  - core-js
-  - core-js-pure
   - esbuild

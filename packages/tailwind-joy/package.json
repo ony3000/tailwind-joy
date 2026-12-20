@@ -20,48 +20,20 @@
   "files": [
     "dist"
   ],
-  "exports": {
-    ".": null,
-    "./components": {
-      "import": "./dist/components.js",
-      "require": "./dist/components.cjs"
-    },
-    "./theme-extension.css": "./dist/theme-extension.css",
-    "./tw-extension": {
-      "import": "./dist/tw-extension.js",
-      "require": "./dist/tw-extension.cjs"
-    },
-    "./utils": {
-      "import": "./dist/utils.js",
-      "require": "./dist/utils.cjs"
-    }
-  },
-  "scripts": {
-    "build": "vite build && pnpm dts",
-    "clean": "rm -rf dist/ && rm -rf .cache/",
-    "dts": "tsc -p tsconfig.build.json && node scripts/copyDeclaration.mjs && cp -r .cache/types/* dist/",
-    "make": "node commands/makeComponent.mjs",
-    "preview": "vite build --minify=false && pnpm dts"
-  },
+  "exports": {},
+  "scripts": {},
   "dependencies": {
-    "clsx": "2.1.1",
-    "react-icons": "5.2.1",
-    "tailwind-merge": "2.3.0"
+    "react-icons": "5.7.0"
   },
   "devDependencies": {
-    "@types/react": "18.2.79",
-    "@vitejs/plugin-react": "4.3.4",
-    "commander": "12.1.0",
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
-    "tailwindcss": "3.4.4",
-    "typescript": "5.8.2",
-    "vite": "6.1.0"
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "tailwindcss": "4.3.0"
   },
   "peerDependencies": {
-    "react": "^18",
-    "react-dom": "^18",
-    "tailwindcss": "^3.4 || >=4.0.4"
+    "react": "^19",
+    "react-dom": "^19",
+    "tailwindcss": "^4"
   },
-  "packageManager": "pnpm@10.6.3"
+  "packageManager": "pnpm@10.14.0"
 }
