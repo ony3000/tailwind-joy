@@ -23,12 +23,19 @@
   "exports": {},
   "scripts": {},
   "dependencies": {
+    "@mui/types": "7.4.11",
+    "@mui/utils": "7.3.7",
+    "@popperjs/core": "2.11.8",
+    "clsx": "2.1.1",
     "react-icons": "5.7.0"
   },
   "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "tailwindcss": "4.3.0"
+    "tailwindcss": "4.3.0",
+    "typescript": "5.9.3"
   },
   "peerDependencies": {
     "react": "^19",

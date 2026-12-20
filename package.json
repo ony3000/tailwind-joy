@@ -5,6 +5,8 @@
   "license": "MIT",
   "author": "Hyeonjong <nianelo4@gmail.com>",
   "scripts": {},
-  "devDependencies": {},
+  "devDependencies": {
+    "prettier": "3.8.1"
+  },
   "packageManager": "pnpm@10.14.0"
 }
