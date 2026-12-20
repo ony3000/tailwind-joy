@@ -7,6 +7,7 @@
   "scripts": {
     "build": "pnpm --filter tailwind-joy build",
     "test": "pnpm build && pnpm --filter tester test --reporter=list,./coverage.mjs",
+    "test:package": "pnpm build && pnpm --filter tester test:package",
     "typecheck": "pnpm build && pnpm --filter tester typecheck"
   },
   "devDependencies": {

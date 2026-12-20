@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
+    "test:package": "node package-smoke.mjs",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
