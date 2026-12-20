@@ -62,3 +62,7 @@ export { default as Avatar } from "./components/Avatar.js";
 export type * from "./components/AvatarProps.js";
 export { default as Badge } from "./components/Badge.js";
 export type * from "./components/BadgeProps.js";
+export { default as LinearProgress } from "./components/LinearProgress.js";
+export type * from "./components/LinearProgressProps.js";
+export { default as Skeleton } from "./components/Skeleton.js";
+export type * from "./components/SkeletonProps.js";

@@ -54,6 +54,20 @@ parity(
     await expect(page.getByText("2", { exact: true })).toBeVisible();
   },
 );
+parity(
+  "Loading",
+  ["Skeleton", "LinearProgress"],
+  async ({ page, both, compare }) => {
+    await expect(page.getByText("Revealed")).toBeHidden();
+    await both((p) => p.getByRole("button", { name: "Load" }).click());
+    await compare("loaded");
+    await expect(page.getByRole("progressbar").nth(1)).toHaveAttribute(
+      "aria-valuenow",
+      "100",
+    );
+    await expect(page.getByText("Revealed")).toBeVisible();
+  },
+);
 parity("Tables", ["Table"], async ({ page, both, compare }) => {
   await both((p) => p.getByText("Quantity 1").hover());
   await compare("hover");

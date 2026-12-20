@@ -1,0 +1,84 @@
+@keyframes tj-progress {
+  0%,
+  100% {
+    left: var(--_LinearProgress-progressInset);
+    width: var(--LinearProgress-progressMinWidth);
+  }
+  25%,
+  75% {
+    width: var(--LinearProgress-progressMaxWidth);
+  }
+  50% {
+    left: var(--_LinearProgress-progressLeft);
+    width: var(--LinearProgress-progressMinWidth);
+  }
+}
+.tj-LinearProgress-root {
+  @apply relative flex justify-center items-center flex-1 box-border;
+  --LinearProgress-radius: var(--LinearProgress-thickness);
+  --LinearProgress-progressThickness: var(--LinearProgress-thickness);
+  --LinearProgress-progressRadius: max(
+    var(--LinearProgress-radius) - var(--_LinearProgress-padding),
+    min(var(--_LinearProgress-padding) / 2, var(--LinearProgress-radius) / 2)
+  );
+  --_LinearProgress-padding: max(
+    (
+        var(--LinearProgress-thickness) - 2 * var(--variant-borderWidth, 0px) -
+          var(--LinearProgress-progressThickness)
+      ) /
+      2,
+    0px
+  );
+  min-block-size: var(--LinearProgress-thickness);
+  border-radius: var(--LinearProgress-radius);
+  padding: var(--_LinearProgress-padding);
+}
+.tj-LinearProgress-root.tj-sizeSm {
+  --LinearProgress-thickness: 4px;
+}
+.tj-LinearProgress-root.tj-sizeMd {
+  --LinearProgress-thickness: 6px;
+}
+.tj-LinearProgress-root.tj-sizeLg {
+  --LinearProgress-thickness: 8px;
+}
+.tj-LinearProgress-root.tj-variantSoft {
+  background-color: var(--variant-softBg, var(--joy-palette-neutral-softBg));
+  color: var(--tj-solidBg);
+}
+.tj-LinearProgress-root.tj-variantSolid {
+  background-color: var(--tj-softHoverBg);
+  color: var(--tj-solidBg);
+}
+.tj-LinearProgress-root::before {
+  @apply block absolute bg-current text-inherit;
+  content: "";
+  box-sizing: inherit;
+  block-size: var(--LinearProgress-progressThickness);
+  border-radius: var(--LinearProgress-progressRadius);
+}
+.tj-LinearProgress-root.tj-determinate::before {
+  left: var(--_LinearProgress-padding);
+  inline-size: calc(
+    var(--LinearProgress-percent) * 1% - 2 * var(--_LinearProgress-padding)
+  );
+}
+.tj-LinearProgress-root:not(.tj-determinate)::before {
+  --LinearProgress-progressMinWidth: calc(
+    var(--LinearProgress-percent) * 1% / 2
+  );
+  --LinearProgress-progressMaxWidth: calc(var(--LinearProgress-percent) * 1%);
+  --_LinearProgress-progressLeft: calc(
+    100% - var(--LinearProgress-progressMinWidth) -
+      var(--_LinearProgress-progressInset)
+  );
+  --_LinearProgress-progressInset: calc(
+    var(--LinearProgress-thickness) / 2 -
+      var(--LinearProgress-progressThickness) / 2
+  );
+  animation: tj-progress
+    var(
+      --LinearProgress-circulation,
+      2.5s ease-in-out 0s infinite normal none running
+    );
+}

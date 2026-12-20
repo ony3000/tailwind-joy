@@ -3,6 +3,8 @@ import {
   Avatar,
   AvatarGroup,
   Badge,
+  Skeleton,
+  LinearProgress,
   Table,
   Box,
   Container,
@@ -183,6 +185,50 @@ export function Avatars() {
           <Avatar>T</Avatar>
         </Badge>
       </div>
+    </div>
+  );
+}
+
+export function Loading() {
+  const [loading, setLoading] = useState(true);
+  return (
+    <div style={{ display: "grid", width: 320, gap: 14 }}>
+      <LinearProgress />
+      <LinearProgress
+        determinate
+        value={loading ? 36 : 100}
+        thickness={12}
+        variant="solid"
+        color="success"
+      />
+      <LinearProgress
+        determinate
+        value={75}
+        size="sm"
+        variant="outlined"
+        color="danger"
+      />
+      <Skeleton
+        loading={loading}
+        variant="rectangular"
+        animation="wave"
+        height={40}
+        width={0.8}
+      >
+        <span>Revealed</span>
+      </Skeleton>
+      <Skeleton loading={loading} variant="text" level="h2" />
+      <Skeleton
+        loading={loading}
+        variant="circular"
+        animation={false}
+        width={32}
+        height={32}
+      />
+      <Typography>
+        <Skeleton loading={loading}>Title</Skeleton>
+      </Typography>
+      <Button onClick={() => setLoading(false)}>Load</Button>
     </div>
   );
 }
