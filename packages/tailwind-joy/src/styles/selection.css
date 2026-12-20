@@ -7,7 +7,7 @@
   --ListItem-marginBlock: 0px;
   --ListItem-marginInline: 0px;
 }
-.tj-List-root:is(.tj-Select-listbox) {
+.tj-List-root:is(.tj-Select-listbox, .tj-Menu-root, .tj-MenuList-root) {
   @apply overflow-auto;
   --focus-outline-offset: calc(var(--joy-focus-thickness) * -1);
   --tj-surfaceFallback: var(--joy-palette-background-popup);
@@ -16,6 +16,11 @@
   border-radius: var(--List-radius, var(--joy-radius-sm));
   box-shadow: var(--joy-shadow-md);
   z-index: var(--unstable_popup-zIndex, var(--joy-zIndex-popup));
+}
+.tj-List-root.tj-MenuList-root {
+  --tj-surfaceFallback: var(--joy-palette-background-surface);
+  box-shadow: none;
+  z-index: auto;
 }
 .tj-Select-listbox {
   min-width: max-content;

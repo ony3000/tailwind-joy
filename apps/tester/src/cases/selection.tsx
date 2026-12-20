@@ -1,5 +1,16 @@
 import { useState } from "react";
-import { Select, Option, FormControl, FormLabel } from "tailwind-joy";
+import {
+  Select,
+  Option,
+  FormControl,
+  FormLabel,
+  Dropdown,
+  MenuButton,
+  Menu,
+  MenuItem,
+  MenuList,
+  ListDivider,
+} from "tailwind-joy";
 import { record } from "../render";
 
 const cities = ["Athens", "Barcelona", "Bristol", "Busan", "Chicago", "Dublin"];
@@ -54,6 +65,28 @@ export function Selects() {
       >
         {options}
       </Select>
+    </div>
+  );
+}
+
+export function Menus() {
+  return (
+    <div className="row">
+      <Dropdown onOpenChange={(_, open) => record("dropdown", open)}>
+        <MenuButton startDecorator="+">Actions</MenuButton>
+        <Menu placement="bottom-start" size="sm">
+          <MenuItem onClick={() => record("edit")}>Edit</MenuItem>
+          <MenuItem disabled>Copy</MenuItem>
+          <ListDivider />
+          <MenuItem color="danger" onClick={() => record("delete")}>
+            Delete
+          </MenuItem>
+        </Menu>
+      </Dropdown>
+      <MenuList aria-label="Inline" variant="soft" style={{ maxWidth: 200 }}>
+        <MenuItem selected>List</MenuItem>
+        <MenuItem onClick={() => record("grid")}>Grid</MenuItem>
+      </MenuList>
     </div>
   );
 }

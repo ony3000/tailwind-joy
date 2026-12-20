@@ -33,3 +33,24 @@ parity("Selects", ["Select", "Option"], async ({ both, page, compare }) => {
   await compare("escape");
   await expect(listbox).toBeHidden();
 });
+parity(
+  "Menus",
+  ["Dropdown", "MenuButton", "Menu", "MenuList", "MenuItem"],
+  async ({ both, page, compare }) => {
+    await both((p) => p.getByRole("button", { name: /Actions/ }).focus());
+    await both((p) => p.keyboard.press("ArrowDown"));
+    await compare("menu");
+    await expect(page.getByRole("menuitem", { name: "Edit" })).toBeFocused();
+    await both((p) => p.keyboard.press("End"));
+    await compare("last");
+    await both((p) => p.keyboard.press("Escape"));
+    await compare("close");
+    await expect(page.getByRole("button", { name: /Actions/ })).toBeFocused();
+    await both((p) => p.getByRole("button", { name: /Actions/ }).click());
+    await both((p) => p.getByRole("menuitem", { name: "Delete" }).click());
+    await both((p) => p.getByRole("menuitem", { name: "Grid" }).click());
+    await compare("clicked");
+    expect(await page.evaluate(() => window.events)).toContainEqual(["grid"]);
+    expect(await page.evaluate(() => window.events)).toContainEqual(["delete"]);
+  },
+);
