@@ -1,0 +1,124 @@
+.tj-Switch-root {
+  @apply relative inline-flex items-center self-center;
+  --Icon-color: currentColor;
+  --Switch-trackRadius: var(--joy-radius-xl);
+  --Switch-thumbShadow: 0 0 0 1px var(--Switch-trackBackground);
+  --unstable_paddingBlock: max(
+    (
+        var(--Switch-trackHeight) - 2 * var(--variant-borderWidth) -
+          var(--Switch-thumbSize)
+      ) /
+      2,
+    0px
+  );
+  --Switch-thumbRadius: max(
+    var(--Switch-trackRadius) - var(--unstable_paddingBlock),
+    min(var(--unstable_paddingBlock) / 2, var(--Switch-trackRadius) / 2)
+  );
+  --Switch-thumbWidth: var(--Switch-thumbSize);
+  --Switch-thumbOffset: max(
+    (var(--Switch-trackHeight) - var(--Switch-thumbSize)) / 2,
+    0px
+  );
+  --Switch-trackBackground: var(
+    --tj-variantBg,
+    var(--joy-palette-background-surface)
+  );
+  --Switch-trackColor: var(--tj-variantColor);
+  --Switch-trackBorderColor: var(--tj-variantBorder, currentColor);
+  --Switch-thumbBackground: var(--Switch-trackColor);
+  --Switch-thumbColor: var(--Switch-trackBackground);
+  padding: calc((var(--Switch-thumbSize) / 2) - (var(--Switch-trackHeight) / 2))
+    calc(-1 * var(--Switch-thumbOffset));
+  background-color: initial;
+  border: none;
+  margin: var(--unstable_Switch-margin);
+}
+.tj-Switch-root.tj-variantSoft {
+  --Switch-thumbShadow: none;
+}
+.tj-Switch-root.tj-sizeSm {
+  --Switch-trackWidth: 26px;
+  --Switch-trackHeight: 16px;
+  --Switch-thumbSize: 10px;
+  --tj-trackFont: var(--joy-fontSize-xs);
+  font-size: var(--joy-fontSize-sm);
+  gap: var(--Switch-gap, 6px);
+}
+.tj-Switch-root.tj-sizeMd {
+  --Switch-trackWidth: 32px;
+  --Switch-trackHeight: 20px;
+  --Switch-thumbSize: 14px;
+  --tj-trackFont: var(--joy-fontSize-sm);
+  font-size: var(--joy-fontSize-md);
+  gap: var(--Switch-gap, 8px);
+}
+.tj-Switch-root.tj-sizeLg {
+  --Switch-trackWidth: 40px;
+  --Switch-trackHeight: 24px;
+  --Switch-thumbSize: 18px;
+  --tj-trackFont: var(--joy-fontSize-md);
+
+  gap: var(--Switch-gap, 12px);
+}
+@media (hover: hover) {
+  .tj-Switch-root:hover {
+    --Switch-trackBackground: var(--tj-variantHoverBg);
+    --Switch-trackColor: var(--tj-variantHoverColor, var(--tj-variantColor));
+  }
+}
+.tj-Switch-root.tj-disabled {
+  @apply pointer-events-none;
+  color: var(--joy-palette-text-tertiary);
+  --Switch-trackBackground: var(
+    --tj-variantDisabledBg,
+    var(--joy-palette-background-surface)
+  );
+  --Switch-trackColor: var(--tj-variantDisabledColor);
+  --Switch-trackBorderColor: var(--tj-variantDisabledBorder, currentColor);
+}
+.tj-Switch-action {
+  @apply absolute;
+  inset: 0;
+  border-radius: var(--Switch-trackRadius);
+}
+.tj-Switch-input {
+  @apply absolute opacity-0 cursor-pointer w-full h-full;
+  margin: 0;
+}
+.tj-Switch-track {
+  @apply relative flex shrink-0 justify-between items-center box-border;
+  color: var(--Switch-trackColor);
+  height: var(--Switch-trackHeight);
+  width: var(--Switch-trackWidth);
+  border: var(--variant-borderWidth) solid var(--Switch-trackBorderColor);
+  background-color: var(--Switch-trackBackground);
+  border-radius: var(--Switch-trackRadius);
+  font-size: var(--tj-trackFont);
+}
+.tj-Switch-thumb {
+  @apply inline-flex justify-center items-center absolute;
+  --Icon-fontSize: calc(var(--Switch-thumbSize) * 0.75);
+  top: 50%;
+  left: calc(
+    50% - var(--Switch-trackWidth) / 2 + var(--Switch-thumbWidth) / 2 +
+      var(--Switch-thumbOffset)
+  );
+  transform: translate(-50%, -50%);
+  width: var(--Switch-thumbWidth);
+  height: var(--Switch-thumbSize);
+  border-radius: var(--Switch-thumbRadius);
+  box-shadow: var(--Switch-thumbShadow);
+  color: var(--Switch-thumbColor);
+  background-color: var(--Switch-thumbBackground);
+}
+.tj-Switch-thumb.tj-checked {
+  left: calc(
+    50% + var(--Switch-trackWidth) / 2 - var(--Switch-thumbWidth) / 2 -
+      var(--Switch-thumbOffset)
+  );
+}
+.tj-Switch-startDecorator,
+.tj-Switch-endDecorator {
+  @apply inline-flex;
+}

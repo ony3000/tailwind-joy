@@ -1,0 +1,276 @@
+.tj-Input-root,
+.tj-Textarea-root {
+  @apply flex relative box-border cursor-text;
+  --tj-surfaceFallback: var(--joy-palette-background-surface);
+  --Button-paddingBlock: 0px;
+  --IconButton-size: var(--Button-minHeight);
+  --IconButton-radius: var(--Button-radius);
+  --Icon-fontSize: var(--joy-fontSize-xl2);
+  --tj-focusColor: var(--joy-palette-focusVisible);
+  min-width: 0;
+  line-height: var(--joy-lineHeight-md);
+}
+:is(.tj-Input-root, .tj-Textarea-root).tj-sizeSm {
+  --Icon-fontSize: var(--joy-fontSize-xl);
+  font-size: var(--joy-fontSize-sm);
+}
+:is(.tj-Input-root, .tj-Textarea-root).tj-sizeMd {
+  font-size: var(--joy-fontSize-md);
+}
+:is(.tj-Input-root, .tj-Textarea-root).tj-sizeLg {
+  font-size: var(--joy-fontSize-lg);
+}
+:is(.tj-Input-root, .tj-Textarea-root):not(.tj-variantPlain) {
+  box-shadow: var(--joy-shadow-xs);
+}
+:is(.tj-Input-root, .tj-Textarea-root).tj-explicitColor:not(.tj-colorNeutral) {
+  --tj-focusColor: var(--tj-500);
+}
+:is(.tj-Input-root, .tj-Textarea-root).tj-error {
+  --tj-focusColor: var(--joy-palette-danger-500);
+}
+:is(.tj-Input-root, .tj-Textarea-root):hover {
+  color: var(--tj-variantHoverColor, var(--tj-variantColor));
+}
+:is(.tj-Input-root, .tj-Textarea-root).tj-disabled {
+  @apply cursor-default pointer-events-none;
+  --Icon-color: currentColor;
+  color: var(--tj-variantDisabledColor);
+  background-color: var(--tj-variantDisabledBg, var(--tj-surfaceFallback));
+  border-color: var(--tj-variantDisabledBorder, currentColor);
+}
+.tj-Input-root::before,
+.tj-Textarea-root::before {
+  @apply absolute block box-border pointer-events-none;
+  content: "";
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  margin: calc(var(--variant-borderWidth) * -1);
+}
+.tj-Input-input,
+.tj-Textarea-textarea {
+  @apply bg-transparent text-inherit;
+  border: none;
+  min-width: 0;
+  outline: 0;
+  padding: 0;
+  font: inherit;
+}
+.tj-Input-root {
+  --Input-radius: var(--joy-radius-sm);
+  --Input-gap: 0.5rem;
+  --Input-placeholderColor: inherit;
+  --Input-placeholderOpacity: 0.64;
+  --Input-decoratorColor: var(--joy-palette-text-icon);
+  --Input-focused: 0;
+  --Input-focusedThickness: var(--joy-focus-thickness);
+  --Input-focusedHighlight: var(
+    --_Input-focusedHighlight,
+    var(--tj-focusColor)
+  );
+  --_Input-paddingBlock: max(
+    (
+        var(--Input-minHeight) - 2 * var(--variant-borderWidth) -
+          var(--Input-decoratorChildHeight)
+      ) /
+      2,
+    0px
+  );
+  --Input-decoratorChildRadius: max(
+    var(--Input-radius) - var(--variant-borderWidth) -
+      var(--_Input-paddingBlock),
+    min(
+      var(--_Input-paddingBlock) + var(--variant-borderWidth),
+      var(--Input-radius) / 2
+    )
+  );
+  --Button-minHeight: var(--Input-decoratorChildHeight);
+  --Button-radius: var(--Input-decoratorChildRadius);
+  min-height: var(--Input-minHeight);
+  border-radius: var(--Input-radius);
+}
+.tj-Input-root.tj-sizeSm {
+  --Input-minHeight: 2rem;
+  --Input-paddingInline: 0.5rem;
+  --Input-decoratorChildHeight: min(1.5rem, var(--Input-minHeight));
+}
+.tj-Input-root.tj-sizeMd {
+  --Input-minHeight: 2.25rem;
+  --Input-paddingInline: 0.75rem;
+  --Input-decoratorChildHeight: min(1.75rem, var(--Input-minHeight));
+}
+.tj-Input-root.tj-sizeLg {
+  --Input-minHeight: 2.75rem;
+  --Input-paddingInline: 1rem;
+  --Input-decoratorChildHeight: min(2.25rem, var(--Input-minHeight));
+  --Input-gap: 0.75rem;
+}
+.tj-Input-root::before {
+  box-shadow: var(--Input-focusedInset, inset) 0 0 0
+    calc(var(--Input-focused) * var(--Input-focusedThickness))
+    var(--Input-focusedHighlight);
+}
+.tj-Input-root:focus-within::before {
+  --Input-focused: 1;
+}
+.tj-Input-input::placeholder {
+  color: var(--Input-placeholderColor);
+  opacity: var(--Input-placeholderOpacity);
+}
+
+.tj-Textarea-root {
+  --Textarea-radius: var(--joy-radius-sm);
+  --Textarea-gap: 0.5rem;
+  --Textarea-placeholderColor: inherit;
+  --Textarea-placeholderOpacity: 0.64;
+  --Textarea-decoratorColor: var(--joy-palette-text-icon);
+  --Textarea-focused: 0;
+  --Textarea-focusedThickness: var(--joy-focus-thickness);
+  --Textarea-focusedHighlight: var(
+    --_Textarea-focusedHighlight,
+    var(--tj-focusColor)
+  );
+  --_Textarea-paddingBlock: max(
+    (
+        var(--Textarea-minHeight) - 2 * var(--variant-borderWidth) -
+          var(--Textarea-decoratorChildHeight)
+      ) /
+      2,
+    0px
+  );
+  --Textarea-decoratorChildRadius: max(
+    var(--Textarea-radius) - var(--variant-borderWidth) -
+      var(--_Textarea-paddingBlock),
+    min(
+      var(--_Textarea-paddingBlock) + var(--variant-borderWidth),
+      var(--Textarea-radius) / 2
+    )
+  );
+  --Button-minHeight: var(--Textarea-decoratorChildHeight);
+  --Button-radius: var(--Textarea-decoratorChildRadius);
+  min-height: var(--Textarea-minHeight);
+  border-radius: var(--Textarea-radius);
+}
+.tj-Textarea-root.tj-sizeSm {
+  --Textarea-minHeight: 2rem;
+  --Textarea-paddingInline: 0.5rem;
+  --Textarea-decoratorChildHeight: min(1.5rem, var(--Textarea-minHeight));
+
+  --Textarea-paddingBlock: calc(0.375rem - 0.5px - var(--variant-borderWidth));
+}
+.tj-Textarea-root.tj-sizeMd {
+  --Textarea-minHeight: 2.25rem;
+  --Textarea-paddingInline: 0.75rem;
+  --Textarea-decoratorChildHeight: min(1.75rem, var(--Textarea-minHeight));
+
+  --Textarea-paddingBlock: calc(0.375rem - var(--variant-borderWidth));
+}
+.tj-Textarea-root.tj-sizeLg {
+  --Textarea-minHeight: 3rem;
+  --Textarea-paddingInline: 1rem;
+  --Textarea-decoratorChildHeight: min(2.375rem, var(--Textarea-minHeight));
+  --Textarea-gap: 0.75rem;
+  --Textarea-paddingBlock: calc(0.75rem - var(--variant-borderWidth));
+}
+.tj-Textarea-root::before {
+  box-shadow: var(--Textarea-focusedInset, inset) 0 0 0
+    calc(var(--Textarea-focused) * var(--Textarea-focusedThickness))
+    var(--Textarea-focusedHighlight);
+}
+.tj-Textarea-root:focus-within::before {
+  --Textarea-focused: 1;
+}
+.tj-Textarea-textarea::placeholder {
+  color: var(--Textarea-placeholderColor);
+  opacity: var(--Textarea-placeholderOpacity);
+}
+
+.tj-Input-root {
+  --Input-decoratorChildOffset: min(
+    calc(
+      var(--Input-paddingInline) -
+        (
+          var(--Input-minHeight) - 2 * var(--variant-borderWidth) -
+            var(--Input-decoratorChildHeight)
+        ) /
+        2
+    ),
+    var(--Input-paddingInline)
+  );
+  padding-inline: var(--Input-paddingInline);
+}
+.tj-Input-root.tj-fullWidth {
+  @apply w-full;
+}
+.tj-Input-input {
+  @apply flex-1 text-ellipsis;
+}
+.tj-Input-input:-webkit-autofill {
+  padding-inline: var(--Input-paddingInline);
+}
+.tj-Input-input:first-child:-webkit-autofill {
+  margin-inline-start: calc(-1 * var(--Input-paddingInline));
+  border-top-left-radius: calc(
+    var(--Input-radius) - var(--variant-borderWidth)
+  );
+  border-bottom-left-radius: calc(
+    var(--Input-radius) - var(--variant-borderWidth)
+  );
+}
+.tj-Input-input:last-child:-webkit-autofill {
+  margin-inline-end: calc(-1 * var(--Input-paddingInline));
+  border-top-right-radius: calc(
+    var(--Input-radius) - var(--variant-borderWidth)
+  );
+  border-bottom-right-radius: calc(
+    var(--Input-radius) - var(--variant-borderWidth)
+  );
+}
+.tj-Input-startDecorator,
+.tj-Input-endDecorator {
+  @apply items-center;
+  display: inherit;
+  color: var(--Input-decoratorColor);
+  cursor: initial;
+}
+.tj-Input-startDecorator {
+  @apply flex-wrap;
+  --Button-margin: 0 0 0 calc(var(--Input-decoratorChildOffset) * -1);
+  --IconButton-margin: var(--Button-margin);
+  --Icon-margin: 0 0 0 calc(var(--Input-paddingInline) / -4);
+  padding-block: var(--unstable_InputPaddingBlock);
+  margin-inline-end: var(--Input-gap);
+}
+.tj-Input-endDecorator {
+  --Button-margin: 0 calc(var(--Input-decoratorChildOffset) * -1) 0 0;
+  --IconButton-margin: var(--Button-margin);
+  --Icon-margin: 0 calc(var(--Input-paddingInline) / -4) 0 0;
+  margin-inline-start: var(--Input-gap);
+}
+
+.tj-Textarea-root {
+  @apply flex-col;
+  padding-inline-start: var(--Textarea-paddingInline);
+  padding-block: var(--Textarea-paddingBlock);
+}
+.tj-Textarea-textarea {
+  @apply resize-none flex-auto self-stretch;
+  padding-inline-end: var(--Textarea-paddingInline);
+}
+.tj-Textarea-startDecorator,
+.tj-Textarea-endDecorator {
+  @apply flex;
+  margin-inline-start: calc(
+    var(--Textarea-paddingBlock) - var(--Textarea-paddingInline)
+  );
+  margin-inline-end: var(--Textarea-paddingBlock);
+  color: var(--Textarea-decoratorColor);
+  cursor: initial;
+}
+.tj-Textarea-startDecorator {
+  margin-block-end: var(--Textarea-gap);
+}
+.tj-Textarea-endDecorator {
+  margin-block-start: var(--Textarea-gap);
+}
