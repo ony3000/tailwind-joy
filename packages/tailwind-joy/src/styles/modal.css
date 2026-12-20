@@ -1,0 +1,261 @@
+.tj-Modal-root,
+.tj-Modal-root ~ [role="listbox"] {
+  --unstable_popup-zIndex: calc(var(--joy-zIndex-modal) + 1);
+}
+.tj-Modal-root,
+.tj-Modal-backdrop {
+  @apply fixed;
+  inset: 0;
+}
+.tj-Modal-root {
+  z-index: var(--joy-zIndex-modal);
+}
+.tj-Modal-root.tj-hidden {
+  visibility: hidden;
+}
+.tj-Modal-backdrop {
+  z-index: -1;
+  background-color: var(--joy-palette-background-backdrop);
+  -webkit-tap-highlight-color: transparent;
+  backdrop-filter: blur(8px);
+}
+.tj-ModalDialog-root {
+  @apply absolute box-border;
+  --ModalClose-radius: max(
+    (var(--Card-radius) - var(--variant-borderWidth)) - var(--ModalClose-inset),
+    min(
+      var(--ModalClose-inset) / 2,
+      (var(--Card-radius) - var(--variant-borderWidth)) / 2
+    )
+  );
+  box-shadow: var(--joy-shadow-md);
+  min-width: min(
+    calc(100vw - 2 * var(--Card-padding)),
+    var(--ModalDialog-minWidth, 300px)
+  );
+  outline: 0;
+}
+.tj-ModalDialog-root.tj-variantSolid {
+  --DialogContent-color: currentColor;
+}
+.tj-ModalDialog-root.tj-sizeSm {
+  --Card-padding: 1rem;
+  --ModalDialog-titleOffset: calc(0.25 * var(--joy-spacing));
+  --ModalDialog-descriptionOffset: calc(0.25 * var(--joy-spacing));
+  --ModalClose-inset: 0.375rem;
+}
+.tj-ModalDialog-root.tj-sizeMd {
+  --Card-padding: 1.25rem;
+  --ModalDialog-titleOffset: calc(0.25 * var(--joy-spacing));
+  --ModalDialog-descriptionOffset: calc(0.75 * var(--joy-spacing));
+  --ModalClose-inset: 0.5rem;
+}
+.tj-ModalDialog-root.tj-sizeLg {
+  --Card-padding: 1.5rem;
+  --ModalDialog-titleOffset: calc(0.5 * var(--joy-spacing));
+  --ModalDialog-descriptionOffset: var(--joy-spacing);
+  --ModalClose-inset: 0.625rem;
+}
+.tj-ModalDialog-root.tj-layoutFullscreen {
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+}
+.tj-ModalDialog-root.tj-layoutCenter {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: min(
+    calc(100vw - 2 * var(--Card-padding)),
+    var(--ModalDialog-maxWidth, 100vw)
+  );
+  max-height: calc(100% - 2 * var(--Card-padding));
+}
+.tj-ModalOverflow-root {
+  @apply absolute flex flex-col box-content;
+  --ModalOverflow-paddingY: 1.5rem;
+  inset: 0;
+  height: 100%;
+  overflow: hidden auto;
+  outline: none;
+  padding: var(--ModalOverflow-paddingY) 0;
+}
+.tj-ModalOverflow-root .tj-ModalDialog-root.tj-layoutCenter {
+  position: relative;
+  margin: auto;
+  height: max-content;
+  max-height: unset;
+  transform: none;
+  top: unset;
+  left: unset;
+}
+.tj-ModalOverflow-root .tj-ModalDialog-root.tj-layoutFullscreen {
+  position: relative;
+  width: 100%;
+  margin: calc(-1 * var(--ModalOverflow-paddingY)) 0;
+  flex: 1;
+}
+.tj-ModalClose-root.tj-IconButton-root {
+  @apply absolute;
+  z-index: 1;
+  top: var(--ModalClose-inset, 0.625rem);
+  right: var(--ModalClose-inset, 0.625rem);
+  border-radius: var(--ModalClose-radius, var(--joy-radius-sm));
+}
+.tj-ModalClose-root.tj-sizeSm {
+  --IconButton-size: 1.75rem;
+}
+.tj-ModalClose-root.tj-sizeMd {
+  --IconButton-size: 2rem;
+}
+.tj-ModalClose-root.tj-sizeLg {
+  --IconButton-size: 2.25rem;
+}
+.tj-ModalClose-root:is(.tj-variantPlain, .tj-variantOutlined) {
+  color: var(--joy-palette-text-secondary);
+}
+.tj-DialogTitle-root.tj-Typography-root {
+  @apply flex;
+  gap: clamp(4px, 0.375em, 0.75rem);
+  margin: var(--unstable_DialogTitle-margin, 0px);
+}
+.tj-DialogTitle-root.tj-Typography-root:not(.tj-surface) {
+  color: inherit;
+}
+.tj-DialogTitle-root.tj-Typography-root.tj-surface:not(.tj-nested) {
+  margin: var(--unstable_DialogTitle-margin, 0px);
+}
+.tj-DialogTitle-root.tj-explicitColor {
+  --Icon-color: currentColor;
+}
+.tj-CardOverflow-root > .tj-DialogTitle-root {
+  --unstable_DialogTitle-margin: var(--Card-padding) 0;
+}
+.tj-DialogContent-root {
+  @apply overflow-auto;
+  color: var(--DialogContent-color, var(--joy-palette-text-tertiary));
+  margin: var(--unstable_DialogContent-margin);
+}
+.tj-ModalDialog-root > .tj-DialogTitle-root + .tj-DialogContent-root {
+  --unstable_DialogContent-margin: -0.375em 0 0 0;
+}
+
+.tj-Drawer-root {
+  --Drawer-transitionDuration: 0.3s;
+  --Drawer-transitionFunction: ease;
+  --ModalClose-radius: max(
+    (var(--Drawer-contentRadius) - var(--variant-borderWidth, 0px)) -
+      var(--ModalClose-inset),
+    min(
+      var(--ModalClose-inset) / 2,
+      (var(--Drawer-contentRadius) - var(--variant-borderWidth, 0px)) / 2
+    )
+  );
+  transition-property: visibility;
+  transition-delay: 0s;
+}
+.tj-Drawer-root.tj-sizeSm {
+  --ModalClose-inset: 0.5rem;
+  --Drawer-verticalSize: clamp(350px, 30%, 100%);
+  --Drawer-horizontalSize: clamp(256px, 20%, 100%);
+  --Drawer-titleMargin: 0.625rem 0.75rem 0.3125rem;
+  --tj-drawerFontSize: var(--joy-fontSize-sm);
+}
+.tj-Drawer-root.tj-sizeMd {
+  --ModalClose-inset: 0.5rem;
+  --Drawer-verticalSize: clamp(400px, 45%, 100%);
+  --Drawer-horizontalSize: clamp(300px, 30%, 100%);
+  --Drawer-titleMargin: 0.75rem 0.75rem 0.375rem;
+  --tj-drawerFontSize: var(--joy-fontSize-md);
+}
+.tj-Drawer-root.tj-sizeLg {
+  --ModalClose-inset: 0.75rem;
+  --Drawer-verticalSize: clamp(500px, 60%, 100%);
+  --Drawer-horizontalSize: clamp(440px, 60%, 100%);
+  --Drawer-titleMargin: 1rem 1rem 0.5rem;
+  --tj-drawerFontSize: var(--joy-fontSize-lg);
+}
+.tj-Drawer-root.tj-hidden {
+  transition-delay: var(--Drawer-transitionDuration);
+}
+.tj-Drawer-backdrop {
+  opacity: 1;
+  transition: opacity var(--Drawer-transitionDuration) ease-in-out;
+}
+.tj-Drawer-root.tj-hidden .tj-Drawer-backdrop {
+  opacity: 0;
+}
+.tj-Drawer-content {
+  @apply fixed flex flex-col box-border overflow-auto;
+  --tj-surfaceFallback: var(--joy-palette-background-surface);
+  box-shadow: var(--joy-shadow-md);
+  outline: 0;
+  font-size: var(--tj-drawerFontSize);
+  line-height: var(--joy-lineHeight-md);
+  height: 100%;
+  width: min(100vw, var(--Drawer-horizontalSize));
+  transform: translateX(0);
+  transition: transform var(--Drawer-transitionDuration)
+    var(--Drawer-transitionFunction);
+}
+.tj-Drawer-root:is(.tj-anchorTop, .tj-anchorBottom) > .tj-Drawer-content {
+  height: min(100vh, var(--Drawer-verticalSize));
+  width: 100vw;
+  transform: translateY(0);
+}
+.tj-Drawer-root.tj-anchorLeft > .tj-Drawer-content {
+  top: 0;
+  left: 0;
+}
+.tj-Drawer-root.tj-anchorRight > .tj-Drawer-content {
+  top: 0;
+  right: 0;
+}
+.tj-Drawer-root.tj-anchorTop > .tj-Drawer-content {
+  top: 0;
+}
+.tj-Drawer-root.tj-anchorBottom > .tj-Drawer-content {
+  bottom: 0;
+}
+.tj-Drawer-root.tj-anchorLeft.tj-hidden > .tj-Drawer-content {
+  transform: translateX(-100%);
+}
+.tj-Drawer-root.tj-anchorRight.tj-hidden > .tj-Drawer-content {
+  transform: translateX(100%);
+}
+.tj-Drawer-root.tj-anchorTop.tj-hidden > .tj-Drawer-content {
+  transform: translateY(-100%);
+}
+.tj-Drawer-root.tj-anchorBottom.tj-hidden > .tj-Drawer-content {
+  transform: translateY(100%);
+}
+.tj-Drawer-content > .tj-DialogTitle-root {
+  --unstable_DialogTitle-margin: var(--Drawer-titleMargin);
+}
+
+/* A dialog can also name its title and description with explicit ARIA IDs. */
+.tj-ModalDialog-root .tj-modalTitle {
+  --Typography-fontSize: 1.125em;
+  --Typography-margin: calc(-1 * var(--ModalDialog-titleOffset)) 0
+    var(--ModalDialog-gap) 0;
+}
+.tj-modalTitle + .tj-modalDescription {
+  --unstable_ModalDialog-descriptionOffset: calc(
+    -1 * var(--ModalDialog-descriptionOffset)
+  );
+}
+.tj-ModalDialog-root .tj-modalDescription {
+  --Typography-fontSize: 1em;
+  --Typography-margin: var(
+      --unstable_ModalDialog-descriptionOffset,
+      var(--ModalDialog-gap)
+    )
+    0 0;
+}
+.tj-ModalDialog-root .tj-modalDescription:not(:last-child) {
+  --Typography-margin: var(
+      --unstable_ModalDialog-descriptionOffset,
+      var(--ModalDialog-gap)
+    )
+    0 var(--ModalDialog-gap);
+}
