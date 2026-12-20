@@ -35,3 +35,31 @@ parity(
     expect(await page.evaluate(() => window.events)).toEqual([["choose"]]);
   },
 );
+parity(
+  "Accordions",
+  ["AccordionGroup", "Accordion", "AccordionSummary", "AccordionDetails"],
+  async ({ page, both, compare }) => {
+    await expect(page.getByRole("button", { name: "Disabled" })).toBeDisabled();
+    await expect(page.locator("#one-details a")).toHaveAttribute(
+      "tabindex",
+      "-1",
+    );
+    await both((p) => p.keyboard.press("Tab"));
+    await compare("focus");
+    await both((p) => p.keyboard.press("Space"));
+    await expect(page.getByRole("button", { name: "First" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await compare("expanded");
+    await both((p) => p.keyboard.press("Tab"));
+    await expect(page.getByText("Read more")).toBeFocused();
+    await compare("focus-link");
+    await both((p) => p.getByRole("button", { name: "Second" }).click());
+    await compare("collapsed");
+    expect(await page.evaluate(() => window.events)).toEqual([
+      ["one", true],
+      ["two", false],
+    ]);
+  },
+);

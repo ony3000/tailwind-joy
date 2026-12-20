@@ -13,6 +13,11 @@ const files = (await readdir(source)).filter(
 const compiler = await compile(`
   @layer theme, base, components, utilities;
   @layer theme { ${await css("theme.css")} }
+  /* Preflight hides [hidden] with !important. AccordionDetails still needs
+     its zero-height grid to animate closed and restore the previous tab order. */
+  @layer base {
+    .tj-AccordionDetails-root[hidden] { display: grid !important; }
+  }
   @layer components {
     ${await css("variants.css")}
     ${(await Promise.all(files.sort().map(css))).join("\n")}

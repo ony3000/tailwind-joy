@@ -7,6 +7,11 @@ import {
   ListItemContent,
   ListSubheader,
   ListDivider,
+  AccordionGroup,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+  Link,
   IconButton,
 } from "tailwind-joy";
 import { record } from "../render";
@@ -63,5 +68,38 @@ export function Lists() {
         <ListItem>Second</ListItem>
       </List>
     </div>
+  );
+}
+
+export function Accordions() {
+  const [open, setOpen] = useState(false);
+  return (
+    <AccordionGroup style={{ width: 340 }} variant="outlined">
+      <Accordion
+        accordionId="one"
+        expanded={open}
+        onChange={(_, value) => {
+          record("one", value);
+          setOpen(value);
+        }}
+      >
+        <AccordionSummary>First</AccordionSummary>
+        <AccordionDetails>
+          Content<Link href="#read">Read more</Link>
+        </AccordionDetails>
+      </Accordion>
+      <Accordion
+        accordionId="two"
+        defaultExpanded
+        onChange={(_, value) => record("two", value)}
+      >
+        <AccordionSummary indicator="+">Second</AccordionSummary>
+        <AccordionDetails>Initially visible</AccordionDetails>
+      </Accordion>
+      <Accordion accordionId="three" disabled>
+        <AccordionSummary>Disabled</AccordionSummary>
+        <AccordionDetails>Blocked</AccordionDetails>
+      </Accordion>
+    </AccordionGroup>
   );
 }
