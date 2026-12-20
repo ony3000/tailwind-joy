@@ -6,7 +6,7 @@
   "author": "Hyeonjong <nianelo4@gmail.com>",
   "scripts": {
     "build": "pnpm --filter tailwind-joy build",
-    "test": "pnpm build && pnpm --filter tester test",
+    "test": "pnpm build && pnpm --filter tester test --reporter=list,./coverage.mjs",
     "typecheck": "pnpm build && pnpm --filter tester typecheck"
   },
   "devDependencies": {
