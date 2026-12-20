@@ -7,7 +7,13 @@
   --ListItem-marginBlock: 0px;
   --ListItem-marginInline: 0px;
 }
-.tj-List-root:is(.tj-Select-listbox, .tj-Menu-root, .tj-MenuList-root) {
+.tj-List-root:is(
+  .tj-Select-listbox,
+  .tj-Menu-root,
+  .tj-MenuList-root,
+  .tj-Autocomplete-listbox,
+  .tj-AutocompleteListbox-root
+) {
   @apply overflow-auto;
   --focus-outline-offset: calc(var(--joy-focus-thickness) * -1);
   --tj-surfaceFallback: var(--joy-palette-background-popup);
@@ -196,4 +202,107 @@
 }
 .tj-Option-root.tj-highlighted:not([aria-selected="true"]) {
   background-color: var(--tj-variantHoverBg);
+}
+
+.tj-Autocomplete-root {
+  --Autocomplete-wrapperGap: 3px;
+}
+.tj-Autocomplete-root.tj-sizeLg {
+  --Autocomplete-wrapperGap: 4px;
+}
+.tj-Autocomplete-root.tj-multiple:not(.tj-withStart) {
+  padding-inline-start: 0;
+}
+.tj-Autocomplete-wrapper {
+  @apply flex flex-1 items-center flex-wrap;
+  min-width: 0;
+  gap: var(--Autocomplete-wrapperGap);
+}
+.tj-Autocomplete-wrapper.tj-multiple {
+  padding-block: var(--Autocomplete-wrapperGap);
+}
+.tj-Autocomplete-root:not(.tj-withStart)
+  > .tj-Autocomplete-wrapper.tj-multiple {
+  padding-inline-start: var(--Autocomplete-wrapperGap);
+}
+.tj-Autocomplete-root:not(.tj-withEnd) > .tj-Autocomplete-wrapper.tj-multiple {
+  padding-inline-end: var(--Autocomplete-wrapperGap);
+}
+.tj-Autocomplete-input.tj-Input-input {
+  min-width: 30px;
+  min-height: var(--Chip-minHeight);
+}
+.tj-Autocomplete-wrapper.tj-multiple .tj-Autocomplete-input {
+  margin-inline-start: calc(var(--Autocomplete-wrapperGap) * 2.5);
+}
+.tj-Autocomplete-root:is(.tj-hasClearIcon, .tj-hasPopupIcon)
+  > .tj-Autocomplete-endDecorator {
+  --Button-margin: 0px;
+  --IconButton-margin: 0px;
+  --Icon-margin: 0px;
+}
+.tj-Autocomplete-clearIndicator,
+.tj-Autocomplete-popupIndicator {
+  @apply self-center;
+  margin-inline-start: calc(var(--_Input-paddingBlock) / 2);
+}
+.tj-Autocomplete-clearIndicator:last-child,
+.tj-Autocomplete-popupIndicator {
+  margin-inline-end: calc(var(--Input-decoratorChildOffset) * -1);
+}
+.tj-Autocomplete-clearIndicator {
+  visibility: hidden;
+}
+.tj-Autocomplete-root.tj-focused > .tj-Autocomplete-clearIndicator {
+  visibility: visible;
+}
+@media (pointer: fine) {
+  .tj-Autocomplete-root:hover .tj-Autocomplete-clearIndicator {
+    visibility: visible;
+  }
+}
+.tj-Autocomplete-popupIndicator.tj-IconButton-root.tj-popupIndicatorOpen {
+  transform: rotate(180deg);
+  --Icon-color: currentColor;
+}
+.tj-Autocomplete-listbox,
+.tj-AutocompleteListbox-root {
+  max-height: 40vh;
+}
+.tj-Autocomplete-listbox:empty,
+.tj-AutocompleteListbox-root:empty {
+  visibility: hidden;
+}
+:is(.tj-Autocomplete-listbox, .tj-AutocompleteListbox-root)
+  :is(.tj-ListItem-root.tj-nested, .tj-ListItem-root.tj-nested .tj-List-root) {
+  position: initial;
+}
+:is(
+  .tj-Autocomplete-option,
+  .tj-AutocompleteOption-root
+)[aria-disabled="true"] {
+  @apply pointer-events-none cursor-default;
+  --Icon-color: currentColor;
+  color: var(--tj-variantDisabledColor);
+  background-color: var(--tj-variantDisabledBg, transparent);
+  border-color: var(--tj-variantDisabledBorder, transparent);
+}
+:is(
+  .tj-Autocomplete-option,
+  .tj-AutocompleteOption-root
+)[aria-selected="true"] {
+  background-color: var(--tj-variantActiveBg);
+  color: var(--tj-variantActiveColor, var(--tj-variantColor));
+  font-weight: var(--joy-fontWeight-md);
+}
+.tj-Autocomplete-loading,
+.tj-Autocomplete-noOptions {
+  color: var(--joy-palette-text-secondary);
+}
+.tj-Autocomplete-tag {
+  min-width: 0;
+}
+.tj-Autocomplete-limitTag {
+  margin-inline-start: calc(var(--Input-paddingInline) / 2);
+  margin-block-start: var(--_Input-paddingBlock);
 }

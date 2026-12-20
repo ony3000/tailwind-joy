@@ -54,3 +54,33 @@ parity(
     expect(await page.evaluate(() => window.events)).toContainEqual(["delete"]);
   },
 );
+parity(
+  "Completions",
+  ["Autocomplete", "AutocompleteListbox", "AutocompleteOption"],
+  async ({ page, both, compare }) => {
+    await expect(page.getByRole("option", { name: "Two" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await expect(page.getByRole("option", { selected: true })).toHaveText(
+      "One",
+    );
+    await both((p) => p.getByPlaceholder("Find a city").fill("B"));
+    await compare("search");
+    await both((p) => p.keyboard.press("ArrowDown"));
+    await both((p) => p.keyboard.press("ArrowDown"));
+    await compare("highlight");
+    await both((p) => p.keyboard.press("Enter"));
+    await expect(page.getByPlaceholder("Find a city")).toHaveValue("Busan");
+    await compare("chosen");
+    await both((p) => p.getByRole("button", { name: "Clear" }).first().click());
+    await compare("clear");
+    await both((p) => p.getByRole("combobox", { name: "Travel" }).focus());
+    await both((p) => p.keyboard.press("Backspace"));
+    await compare("remove");
+    expect(await page.evaluate(() => window.events)).toContainEqual([
+      "removeOption",
+      ["Athens"],
+    ]);
+  },
+);

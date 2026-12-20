@@ -10,6 +10,9 @@ import {
   MenuItem,
   MenuList,
   ListDivider,
+  Autocomplete,
+  AutocompleteListbox,
+  AutocompleteOption,
 } from "tailwind-joy";
 import { record } from "../render";
 
@@ -87,6 +90,48 @@ export function Menus() {
         <MenuItem selected>List</MenuItem>
         <MenuItem onClick={() => record("grid")}>Grid</MenuItem>
       </MenuList>
+    </div>
+  );
+}
+
+export function Completions() {
+  return (
+    <div className="column" style={{ width: 300 }}>
+      <Autocomplete
+        options={cities}
+        placeholder="Find a city"
+        style={{ width: "100%" }}
+        aria-label="Find"
+        getOptionDisabled={(city) => city === "Bristol"}
+        onChange={(_, value, reason) => record(reason, value)}
+        onClose={(_, reason) => record("close", reason)}
+      />
+      <Autocomplete
+        options={cities}
+        multiple
+        limitTags={1}
+        defaultValue={["Athens", "Dublin"]}
+        aria-label="Travel"
+        size="sm"
+        style={{ width: "100%" }}
+        onChange={(_, v, r) => record(r, v)}
+      />
+      <Autocomplete
+        options={cities}
+        disabled
+        defaultValue="Busan"
+        size="lg"
+        variant="soft"
+        startDecorator="@"
+      />
+      <AutocompleteListbox aria-label="Static" style={{ width: "100%" }}>
+        <AutocompleteOption role="option" aria-selected>
+          One
+        </AutocompleteOption>
+        <AutocompleteOption role="option" aria-disabled>
+          Two
+        </AutocompleteOption>
+      </AutocompleteListbox>
     </div>
   );
 }
