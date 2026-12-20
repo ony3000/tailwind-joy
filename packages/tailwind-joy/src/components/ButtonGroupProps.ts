@@ -1,0 +1,103 @@
+import type * as React from "react";
+import type { OverridableStringUnion, OverrideProps } from "@mui/types";
+import type {
+  Breakpoint,
+  ColorPaletteProp,
+  VariantProp,
+  ApplyColorInversion,
+  SlotProps,
+  CreateSlotsAndSlotProps,
+} from "../internal/types.js";
+
+type ResponsiveStyleValue<T> =
+  | T
+  | Array<T | null>
+  | { [key in Breakpoint]?: T | null };
+
+export type ButtonGroupSlot = "root";
+
+export interface ButtonGroupSlots {
+  /**
+   * The component that renders the root.
+   * @default 'div'
+   */
+  root?: React.ElementType;
+}
+
+export type ButtonGroupSlotsAndSlotProps = CreateSlotsAndSlotProps<
+  ButtonGroupSlots,
+  {
+    root: SlotProps<"div", {}, ButtonGroupOwnerState>;
+  }
+>;
+
+export interface ButtonGroupPropsColorOverrides {}
+export interface ButtonGroupPropsVariantOverrides {}
+export interface ButtonGroupPropsSizeOverrides {}
+
+export interface ButtonGroupTypeMap<
+  P = {},
+  D extends React.ElementType = "div",
+> {
+  props: P & {
+    /**
+     * The flex value of the button.
+     * @example buttonFlex={1} will set flex: '1 1 auto' on each button (stretch the button to equally fill the available space).
+     */
+    buttonFlex?: number | string;
+    /**
+     * Content of the component.
+     */
+    children?: React.ReactNode;
+    /**
+     * The color palette for this component.
+     * @default 'neutral'
+     */
+    color?: OverridableStringUnion<
+      ColorPaletteProp,
+      ButtonGroupPropsColorOverrides
+    >;
+    /**
+     * If `true`, all the buttons will be disabled.
+     * @default false
+     */
+    disabled?: boolean;
+    /**
+     * The component orientation.
+     * @default 'horizontal'
+     */
+    orientation?: "horizontal" | "vertical";
+    /**
+     * The size of the component.
+     * It accepts theme values between 'sm' and 'lg'.
+     * @default 'md'
+     */
+    size?: OverridableStringUnion<
+      "sm" | "md" | "lg",
+      ButtonGroupPropsSizeOverrides
+    >;
+    /**
+     * Defines the space between the type `item` components.
+     * It can only be used on a type `container` component.
+     * @default 0
+     */
+    spacing?: ResponsiveStyleValue<number | string> | undefined;
+
+    /**
+     * The visual variant to use.
+     * @default 'outlined'
+     */
+    variant?: OverridableStringUnion<
+      VariantProp,
+      ButtonGroupPropsVariantOverrides
+    >;
+  } & ButtonGroupSlotsAndSlotProps;
+  defaultComponent: D;
+}
+
+export type ButtonGroupProps<
+  D extends React.ElementType = ButtonGroupTypeMap["defaultComponent"],
+  P = { component?: React.ElementType },
+> = OverrideProps<ButtonGroupTypeMap<P, D>, D>;
+
+export interface ButtonGroupOwnerState extends ApplyColorInversion<ButtonGroupProps> {}

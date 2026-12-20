@@ -1,0 +1,143 @@
+import { useState } from "react";
+import {
+  Divider,
+  Button,
+  IconButton,
+  ToggleButtonGroup,
+  ButtonGroup,
+  CircularProgress,
+  SvgIcon,
+} from "tailwind-joy";
+import { record } from "../render";
+
+const arrow = (
+  <SvgIcon>
+    <path d="M2 5L20 12L2 19Z" />
+  </SvgIcon>
+);
+
+export function Buttons() {
+  return (
+    <div className="column">
+      <div className="row">
+        <Button onClick={() => record("save")} startDecorator={arrow}>
+          Save
+        </Button>
+        <Button size="sm" variant="outlined" color="success" endDecorator="+">
+          Add
+        </Button>
+        <Button size="lg" variant="soft" color="danger">
+          Remove
+        </Button>
+        <Button variant="plain" component="a" href="#info">
+          Info
+        </Button>
+        <Button disabled>Cancel</Button>
+      </div>
+      <div className="row">
+        <IconButton aria-label="Go" onClick={() => record("go")}>
+          {arrow}
+        </IconButton>
+        <IconButton size="sm" variant="solid" color="success" aria-label="Next">
+          {arrow}
+        </IconButton>
+        <IconButton size="lg" variant="outlined" disabled aria-label="Disabled">
+          {arrow}
+        </IconButton>
+        <IconButton loading aria-label="Busy" />
+      </div>
+      <Button loading onClick={() => record("invalid")}>
+        Loading
+      </Button>
+      <Button loading loadingPosition="start" variant="outlined">
+        Wait
+      </Button>
+      <Button loading loadingPosition="end" size="lg" color="danger">
+        Pending
+      </Button>
+      <Button fullWidth variant="soft" color="neutral">
+        Full width
+      </Button>
+    </div>
+  );
+}
+
+export function Progress() {
+  return (
+    <div>
+      <Divider>Before</Divider>
+      <div className="row">
+        <CircularProgress size="sm" />
+        <CircularProgress determinate value={41} color="success">
+          41
+        </CircularProgress>
+        <Divider orientation="vertical" />
+        <CircularProgress
+          size="lg"
+          thickness={4}
+          variant="outlined"
+          color="danger"
+          determinate
+          value={68}
+        />
+        <Divider orientation="vertical">or</Divider>
+        <CircularProgress variant="solid" color="neutral" />
+      </div>
+      <Divider />
+    </div>
+  );
+}
+
+export function Groups() {
+  const [one, setOne] = useState<string | null>("red");
+  const [many, setMany] = useState<string[]>(["a"]);
+  return (
+    <div className="column">
+      <ButtonGroup color="success" disabled>
+        <Button>Start</Button>
+        <Button disabled={false} onClick={() => record("custom")}>
+          Change
+        </Button>
+        <IconButton aria-label="Finish">{arrow}</IconButton>
+      </ButtonGroup>
+      <ButtonGroup
+        orientation="vertical"
+        variant="soft"
+        size="sm"
+        spacing={{ xs: 0, sm: 1 }}
+      >
+        <Button>Top</Button>
+        <Divider />
+        <Button>Bottom</Button>
+      </ButtonGroup>
+      <ButtonGroup buttonFlex={1} style={{ width: 300 }}>
+        <Button>One</Button>
+        <Button>Two</Button>
+        <Button>Three</Button>
+      </ButtonGroup>
+      <ToggleButtonGroup
+        value={one}
+        onChange={(_, v) => {
+          record("single", v);
+          setOne(v);
+        }}
+      >
+        <Button value="red">Red</Button>
+        <Button value="blue">Blue</Button>
+      </ToggleButtonGroup>
+      <ToggleButtonGroup
+        value={many}
+        variant="plain"
+        color="primary"
+        onChange={(_, v) => {
+          record("multi", v);
+          setMany(v);
+        }}
+      >
+        <Button value="a">Alpha</Button>
+        <Button value="b">Beta</Button>
+        <Button value="c">Gamma</Button>
+      </ToggleButtonGroup>
+    </div>
+  );
+}

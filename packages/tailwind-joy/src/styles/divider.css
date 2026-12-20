@@ -1,0 +1,75 @@
+.tj-Divider-root {
+  @apply relative self-stretch shrink-0;
+  --Divider-thickness: 1px;
+  --Divider-lineColor: var(--joy-palette-divider);
+  margin: initial;
+  border: none;
+  color: revert;
+  height: auto;
+}
+.tj-Divider-root.tj-insetNone {
+  --_Divider-inset: 0px;
+}
+.tj-Divider-root.tj-insetContext {
+  --_Divider-inset: var(--Divider-inset, 0px);
+}
+.tj-Divider-root.tj-horizontal {
+  margin-inline: var(--_Divider-inset);
+}
+.tj-Divider-root.tj-vertical {
+  margin-block: var(--_Divider-inset);
+}
+.tj-Divider-root:not(.tj-withChildren) {
+  @apply list-none;
+  background-color: var(--Divider-lineColor);
+}
+.tj-Divider-root.tj-horizontal:not(.tj-withChildren),
+.tj-Divider-root.tj-horizontal.tj-withChildren::before,
+.tj-Divider-root.tj-horizontal.tj-withChildren::after {
+  block-size: var(--Divider-thickness);
+}
+.tj-Divider-root.tj-vertical:not(.tj-withChildren),
+.tj-Divider-root.tj-vertical.tj-withChildren::before,
+.tj-Divider-root.tj-vertical.tj-withChildren::after {
+  inline-size: var(--Divider-thickness);
+}
+.tj-Divider-root.tj-withChildren {
+  @apply flex items-center whitespace-nowrap text-center;
+  --Divider-gap: var(--joy-spacing);
+  --Divider-childPosition: 50%;
+  --tj-beforeGap: min(var(--Divider-childPosition) * 999, var(--Divider-gap));
+  --tj-afterGap: min(
+    (100% - var(--Divider-childPosition)) * 999,
+    var(--Divider-gap)
+  );
+  font-size: var(--joy-fontSize-sm);
+  line-height: var(--joy-lineHeight-md);
+  color: var(--joy-palette-text-tertiary);
+}
+.tj-Divider-root.tj-withChildren.tj-vertical {
+  @apply flex-col;
+}
+.tj-Divider-root.tj-withChildren::before,
+.tj-Divider-root.tj-withChildren::after {
+  @apply relative;
+  background-color: var(--Divider-lineColor);
+  content: "";
+}
+.tj-Divider-root.tj-withChildren::before {
+  flex-basis: var(--Divider-childPosition);
+}
+.tj-Divider-root.tj-withChildren::after {
+  flex-basis: calc(100% - var(--Divider-childPosition));
+}
+.tj-Divider-root.tj-horizontal::before {
+  margin-inline-end: var(--tj-beforeGap);
+}
+.tj-Divider-root.tj-horizontal::after {
+  margin-inline-start: var(--tj-afterGap);
+}
+.tj-Divider-root.tj-vertical::before {
+  margin-block-end: var(--tj-beforeGap);
+}
+.tj-Divider-root.tj-vertical::after {
+  margin-block-start: var(--tj-afterGap);
+}

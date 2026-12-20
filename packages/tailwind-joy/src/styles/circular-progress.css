@@ -1,0 +1,123 @@
+@keyframes tj-circulate {
+  from {
+    transform: rotate(-90deg);
+  }
+  to {
+    transform: rotate(270deg);
+  }
+}
+
+.tj-CircularProgress-root {
+  @apply box-border inline-flex justify-center items-center shrink-0 relative;
+  --Icon-fontSize: calc(0.4 * var(--_root-size));
+  --CircularProgress-trackColor: var(--tj-variantBg);
+  --CircularProgress-progressColor: var(--tj-variantColor);
+  --CircularProgress-linecap: round;
+  --_root-size: var(--CircularProgress-size, var(--tj-progressSize));
+  --_track-thickness: var(
+    --CircularProgress-trackThickness,
+    var(--CircularProgress-thickness, var(--tj-thickness))
+  );
+  --_progress-thickness: var(
+    --CircularProgress-progressThickness,
+    var(--CircularProgress-thickness, var(--tj-thickness))
+  );
+  --_thickness-diff: calc(var(--_track-thickness) - var(--_progress-thickness));
+  --_inner-size: calc(var(--_root-size) - 2 * var(--variant-borderWidth, 0px));
+  --_outlined-inset: max(var(--_track-thickness), var(--_progress-thickness));
+  width: var(--_root-size);
+  height: var(--_root-size);
+  border-radius: var(--_root-size);
+  margin: var(--CircularProgress-margin);
+  color: var(--tj-variantColor);
+}
+.tj-CircularProgress-root.tj-sizeSm {
+  --tj-progressSize: 24px;
+  --tj-thickness: 3px;
+}
+.tj-CircularProgress-root.tj-sizeMd {
+  --tj-progressSize: 40px;
+  --tj-thickness: 6px;
+}
+.tj-CircularProgress-root.tj-sizeLg {
+  --tj-progressSize: 64px;
+  --tj-thickness: 8px;
+}
+.tj-CircularProgress-root.tj-explicitSize {
+  --CircularProgress-size: var(--tj-progressSize);
+}
+.tj-CircularProgress-root.tj-withChildren {
+  font-weight: var(--joy-fontWeight-md);
+  font-size: calc(0.2 * var(--_root-size));
+}
+.tj-CircularProgress-root.tj-variantOutlined,
+.tj-CircularProgress-root.tj-variantOutlined::before {
+  border: var(--variant-borderWidth) solid var(--tj-variantBorder);
+}
+.tj-CircularProgress-root.tj-variantOutlined::before {
+  @apply block absolute;
+  content: "";
+  border-radius: inherit;
+  inset: var(--_outlined-inset);
+}
+.tj-CircularProgress-root.tj-variantSoft {
+  --CircularProgress-trackColor: var(
+    --variant-softBg,
+    var(--joy-palette-neutral-softBg)
+  );
+  --CircularProgress-progressColor: var(--tj-solidBg);
+}
+.tj-CircularProgress-root.tj-variantSolid {
+  --CircularProgress-trackColor: var(--tj-softHoverBg);
+  --CircularProgress-progressColor: var(--tj-solidBg);
+}
+.tj-CircularProgress-svg {
+  @apply absolute align-baseline;
+  width: inherit;
+  height: inherit;
+  display: inherit;
+  box-sizing: inherit;
+  top: calc(-1 * var(--variant-borderWidth));
+  left: calc(-1 * var(--variant-borderWidth));
+}
+.tj-CircularProgress-track,
+.tj-CircularProgress-progress {
+  cx: 50%;
+  cy: 50%;
+  fill: transparent;
+}
+.tj-CircularProgress-track {
+  r: calc(
+    var(--_inner-size) / 2 - var(--_track-thickness) / 2 +
+      min(0px, var(--_thickness-diff) / 2)
+  );
+  stroke-width: var(--_track-thickness);
+  stroke: var(--CircularProgress-trackColor);
+}
+.tj-CircularProgress-progress {
+  --_progress-radius: calc(
+    var(--_inner-size) / 2 - var(--_progress-thickness) / 2 -
+      max(0px, var(--_thickness-diff) / 2)
+  );
+  --_progress-length: calc(2 * 3.1415926535 * var(--_progress-radius));
+  r: var(--_progress-radius);
+  stroke-width: var(--_progress-thickness);
+  stroke: var(--CircularProgress-progressColor);
+  stroke-linecap: var(--CircularProgress-linecap, round);
+  stroke-dasharray: var(--_progress-length);
+  stroke-dashoffset: calc(
+    var(--_progress-length) - var(--CircularProgress-percent) *
+      var(--_progress-length) / 100
+  );
+  transform-origin: center;
+  transform: rotate(-90deg);
+}
+.tj-CircularProgress-root:not(.tj-determinate)
+  > .tj-CircularProgress-svg
+  > .tj-CircularProgress-progress {
+  animation: var(
+      --CircularProgress-circulation,
+      0.8s linear 0s infinite normal none running
+    )
+    tj-circulate;
+}
