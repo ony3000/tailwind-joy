@@ -1,0 +1,336 @@
+/* Size variables also apply to menus, options, tabs and accordions. */
+.tj-List-root {
+  @apply box-border list-none flex flex-col grow relative;
+  --unstable_List-borderWidth: var(--variant-borderWidth, 0px);
+  border-radius: var(--List-radius);
+}
+.tj-List-root.tj-horizontal {
+  @apply flex-row;
+}
+.tj-List-root.tj-wrap {
+  @apply flex-wrap;
+}
+.tj-List-root.tj-sizeSm {
+  --ListDivider-gap: 0.25rem;
+  --ListItem-minHeight: 2rem;
+  --ListItem-paddingY: 3px;
+  --ListItem-paddingX: 0.5rem;
+  --ListItem-gap: 0.5rem;
+  --ListItemDecorator-size: 2rem;
+  --Icon-fontSize: var(--joy-fontSize-lg);
+}
+.tj-List-root.tj-sizeSm.tj-horizontal {
+  --ListItemDecorator-size: 1.5rem;
+}
+.tj-List-root.tj-sizeSm.tj-marker {
+  --ListItem-paddingX: 3px;
+}
+.tj-List-root.tj-sizeSm:not(.tj-nesting) {
+  font-size: var(--joy-fontSize-sm);
+}
+.tj-List-root.tj-sizeMd {
+  --ListDivider-gap: 0.375rem;
+  --ListItem-minHeight: 2.25rem;
+  --ListItem-paddingY: 0.25rem;
+  --ListItem-paddingX: 0.75rem;
+  --ListItem-gap: 0.625rem;
+  --ListItemDecorator-size: 2.5rem;
+  --Icon-fontSize: var(--joy-fontSize-xl);
+}
+.tj-List-root.tj-sizeMd.tj-horizontal {
+  --ListItemDecorator-size: 1.75rem;
+}
+.tj-List-root.tj-sizeMd.tj-marker {
+  --ListItem-paddingX: 0.25rem;
+}
+.tj-List-root.tj-sizeMd:not(.tj-nesting) {
+  font-size: var(--joy-fontSize-md);
+}
+.tj-List-root.tj-sizeLg {
+  --ListDivider-gap: 0.5rem;
+  --ListItem-minHeight: 2.75rem;
+  --ListItem-paddingY: 0.375rem;
+  --ListItem-paddingX: 1rem;
+  --ListItem-gap: 0.75rem;
+  --ListItemDecorator-size: 3rem;
+  --Icon-fontSize: var(--joy-fontSize-xl2);
+}
+.tj-List-root.tj-sizeLg.tj-horizontal {
+  --ListItemDecorator-size: 2.25rem;
+}
+.tj-List-root.tj-sizeLg.tj-marker {
+  --ListItem-paddingX: 0.5rem;
+}
+.tj-List-root.tj-sizeLg:not(.tj-nesting) {
+  font-size: var(--joy-fontSize-lg);
+}
+
+.tj-List-root:not(.tj-nesting) {
+  --List-gap: 0px;
+  --List-nestedInsetStart: 0px;
+  --ListItem-paddingLeft: var(--ListItem-paddingX);
+  --ListItem-paddingRight: var(--ListItem-paddingX);
+  --unstable_List-childRadius: calc(
+    max(
+        var(--List-radius) - var(--List-padding),
+        min(var(--List-padding) / 2, var(--List-radius) / 2)
+      ) -
+      var(--variant-borderWidth, 0px)
+  );
+  --ListItem-radius: var(--unstable_List-childRadius);
+  --ListItem-startActionTranslateX: calc(0.5 * var(--ListItem-paddingLeft));
+  --ListItem-endActionTranslateX: calc(-0.5 * var(--ListItem-paddingRight));
+  margin: initial;
+  line-height: var(--joy-lineHeight-md);
+  padding-block: var(--List-padding, var(--ListDivider-gap));
+  padding-inline: var(--List-padding);
+}
+.tj-List-root.tj-horizontal:not(.tj-nesting) {
+  padding-inline: var(--List-padding, var(--ListDivider-gap));
+  padding-block: var(--List-padding);
+}
+.tj-List-root.tj-horizontal:where(.tj-wrap):not(.tj-nesting) {
+  padding: var(--List-padding);
+  margin-inline-start: calc(-1 * var(--List-gap));
+  margin-block-start: calc(-1 * var(--List-gap));
+}
+.tj-List-root.tj-nesting {
+  --ListItem-paddingRight: var(--ListItem-paddingX);
+  --ListItem-paddingLeft: var(--NestedListItem-paddingLeft);
+  --ListItemButton-marginBlock: 0px;
+  --ListItemButton-marginInline: 0px;
+  --ListItem-marginBlock: 0px;
+  --ListItem-marginInline: 0px;
+  padding: 0;
+  margin-inline: var(--NestedList-marginLeft) var(--NestedList-marginRight);
+  margin-block: var(--List-gap) 0;
+}
+.tj-List-root.tj-marker {
+  --_List-markerDisplay: list-item;
+  line-height: calc(var(--ListItem-minHeight) - 2 * var(--ListItem-paddingY));
+}
+.tj-List-root.tj-marker:not(.tj-nesting) {
+  --_List-markerDeduct: 1ch;
+  padding-inline-start: 3ch;
+}
+.tj-List-root.tj-marker.tj-nesting {
+  padding-inline-start: calc(3ch - var(--_List-markerDeduct, 0px));
+}
+
+.tj-ListItem-root {
+  @apply box-border flex-none relative;
+  --unstable_actionRadius: calc(
+    var(--ListItem-radius) - var(--variant-borderWidth, 0px)
+  );
+  --ListItemButton-marginInline: calc(-1 * var(--ListItem-paddingLeft))
+    calc(-1 * var(--ListItem-paddingRight));
+  border-radius: var(--ListItem-radius);
+  list-style-type: var(--_List-markerType, disc);
+  padding-inline: var(--ListItem-paddingLeft) var(--ListItem-paddingRight);
+  min-block-size: var(--ListItem-minHeight);
+}
+.tj-ListItem-root:not([hidden]) {
+  display: var(--_List-markerDisplay, flex);
+}
+.tj-ListItem-root:not(.tj-nested) {
+  @apply items-center;
+  --ListItemButton-marginBlock: calc(-1 * var(--ListItem-paddingY));
+  gap: var(--ListItem-gap);
+  margin-inline: var(--ListItem-marginInline);
+  padding-block: var(--ListItem-paddingY);
+}
+.tj-ListItem-root.tj-nested {
+  @apply flex-col;
+  --NestedList-marginRight: calc(-1 * var(--ListItem-paddingRight));
+  --NestedList-marginLeft: calc(-1 * var(--ListItem-paddingLeft));
+  --NestedListItem-paddingLeft: calc(
+    var(--ListItem-paddingLeft) + var(--List-nestedInsetStart)
+  );
+  --ListItemButton-marginBlock: 0px;
+  --ListItem-marginInline: calc(-1 * var(--ListItem-paddingLeft))
+    calc(-1 * var(--ListItem-paddingRight));
+  padding-block: 0;
+}
+.tj-ListItem-root.tj-nested > .tj-ListItem-root:not([hidden]) {
+  @apply flex;
+}
+.tj-ListItem-root.tj-withStart {
+  --unstable_startActionWidth: 2rem;
+}
+.tj-ListItem-root.tj-withEnd {
+  --unstable_endActionWidth: 2.5rem;
+}
+.tj-ListItem-root.tj-sticky,
+.tj-ListSubheader-root.tj-sticky {
+  @apply sticky;
+  top: var(--ListItem-stickyTop, 0px);
+  z-index: 1;
+}
+.tj-ListItem-root.tj-sticky {
+  --tj-surfaceFallback: var(
+    --ListItem-stickyBackground,
+    var(--joy-palette-background-body)
+  );
+}
+.tj-ListItem-startAction,
+.tj-ListItem-endAction {
+  @apply absolute;
+  display: inherit;
+  top: 50%;
+}
+.tj-ListItem-root.tj-nested
+  > :is(.tj-ListItem-startAction, .tj-ListItem-endAction) {
+  top: calc(var(--ListItem-minHeight) / 2);
+}
+.tj-ListItem-startAction {
+  left: 0;
+  transform: translate(var(--ListItem-startActionTranslateX), -50%);
+  z-index: 1;
+}
+.tj-ListItem-endAction {
+  right: 0;
+  transform: translate(var(--ListItem-endActionTranslateX), -50%);
+}
+
+.tj-ListItemContent-root {
+  @apply flex-auto;
+  min-width: 0;
+}
+.tj-ListItemDecorator-root {
+  @apply inline-flex box-border;
+  align-items: var(--unstable_ListItemDecorator-alignItems, center);
+}
+.tj-ListItemDecorator-root:not(.tj-vertical) {
+  min-inline-size: var(--ListItemDecorator-size);
+  margin-inline-end: calc(-1 * var(--ListItem-gap));
+}
+.tj-ListItemDecorator-root.tj-vertical {
+  @apply justify-center;
+  align-items: var(--unstable_ListItemDecorator-alignItems, initial);
+  min-block-size: var(--ListItemDecorator-size);
+  margin-block-end: calc(-1 * var(--ListItem-gap));
+}
+
+.tj-ListItemButton-root {
+  @apply box-border relative flex flex-row items-center self-stretch cursor-pointer;
+  --Icon-margin: initial;
+  --Icon-color: currentColor;
+  -webkit-tap-highlight-color: transparent;
+  font: inherit;
+  gap: var(--ListItem-gap);
+  text-align: initial;
+  text-decoration: initial;
+  margin-inline: var(--ListItemButton-marginInline);
+  margin-block: var(--ListItemButton-marginBlock);
+  padding-block: calc(
+    var(--ListItem-paddingY) - var(--variant-borderWidth, 0px)
+  );
+  padding-inline-start: calc(
+    var(--ListItem-paddingLeft) +
+      var(--ListItem-startActionWidth, var(--unstable_startActionWidth, 0px))
+  );
+  padding-inline-end: calc(
+    var(--ListItem-paddingRight) +
+      var(--ListItem-endActionWidth, var(--unstable_endActionWidth, 0px))
+  );
+  min-block-size: var(--ListItem-minHeight);
+  border-radius: var(--ListItem-radius);
+  flex: var(--unstable_ListItem-flex, none);
+  min-inline-size: 0;
+}
+.tj-ListItemButton-root:not(.tj-variantOutlined) {
+  border: 1px solid transparent;
+}
+.tj-ListItemButton-root.tj-colorNeutral:not(
+    .tj-variantSolid,
+    .tj-disabled,
+    .tj-selected
+  ) {
+  --Icon-color: var(--joy-palette-text-icon);
+}
+.tj-ListItemButton-root.tj-vertical {
+  @apply flex-col justify-center;
+}
+.tj-ListItemButton-root:is(.tj-focusVisible, :focus-visible) {
+  z-index: 1;
+}
+.tj-ListItem-root > .tj-ListItemButton-root {
+  --unstable_ListItem-flex: 1 0 0%;
+}
+.tj-ListItemButton-root.tj-selected:not(.tj-disabled) {
+  --Icon-color: currentColor;
+  color: var(--tj-variantActiveColor, var(--tj-variantColor));
+  background-color: var(--tj-variantActiveBg);
+}
+.tj-ListItemButton-root.tj-selected:not(
+    .tj-row,
+    .tj-Option-root,
+    .tj-MenuItem-root,
+    .tj-Tab-root
+  ) {
+  font-weight: var(--joy-fontWeight-md);
+}
+:is(.tj-ListItem-root, .tj-ListItemButton-root):not(
+  .tj-row,
+  [data-first-child],
+  .tj-AccordionSummary-button
+) {
+  margin-block-start: var(--List-gap);
+}
+:is(.tj-ListItem-root, .tj-ListItemButton-root).tj-row:not([data-first-child]) {
+  margin-inline-start: var(--List-gap);
+}
+.tj-ListItem-root.tj-row.tj-wrap {
+  margin-inline-start: var(--List-gap);
+  margin-block-start: var(--List-gap);
+}
+
+.tj-ListSubheader-root {
+  @apply box-border flex items-center uppercase;
+  margin-inline: var(--ListItem-marginInline);
+  padding-block: var(--ListItem-paddingY);
+  padding-inline: var(--ListItem-paddingLeft) var(--ListItem-paddingRight);
+  min-block-size: var(--ListItem-minHeight);
+  font-weight: var(--joy-fontWeight-md);
+  font-size: max(0.75em, 0.625rem);
+  line-height: var(--joy-lineHeight-md);
+  letter-spacing: 0.1em;
+}
+.tj-ListSubheader-root:not(.tj-surface) {
+  color: var(--joy-palette-text-tertiary);
+}
+.tj-ListSubheader-root.tj-tinted:not(.tj-surface) {
+  color: var(--joy-palette-text-secondary);
+}
+.tj-ListSubheader-root.tj-sticky:not(.tj-variantSolid, .tj-variantSoft) {
+  background: var(--ListItem-stickyBackground);
+}
+.tj-ListDivider-root.tj-insetContext {
+  --Divider-inset: calc(-1 * var(--List-padding));
+}
+.tj-ListDivider-root.tj-row {
+  margin-inline: var(--ListDivider-gap);
+}
+.tj-ListDivider-root.tj-row.tj-insetGutter {
+  margin-block: var(--ListItem-paddingY);
+}
+.tj-ListDivider-root.tj-row:not([data-first-child]) {
+  margin-inline-start: calc(var(--List-gap) + var(--ListDivider-gap));
+}
+.tj-ListDivider-root:not(.tj-row) {
+  margin-block-end: var(--ListDivider-gap);
+}
+.tj-ListDivider-root:not(.tj-row, [data-first-child]) {
+  margin-block-start: calc(var(--List-gap) + var(--ListDivider-gap));
+}
+.tj-ListDivider-root:not(.tj-row).tj-insetGutter {
+  margin-inline: var(--ListItem-paddingLeft) var(--ListItem-paddingRight);
+}
+.tj-ListDivider-root:not(.tj-row).tj-insetStartDecorator {
+  margin-inline-start: var(--ListItem-paddingLeft);
+}
+.tj-ListDivider-root:not(.tj-row).tj-insetStartContent {
+  margin-inline-start: calc(
+    var(--ListItem-paddingLeft) + var(--ListItemDecorator-size)
+  );
+}
