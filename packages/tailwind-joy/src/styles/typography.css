@@ -1,0 +1,194 @@
+.tj-Typography-root.tj-h1 {
+  --Icon-fontSize: calc(1em * var(--joy-lineHeight-xs));
+  font-size: var(--Typography-fontSize, var(--joy-fontSize-xl4));
+  font-weight: var(--joy-fontWeight-xl);
+  line-height: var(--joy-lineHeight-xs);
+  letter-spacing: -0.025em;
+  color: var(--joy-palette-text-primary);
+}
+.tj-Typography-root.tj-h2 {
+  --Icon-fontSize: calc(1em * var(--joy-lineHeight-xs));
+  font-size: var(--Typography-fontSize, var(--joy-fontSize-xl3));
+  font-weight: var(--joy-fontWeight-xl);
+  line-height: var(--joy-lineHeight-xs);
+  letter-spacing: -0.025em;
+  color: var(--joy-palette-text-primary);
+}
+.tj-Typography-root.tj-h3 {
+  --Icon-fontSize: calc(1em * var(--joy-lineHeight-xs));
+  font-size: var(--Typography-fontSize, var(--joy-fontSize-xl2));
+  font-weight: var(--joy-fontWeight-lg);
+  line-height: var(--joy-lineHeight-xs);
+  letter-spacing: -0.025em;
+  color: var(--joy-palette-text-primary);
+}
+.tj-Typography-root.tj-h4 {
+  --Icon-fontSize: calc(1em * var(--joy-lineHeight-md));
+  font-size: var(--Typography-fontSize, var(--joy-fontSize-xl));
+  font-weight: var(--joy-fontWeight-lg);
+  line-height: var(--joy-lineHeight-md);
+  letter-spacing: -0.025em;
+  color: var(--joy-palette-text-primary);
+}
+.tj-Typography-root.tj-title-lg {
+  --Icon-fontSize: calc(1em * var(--joy-lineHeight-xs));
+  font-size: var(--Typography-fontSize, var(--joy-fontSize-lg));
+  font-weight: var(--joy-fontWeight-lg);
+  line-height: var(--joy-lineHeight-xs);
+
+  color: var(--joy-palette-text-primary);
+}
+.tj-Typography-root.tj-title-md {
+  --Icon-fontSize: calc(1em * var(--joy-lineHeight-md));
+  font-size: var(--Typography-fontSize, var(--joy-fontSize-md));
+  font-weight: var(--joy-fontWeight-md);
+  line-height: var(--joy-lineHeight-md);
+
+  color: var(--joy-palette-text-primary);
+}
+.tj-Typography-root.tj-title-sm {
+  --Icon-fontSize: calc(1em * var(--joy-lineHeight-sm));
+  font-size: var(--Typography-fontSize, var(--joy-fontSize-sm));
+  font-weight: var(--joy-fontWeight-md);
+  line-height: var(--joy-lineHeight-sm);
+
+  color: var(--joy-palette-text-primary);
+}
+.tj-Typography-root.tj-body-lg {
+  --Icon-fontSize: calc(1em * var(--joy-lineHeight-md));
+  font-size: var(--Typography-fontSize, var(--joy-fontSize-lg));
+
+  line-height: var(--joy-lineHeight-md);
+
+  color: var(--joy-palette-text-secondary);
+}
+.tj-Typography-root.tj-body-md {
+  --Icon-fontSize: calc(1em * var(--joy-lineHeight-md));
+  font-size: var(--Typography-fontSize, var(--joy-fontSize-md));
+
+  line-height: var(--joy-lineHeight-md);
+
+  color: var(--joy-palette-text-secondary);
+}
+.tj-Typography-root.tj-body-sm {
+  --Icon-fontSize: calc(1em * var(--joy-lineHeight-md));
+  font-size: var(--Typography-fontSize, var(--joy-fontSize-sm));
+
+  line-height: var(--joy-lineHeight-md);
+
+  color: var(--joy-palette-text-tertiary);
+}
+.tj-Typography-root.tj-body-xs {
+  --Icon-fontSize: calc(1em * var(--joy-lineHeight-md));
+  font-size: var(--Typography-fontSize, var(--joy-fontSize-xs));
+  font-weight: var(--joy-fontWeight-md);
+  line-height: var(--joy-lineHeight-md);
+
+  color: var(--joy-palette-text-tertiary);
+}
+.tj-Typography-root {
+  @apply block;
+  margin: var(--Typography-margin, 0px);
+}
+.tj-Typography-root.tj-inherit {
+  --Icon-fontSize: 1em;
+  font-size: var(--Typography-fontSize, inherit);
+}
+.tj-Typography-root.tj-nested {
+  @apply inline;
+}
+.tj-Typography-root.tj-placeholder:not(.tj-nested) {
+  @apply relative;
+}
+.tj-Typography-root.tj-decorated {
+  @apply flex items-center;
+}
+.tj-Typography-root.tj-nested.tj-decorated {
+  @apply inline-flex;
+}
+.tj-Typography-root.tj-nested:has(> .tj-Typography-startDecorator) {
+  @apply align-bottom;
+}
+.tj-Typography-root.tj-noWrap {
+  @apply truncate;
+}
+.tj-Typography-root.tj-gutterBottom {
+  margin-bottom: 0.35em;
+}
+.tj-Typography-root.tj-tinted {
+  --Icon-color: currentColor;
+  color: var(--variant-plainColor, rgb(var(--tj-mainChannel)));
+}
+.tj-Typography-root.tj-surface {
+  color: var(--tj-variantColor);
+  border-radius: var(--joy-radius-xs);
+  padding-block: min(0.1em, 4px);
+  padding-inline: 0.25em;
+}
+.tj-Typography-root.tj-surface:not(.tj-nested) {
+  margin-inline: -0.25em;
+}
+.tj-Typography-startDecorator {
+  @apply inline-flex;
+  margin-inline-end: clamp(4px, var(--Typography-gap, 0.375em), 0.75rem);
+}
+.tj-Typography-endDecorator {
+  @apply inline-flex;
+  margin-inline-start: clamp(4px, var(--Typography-gap, 0.375em), 0.75rem);
+}
+.tj-SvgIcon-root {
+  @apply select-none inline-block shrink-0 align-baseline;
+  width: 1em;
+  height: 1em;
+  margin: var(--Icon-margin);
+  font-size: var(--Icon-fontSize, var(--joy-fontSize-xl2));
+}
+.tj-SvgIcon-root:not(.tj-childSvg) {
+  @apply fill-current;
+}
+.tj-SvgIcon-root.tj-defaultColor {
+  color: var(--Icon-color, var(--joy-palette-text-icon));
+}
+.tj-SvgIcon-root.tj-inherit {
+  color: inherit;
+}
+.tj-SvgIcon-root.tj-tinted {
+  color: rgb(var(--tj-mainChannel));
+}
+.tj-SvgIcon-root:where(.tj-explicitSize).tj-sizeSm {
+  --Icon-fontSize: var(--joy-fontSize-xl);
+}
+.tj-SvgIcon-root:where(.tj-explicitSize).tj-sizeMd {
+  --Icon-fontSize: var(--joy-fontSize-xl2);
+}
+.tj-SvgIcon-root:where(.tj-explicitSize).tj-sizeLg {
+  --Icon-fontSize: var(--joy-fontSize-xl3);
+}
+.tj-SvgIcon-root.tj-fontSizeXs {
+  --Icon-fontSize: var(--joy-fontSize-xs);
+}
+.tj-SvgIcon-root.tj-fontSizeSm {
+  --Icon-fontSize: var(--joy-fontSize-sm);
+}
+.tj-SvgIcon-root.tj-fontSizeMd {
+  --Icon-fontSize: var(--joy-fontSize-md);
+}
+.tj-SvgIcon-root.tj-fontSizeLg {
+  --Icon-fontSize: var(--joy-fontSize-lg);
+}
+.tj-SvgIcon-root.tj-fontSizeXl {
+  --Icon-fontSize: var(--joy-fontSize-xl);
+}
+.tj-SvgIcon-root.tj-fontSizeXl2 {
+  --Icon-fontSize: var(--joy-fontSize-xl2);
+}
+.tj-SvgIcon-root.tj-fontSizeXl3 {
+  --Icon-fontSize: var(--joy-fontSize-xl3);
+}
+.tj-SvgIcon-root.tj-fontSizeXl4 {
+  --Icon-fontSize: var(--joy-fontSize-xl4);
+}
+
+:is(.tj-Typography-root, .tj-Link-root).tj-textColor {
+  color: var(--tj-textColor);
+}

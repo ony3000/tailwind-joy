@@ -18,10 +18,28 @@
   "author": "Hyeonjong <nianelo4@gmail.com>",
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "NOTICE.md"
   ],
-  "exports": {},
-  "scripts": {},
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./components": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/build-css.mjs",
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
     "@mui/types": "7.4.11",
     "@mui/utils": "7.3.7",
