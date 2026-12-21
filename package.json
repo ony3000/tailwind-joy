@@ -8,6 +8,7 @@
     "build": "pnpm --filter tailwind-joy build",
     "dev:website": "pnpm --filter website dev",
     "build:website": "pnpm --filter website build",
+    "check:website": "pnpm --filter website check",
     "test": "pnpm build && pnpm --filter tester test --reporter=list,./coverage.mjs",
     "test:package": "pnpm build && pnpm --filter tester test:package",
     "typecheck": "pnpm build && pnpm --filter tester typecheck"

@@ -1,0 +1,69 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import {
+  topics,
+  languages,
+  prefix,
+  slug,
+  apiPath,
+  type Topic,
+  type Lang,
+} from "../../../../catalog";
+import Playground from "../../../../playground/Playground";
+import { controls } from "../../../../playground/controls";
+import { template } from "../../../../playground/template";
+
+export function getStaticPaths() {
+  return languages.flatMap((lang) =>
+    topics.map((topic) => ({
+      params: {
+        locale: lang === "en" ? undefined : lang,
+        slug: slug(topic.components[0]),
+      },
+      props: { lang, topic },
+    })),
+  );
+}
+interface Props {
+  lang: Lang;
+  topic: Topic;
+}
+const { lang, topic } = Astro.props;
+const ko = lang === "ko";
+const [name] = topic.components;
+const path = `/src/examples/${name}.tsx`;
+const sources = import.meta.glob<string>("/src/examples/*.tsx", {
+  query: "?raw",
+  import: "default",
+});
+const options = controls[name as keyof typeof controls];
+const source = template(await sources[path](), ko, options);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: name,
+    description: topic[lang],
+    tableOfContents: false,
+  }}
+>
+  <p>
+    {ko && <strong>{topic.label} · </strong>}
+    {topic[lang]}
+  </p>
+  <Playground
+    client:load
+    path={path}
+    source={source}
+    options={options}
+    ko={ko}
+  />
+  <h2 id="api">{ko ? "관련 API" : "Related API"}</h2>
+  <div class="not-content related">
+    {topic.components.map((item) => (
+      <a href={prefix(lang) + apiPath(item)}>
+        {item} <span aria-hidden="true">↗</span>
+      </a>
+    ))}
+  </div>
+</StarlightPage>
