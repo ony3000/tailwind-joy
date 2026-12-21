@@ -2,6 +2,13 @@
   "name": "website",
   "private": true,
   "type": "module",
+  "scripts": {
+    "prepare:docs": "pnpm --filter tailwind-joy build",
+    "dev": "pnpm prepare:docs && astro dev",
+    "build": "pnpm prepare:docs && astro build",
+    "preview": "astro preview",
+    "format": "prettier --plugin prettier-plugin-astro --write '*.ts' '*.json' scripts tests src --ignore-path .gitignore"
+  },
   "dependencies": {
     "@astrojs/react": "7.1.10",
     "@astrojs/starlight": "0.43.3",

@@ -1,0 +1,407 @@
+html[data-has-hero] .sl-container {
+  max-width: 75rem;
+}
+html[data-has-hero] .content-panel {
+  padding: 0 clamp(1.25rem, 5vw, 4rem);
+}
+html[data-has-hero] .sl-container > :is(footer, .sl-markdown-content) {
+  display: none;
+}
+.home {
+  color: var(--ink);
+}
+.home:lang(ko) {
+  word-break: keep-all;
+}
+.intro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4%;
+  align-items: center;
+  padding-block: clamp(4rem, 7vw, 6.25rem);
+}
+.pitch h1 {
+  font-size: clamp(3rem, 6.1vw, 5.35rem);
+  font-weight: 745;
+  line-height: 1.1;
+  letter-spacing: -0.061em;
+  word-spacing: 0.02em;
+  margin-inline-start: -0.04em;
+}
+.pitch h1 span {
+  color: var(--sl-color-accent);
+}
+.pitch p {
+  max-width: 24em;
+  margin-top: 1.45rem;
+  font-size: clamp(1.06rem, 1.58vw, 1.38rem);
+  line-height: 1.65;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+  color: var(--muted);
+}
+.calls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2.1rem;
+}
+.calls a {
+  min-height: 2.95rem;
+  border-radius: 0.6rem;
+  padding-inline: 1.3rem;
+  font-size: 1rem;
+  letter-spacing: -0.018em;
+  font-weight: 620;
+}
+.calls a:last-child {
+  color: var(--ink);
+  border-color: var(--line);
+}
+.calls a svg {
+  font-size: 1.2rem;
+}
+.stage {
+  --dot: light-dark(#3386db48, #3898ff44);
+  display: grid;
+  place-items: center;
+  padding: clamp(2.2rem, 4.6vw, 4rem) 8%;
+  border-radius: 1.4rem;
+  background:
+    radial-gradient(circle at center, var(--dot) 1px, transparent 1.3px) 0 0 /
+      18px 18px,
+    linear-gradient(
+      145deg,
+      light-dark(#f5f9ff, #131e2d),
+      light-dark(#dfedff, #0b2b50)
+    );
+}
+.stage .sample {
+  --Card-padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  width: min(100%, 24.5rem);
+  background: var(--sl-color-bg);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow:
+    0 16px 44px #143c7017,
+    0 2px 5px #143c7008;
+  color: var(--ink);
+}
+.stage-title {
+  display: flex;
+  justify-content: space-between;
+  padding: 1.3rem 1.4rem 0;
+  align-items: center;
+}
+.stage-title a {
+  letter-spacing: -0.035em;
+  font-weight: 650;
+  font-size: 1.05rem;
+}
+.stage-title a:hover {
+  color: var(--sl-color-text-accent);
+}
+.stage-title code {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.stage-control {
+  display: grid;
+  place-items: center;
+  padding-block: 2.25rem;
+}
+.stage-control button {
+  font-weight: 600;
+  min-height: 2.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.98rem;
+}
+.stage-control button svg {
+  font-size: 1.16rem;
+}
+.variants {
+  display: flex;
+  background: var(--wash);
+  border-radius: 9px;
+  padding: 3px;
+  margin-inline: 1.35rem;
+}
+.variants label {
+  flex: 1 1 auto;
+  cursor: pointer;
+  position: relative;
+  text-align: center;
+}
+.variants span {
+  display: block;
+  color: var(--muted);
+  font: 0.83rem/2.6 var(--sl-font-mono);
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+.variants :checked + span {
+  color: var(--sl-color-text-accent);
+  background: var(--sl-color-bg);
+  border-color: var(--line);
+  font-weight: 600;
+  box-shadow: 0 1px 4px #253b5e13;
+}
+.variants label:hover span {
+  color: var(--sl-color-text-accent);
+}
+.variants input:focus-visible + span {
+  outline: 2px solid var(--sl-color-accent);
+}
+.stage-code {
+  border-top: 1px solid var(--line);
+  padding: 1rem 0;
+  margin-top: 1.12rem;
+  font-size: clamp(0.8rem, 1.08vw, 0.91rem);
+  text-align: center;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+.stage-code em {
+  font-style: normal;
+  color: light-dark(#077040, #79e5ac);
+}
+.stage-code b {
+  color: light-dark(#075fb9, #93caff);
+}
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5%;
+  padding-block: 3rem 4.4rem;
+  border-top: 1px solid var(--line);
+}
+.features a > svg {
+  color: var(--sl-color-accent);
+  height: 1.8rem;
+  width: 1.8rem;
+  margin-bottom: 1.05rem;
+}
+.features h2 {
+  font-size: clamp(1.02rem, 1.55vw, 1.3rem);
+  display: flex;
+  align-items: center;
+  font-weight: 670;
+  gap: 0.55rem;
+  letter-spacing: -0.04em;
+  line-height: 1.3;
+}
+.features h2 svg {
+  font-size: 1rem;
+  color: var(--muted);
+}
+.features a:hover h2,
+.features a:hover h2 svg {
+  color: var(--sl-color-text-accent);
+}
+.features p,
+.try-it p {
+  margin-top: 0.65rem;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+  line-height: 1.7;
+  font-size: 1rem;
+}
+.try-it {
+  display: grid;
+  gap: 7%;
+  grid-template-columns: 1fr 1fr;
+  background-color: var(--wash);
+  border-radius: 1.25rem;
+  align-items: center;
+  padding: 4.5rem 8%;
+}
+.try-it h2 {
+  font-size: clamp(1.55rem, 3vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+.try-it .preferences {
+  width: min(100%, 23rem);
+  padding: 1.5rem;
+  gap: 1rem;
+  justify-self: center;
+}
+.preferences > label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+.quick-links,
+.home-links {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.quick-links {
+  margin-top: 1.5rem;
+}
+.quick-links a {
+  font-size: 0.92rem;
+}
+.home-links {
+  padding-block: 2.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.home-links a:last-child {
+  margin-inline-start: auto;
+}
+.home-links a:hover {
+  color: var(--sl-color-text-accent);
+}
+@media (min-width: 51rem) and (max-width: 66rem) {
+  .calls {
+    gap: 0.55rem;
+  }
+  .calls a {
+    font-size: 0.9rem;
+    padding-inline: 0.83rem;
+    min-height: 2.65rem;
+  }
+  .stage {
+    padding-inline: 6%;
+  }
+  .stage-code,
+  .variants span {
+    font-size: 0.75rem;
+  }
+  .variants {
+    margin-inline: 0.95rem;
+  }
+  .features {
+    gap: 3.5%;
+  }
+}
+@media (max-width: 50.99rem) {
+  .intro,
+  .try-it,
+  .features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro {
+    gap: 2.5rem;
+    padding-block: 3.2rem;
+  }
+  .pitch {
+    text-align: center;
+  }
+  .pitch h1 {
+    font-size: clamp(2.45rem, 11vw, 4.5rem);
+  }
+  .pitch p {
+    max-width: 23em;
+    margin: 1.1rem auto 0;
+    text-wrap: balance;
+  }
+  .calls {
+    justify-content: center;
+    gap: 0.65rem;
+    margin-top: 1.45rem;
+  }
+  .calls a {
+    font-size: 0.9rem;
+    padding-inline: 0.9rem;
+    min-height: 2.55rem;
+  }
+  .stage {
+    width: min(100%, 32rem);
+    margin-inline: auto;
+  }
+  .features {
+    gap: 2rem;
+    padding-block: 2.5rem;
+  }
+  .features a {
+    padding-left: 2.6rem;
+    position: relative;
+  }
+  .features a > svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .features h2 {
+    font-size: 1.18rem;
+  }
+  .features p {
+    margin-top: 0.35rem;
+  }
+  .try-it {
+    gap: 1.65rem;
+    padding: 2.25rem 1.4rem;
+  }
+  .quick-links {
+    gap: 0.8rem;
+  }
+}
+@media (max-width: 28rem) {
+  html[data-has-hero] .content-panel {
+    padding-inline: 1rem;
+  }
+  .stage {
+    padding: 1.5rem 0.85rem;
+    border-radius: 1rem;
+  }
+  .stage-title {
+    padding: 0.95rem 1rem 0;
+  }
+  .stage-code {
+    font-size: clamp(0.63rem, 3.1vw, 0.78rem);
+  }
+  .variants {
+    margin-inline: 0.85rem;
+  }
+  .variants span {
+    font-size: 0.73rem;
+    line-height: 2.8;
+  }
+  .stage-control {
+    padding-block: 1.65rem;
+  }
+  .calls a {
+    font-size: 0.83rem;
+    padding-inline: 0.76rem;
+  }
+  .pitch p {
+    font-size: 0.98rem;
+  }
+  .try-it .preferences {
+    padding: 1rem;
+  }
+}
+@media (max-width: 23rem) {
+  .calls a {
+    font-size: 0.79rem;
+    padding-inline: 0.55rem;
+  }
+  .variants span {
+    font-size: 0.68rem;
+  }
+  .stage {
+    padding-inline: 0.55rem;
+  }
+  .stage-title {
+    padding: 0.75rem 0.75rem 0;
+  }
+  .variants {
+    margin-inline: 0.55rem;
+  }
+  .intro {
+    padding-block: 2.4rem;
+    gap: 1.8rem;
+  }
+}

@@ -1,0 +1,90 @@
+@layer base, starlight, theme, components, utilities;
+@import "tailwindcss";
+@import "@astrojs/starlight-tailwind";
+@import "tailwind-joy/styles.css";
+
+:root {
+  --sl-color-bg: #0c1421;
+  --sl-color-bg-nav: #0c1421;
+  --sl-color-bg-sidebar: #0c1421;
+  --sl-color-hairline-shade: var(--line);
+  --sl-color-hairline: var(--line);
+  --sl-color-text: #c5d1e2;
+  --line: #303f55;
+  --ink: #f2f6ff;
+  --muted: #b9c9df;
+  --wash: #151f2e;
+  --sl-font: system-ui, sans-serif;
+  --sl-font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --sl-content-width: 49rem;
+  --sl-sidebar-width: 17.5rem;
+  --sl-color-accent: #439eff;
+  --sl-color-accent-high: #a7d6ff;
+  --sl-color-accent-low: #122c4b;
+}
+:root[data-theme="light"] {
+  --sl-color-bg: #fff;
+  --sl-color-bg-nav: #fff;
+  --sl-color-bg-sidebar: #fff;
+  --sl-color-text: #384b64;
+  --line: #d6e1ef;
+  --ink: #101d33;
+  --muted: #495e79;
+  --wash: #f6f9fd;
+  --sl-color-accent: #0b6bcb;
+  --sl-color-accent-high: #075aaf;
+  --sl-color-accent-low: #eaf4ff;
+}
+:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.sl-markdown-content :is(pre, code) {
+  word-break: normal;
+}
+html[data-has-hero] {
+  --sl-nav-pad-x: clamp(1.25rem, 5vw, 4rem);
+}
+.sl-markdown-content {
+  line-height: 1.75;
+}
+.sl-markdown-content .not-content {
+  line-height: 1.5;
+}
+.sl-markdown-content :is(p, li) a:not(:where(.not-content *)) {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+main h1 {
+  color: var(--ink);
+  font-weight: 720;
+  letter-spacing: -0.045em;
+}
+main h2 {
+  letter-spacing: -0.03em;
+}
+.related {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.related a {
+  color: var(--sl-color-text-accent);
+  font-size: 0.91rem;
+  padding: 0.36rem 0.8rem;
+  font-weight: 550;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.related a:hover {
+  background: var(--sl-color-accent-low);
+}
+.guide-example {
+  display: flex;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  padding: 2rem 1rem;
+  margin-top: 1.5rem;
+}

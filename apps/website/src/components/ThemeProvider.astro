@@ -1,0 +1,18 @@
+---
+import ThemeProvider from "@astrojs/starlight/components/ThemeProvider.astro";
+---
+
+<ThemeProvider />
+<script is:inline>
+  // Keep portalled panels and page content in the same color scheme.
+  (() => {
+    const root = document.documentElement;
+    const sync = () => {
+      root.dataset.joyColorScheme = root.dataset.theme;
+    };
+    sync();
+    new MutationObserver(sync).observe(root, {
+      attributeFilter: ["data-theme"],
+    });
+  })();
+</script>
