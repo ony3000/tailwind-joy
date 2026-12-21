@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "format": "prettier --plugin prettier-plugin-astro --write '*.ts' '*.json' scripts tests src --ignore-path .gitignore",
     "check": "pnpm prepare:docs && astro check && node scripts/examples.ts",
+    "test": "playwright test",
     "test:consumer": "pnpm --filter tailwind-joy build && node scripts/consumer.ts"
   },
   "dependencies": {
