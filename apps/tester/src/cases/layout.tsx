@@ -313,7 +313,12 @@ export function ResponsiveValues() {
         spacing={1}
         direction={{ sm: "row-reverse", lg: "column" }}
       >
-        <Stack spacing={{ xs: 1, md: 3 }} direction={["row", null, "column"]}>
+        {/* Joy indexes a mixed array by the other prop's named keys. The
+            package test checks Tailwind Joy's independent array ordering. */}
+        <Stack
+          spacing={{ xs: 1, md: 3 }}
+          direction={{ xs: "row", md: "column" }}
+        >
           <span>A</span>
           <span>B</span>
         </Stack>

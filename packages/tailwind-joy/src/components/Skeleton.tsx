@@ -3,7 +3,7 @@ import * as React from "react";
 import clsx from "clsx";
 import { unstable_capitalize as capitalize } from "@mui/utils";
 import type { OverridableComponent } from "@mui/types";
-import { responsive } from "../internal/responsive.js";
+import { useBreakpoints, responsive } from "../internal/responsive.js";
 import useSlot from "../internal/useSlot.js";
 import { slotClasses } from "../internal/classes.js";
 import type {
@@ -55,6 +55,7 @@ const Skeleton = React.forwardRef(function Skeleton(inProps, ref) {
     slotProps,
   };
 
+  const breakpoints = useBreakpoints();
   const ownerState = {
     ...props,
     animation,
@@ -80,9 +81,10 @@ const Skeleton = React.forwardRef(function Skeleton(inProps, ref) {
     ),
     additionalProps: {
       style: {
-        ...(width != null && responsive("skeletonW", width, "auto", dimension)),
+        ...(width != null &&
+          responsive(breakpoints, "skeletonW", width, "auto", dimension)),
         ...(height != null &&
-          responsive("skeletonH", height, "auto", dimension)),
+          responsive(breakpoints, "skeletonH", height, "auto", dimension)),
       },
     },
     elementType: "span",

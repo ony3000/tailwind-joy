@@ -1,5 +1,7 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { compile } from "tailwindcss";
+import { responsiveCss } from "../dist/cli/styles.js";
+import { defaultBreakpoints } from "../dist/internal/breakpointDefaults.js";
 
 const source = new URL("../src/styles/", import.meta.url);
 const css = (file) => readFile(new URL(file, source), "utf8");
@@ -24,7 +26,13 @@ const compiler = await compile(`
   }
 `);
 await mkdir(new URL("../dist/", import.meta.url), { recursive: true });
+const base = compiler.build([]);
+const screens = Object.entries(defaultBreakpoints).map(([name, width]) => ({
+  name,
+  width,
+}));
+await writeFile(new URL("../dist/base.css", import.meta.url), base);
 await writeFile(
   new URL("../dist/styles.css", import.meta.url),
-  compiler.build([]),
+  base + responsiveCss(screens),
 );

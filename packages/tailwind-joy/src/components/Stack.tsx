@@ -2,10 +2,8 @@
 import { Children, cloneElement, forwardRef, isValidElement } from "react";
 import type { OverridableComponent } from "@mui/types";
 import type { StackProps, StackTypeMap } from "./StackProps.js";
-import type { ResponsiveStyleValue } from "../internal/types.js";
 import {
-  atBreakpoint,
-  breakpoints,
+  useBreakpoints,
   responsive,
   spacing as space,
 } from "../internal/responsive.js";
@@ -27,27 +25,22 @@ const Stack = forwardRef(function Stack(props: StackProps, ref) {
     useFlexGap = false,
     ...other
   } = props;
-  // Named breakpoints determine where Joy starts applying the spacing rule.
-  // Array values follow the order of those keys when either prop is an object.
-  const keys = breakpoints.filter(
-    (k) =>
-      (typeof spacing === "object" &&
-        !Array.isArray(spacing) &&
-        spacing[k] != null) ||
-      (typeof direction === "object" &&
-        !Array.isArray(direction) &&
-        direction[k] != null),
-  );
-  function forSpacing<T extends string | number>(
-    value: ResponsiveStyleValue<T>,
-  ): ResponsiveStyleValue<T> {
-    if (!keys.length) return value;
-    return Object.fromEntries(
-      keys.map((k, i) => [k, atBreakpoint(value, k, i)]),
+  const breakpoints = useBreakpoints();
+  // Preserve Joy's start point for a constant gap. An array always follows
+  // the full order, even when the other prop only names a subset of keys.
+  let gap = spacing;
+  if (
+    typeof spacing !== "object" &&
+    typeof direction === "object" &&
+    !Array.isArray(direction)
+  ) {
+    const first = breakpoints.findIndex(
+      (key) => key !== null && direction[key] != null,
     );
+    if (first > 0)
+      gap = breakpoints.map((_, i) => (i === first ? spacing : null));
   }
-  // Joy resolves margin sides from named breakpoints. With only positional
-  // directions, an array of multiple directions has no single margin side.
+  // Joy has no single margin side for purely positional directions.
   const noMarginSide =
     Array.isArray(direction) &&
     direction.length > 1 &&
@@ -63,13 +56,17 @@ const Stack = forwardRef(function Stack(props: StackProps, ref) {
     ownerState: { ...props, direction, spacing, useFlexGap },
     additionalProps: {
       style: {
-        ...responsive("stackDirection", direction, "column"),
+        ...responsive(breakpoints, "stackDirection", direction, "column"),
         ...(spacing &&
-          responsive("stackSpace", forSpacing(spacing), "initial", space)),
+          responsive(breakpoints, "stackSpace", gap, "initial", space)),
         ...(spacing &&
           !useFlexGap &&
-          responsive("stackMargin", forSpacing(direction), "column", (value) =>
-            noMarginSide ? "0px" : margins[value],
+          responsive(
+            breakpoints,
+            "stackMargin",
+            direction,
+            "column",
+            (value) => (noMarginSide ? "0px" : margins[value]),
           )),
       },
     },

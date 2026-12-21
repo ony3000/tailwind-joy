@@ -1,16 +1,11 @@
 import type * as React from "react";
 import type { OverrideProps, OverridableStringUnion } from "@mui/types";
 import type {
-  Breakpoint,
+  ResponsiveStyleValue,
   TypographySystem,
   SlotProps,
   CreateSlotsAndSlotProps,
 } from "../internal/types.js";
-
-type ResponsiveStyleValue<T> =
-  | T
-  | Array<T | null>
-  | { [key in Breakpoint]?: T | null };
 
 export type SkeletonSlot = "root";
 

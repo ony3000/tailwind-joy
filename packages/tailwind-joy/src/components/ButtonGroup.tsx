@@ -7,7 +7,11 @@ import {
   unstable_isMuiElement as isMuiElement,
 } from "@mui/utils";
 import ButtonGroupContext from "./ButtonGroupContext.js";
-import { responsive, spacing as space } from "../internal/responsive.js";
+import {
+  useBreakpoints,
+  responsive,
+  spacing as space,
+} from "../internal/responsive.js";
 import useSlot from "../internal/useSlot.js";
 import { slotClasses } from "../internal/classes.js";
 import type {
@@ -52,6 +56,7 @@ const ButtonGroup = React.forwardRef(function ButtonGroup(inProps, ref) {
     ...other
   } = props;
 
+  const breakpoints = useBreakpoints();
   const ownerState = {
     ...props,
     buttonFlex,
@@ -79,8 +84,8 @@ const ButtonGroup = React.forwardRef(function ButtonGroup(inProps, ref) {
     additionalProps: {
       role: "group",
       style: {
-        ...responsive("groupGap", spacing, 0, space),
-        ...responsive("connected", spacing, 0, (v) =>
+        ...responsive(breakpoints, "groupGap", spacing, 0, space),
+        ...responsive(breakpoints, "connected", spacing, 0, (v) =>
           /^0(?!\.)/.test(String(v)) ? 1 : 0,
         ),
         "--tj-buttonFlex": buttonFlex,

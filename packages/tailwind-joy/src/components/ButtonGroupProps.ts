@@ -1,18 +1,13 @@
 import type * as React from "react";
 import type { OverridableStringUnion, OverrideProps } from "@mui/types";
 import type {
-  Breakpoint,
+  ResponsiveStyleValue,
   ColorPaletteProp,
   VariantProp,
   ApplyColorInversion,
   SlotProps,
   CreateSlotsAndSlotProps,
 } from "../internal/types.js";
-
-type ResponsiveStyleValue<T> =
-  | T
-  | Array<T | null>
-  | { [key in Breakpoint]?: T | null };
 
 export type ButtonGroupSlot = "root";
 

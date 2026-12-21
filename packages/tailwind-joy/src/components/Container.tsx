@@ -1,6 +1,7 @@
 "use client";
 import { forwardRef } from "react";
 import clsx from "clsx";
+import { useBreakpoints } from "../internal/responsive.js";
 import type { OverridableComponent } from "@mui/types";
 import type { ContainerProps, ContainerTypeMap } from "./ContainerProps.js";
 
@@ -15,6 +16,8 @@ const Container = forwardRef(function Container(
   }: ContainerProps,
   ref,
 ) {
+  const breakpoints = useBreakpoints();
+  const limit = maxWidth === false ? -1 : breakpoints.indexOf(maxWidth);
   return (
     <Root
       ref={ref}
@@ -22,7 +25,7 @@ const Container = forwardRef(function Container(
         "tj-Container-root",
         !disableGutters && "tj-gutters",
         fixed && "tj-fixed",
-        maxWidth && "tj-max-" + maxWidth,
+        limit >= 0 && "tj-max-" + limit,
         className,
       )}
       {...props}

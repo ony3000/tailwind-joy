@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { Fragment, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import type { ComponentType, ReactNode } from "react";
 
@@ -15,6 +15,7 @@ export function record(...data: unknown[]) {
 export function mount(
   scenes: Record<string, ComponentType>,
   Provider?: ComponentType<{ children: ReactNode; defaultMode: string }>,
+  Breakpoints: ComponentType<{ children: ReactNode }> = Fragment,
 ) {
   const id = location.pathname.slice(1);
   const Scene = scenes[id];
@@ -29,7 +30,9 @@ export function mount(
       </Provider>
     ) : (
       <StrictMode>
-        <Scene />
+        <Breakpoints>
+          <Scene />
+        </Breakpoints>
       </StrictMode>
     ),
   );

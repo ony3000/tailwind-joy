@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import clsx from "clsx";
+import { useBreakpoints } from "../internal/responsive.js";
 import type { OverridableComponent } from "@mui/types";
 import {
   unstable_capitalize as capitalize,
@@ -33,17 +34,6 @@ const useUtilityClasses = (ownerState: ModalDialogOwnerState) => {
   return slotClasses("ModalDialog", slots);
 };
 
-function dialogWidth(value?: string | number) {
-  if (typeof value === "number") return value + "px";
-  const sizes: Record<string, string> = {
-    xs: "0px",
-    sm: "600px",
-    md: "900px",
-    lg: "1200px",
-    xl: "1536px",
-  };
-  return value && (sizes[value] || value);
-}
 const ModalDialog = React.forwardRef(function ModalDialog(inProps, ref) {
   const props = inProps as ModalDialogProps;
 
@@ -63,6 +53,14 @@ const ModalDialog = React.forwardRef(function ModalDialog(inProps, ref) {
     slotProps = {},
     ...other
   } = props;
+
+  const breakpoints: readonly (string | null)[] = useBreakpoints();
+  function dialogWidth(value?: string | number) {
+    if (typeof value === "number") return value + "px";
+    if (value == null) return;
+    const index = breakpoints.indexOf(value);
+    return index < 0 ? value : `var(--tj-breakpoint-${index})`;
+  }
 
   const ownerState = {
     ...props,

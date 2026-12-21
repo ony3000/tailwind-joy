@@ -1,5 +1,6 @@
 import type { Simplify } from "@mui/types";
 import type * as React from "react";
+import type { Breakpoint } from "../breakpoints.js";
 
 export type VariantProp = "plain" | "outlined" | "soft" | "solid";
 export type ColorPaletteProp =
@@ -28,11 +29,13 @@ export type TypographySystem = Record<
   React.CSSProperties
 >;
 export type TextColor = React.CSSProperties["color"];
-export type Breakpoint = "xs" | "sm" | "md" | "lg" | "xl";
+export type { Breakpoint };
 export type ResponsiveStyleValue<T> =
   | T
   | Array<T | null>
-  | Partial<Record<Breakpoint, T | null>>;
+  | ([Breakpoint] extends [never]
+      ? never
+      : Partial<Record<Breakpoint, T | null>>);
 
 type ElementProps<Tag extends React.ElementType, Extra> = Omit<
   React.ComponentPropsWithRef<Tag>,

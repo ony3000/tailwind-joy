@@ -12,7 +12,8 @@ import type { GridProps, GridTypeMap } from "./GridProps.js";
 import type { ResponsiveStyleValue } from "../internal/types.js";
 import {
   atBreakpoint,
-  breakpoints,
+  useBreakpoints,
+  type BreakpointOrder,
   responsive,
   spacing as space,
 } from "../internal/responsive.js";
@@ -23,6 +24,7 @@ const ParentGrid = createContext<GridLayout>({});
 
 // A nested grid inherits each parent breakpoint until its first override.
 function inherit<T extends string | number>(
+  breakpoints: BreakpointOrder,
   input: ResponsiveStyleValue<T> | undefined,
   parent: ResponsiveStyleValue<T> | undefined,
   defaultValue: T,
@@ -55,11 +57,12 @@ const Grid = forwardRef(function GridRoot(props: GridProps, ref) {
 
   // Items use their parent's column count and spacing. Directly nested
   // containers inherit the gap until they set their own spacing.
+  const breakpoints = useBreakpoints();
   const parent = useContext(ParentGrid);
   const inherited = level ? parent : {};
-  const columns = inherit(columnsProp, inherited.columns, 12);
-  const rowSpacing = inherit(rows, inherited.rowSpacing, 0);
-  const columnSpacing = inherit(cols, inherited.columnSpacing, 0);
+  const columns = inherit(breakpoints, columnsProp, inherited.columns, 12);
+  const rowSpacing = inherit(breakpoints, rows, inherited.rowSpacing, 0);
+  const columnSpacing = inherit(breakpoints, cols, inherited.columnSpacing, 0);
   const sized = size != null && size !== false;
   // Joy's "auto" sets flex-shrink to zero. Later sizes only update
   // flex-grow and flex-basis, leaving the previous shrink value intact.
@@ -69,31 +72,38 @@ const Grid = forwardRef(function GridRoot(props: GridProps, ref) {
   const layout = {
     ...((sized || offset != null) && {
       ...responsive<number | "initial">(
+        breakpoints,
         "parentColumns",
         parent.columns,
         "initial",
       ),
-      ...responsive("parentColumnGap", parent.columnSpacing, "initial", space),
+      ...responsive(
+        breakpoints,
+        "parentColumnGap",
+        parent.columnSpacing,
+        "initial",
+        space,
+      ),
     }),
     ...(sized && {
-      ...responsive("gridSize", size, false, (v) => {
+      ...responsive(breakpoints, "gridSize", size, false, (v) => {
         if (typeof v === "number")
           width = `calc(100% * ${v} / var(--Grid-parent-columns) - (var(--Grid-parent-columns) - ${v}) * var(--Grid-parent-columnSpacing) / var(--Grid-parent-columns))`;
         if (v === "auto") width = "auto";
         return width;
       }),
-      ...responsive("gridFlex", size, false, (v) => {
+      ...responsive(breakpoints, "gridFlex", size, false, (v) => {
         if (v === "auto") shrink = 0;
         return v === "grow" ? `1 ${shrink} 0px` : `0 ${shrink} auto`;
       }),
-      ...responsive("gridMax", size, false, (v) => {
+      ...responsive(breakpoints, "gridMax", size, false, (v) => {
         if (v === "auto") maxWidth = "none";
         if (v === "grow") maxWidth = "100%";
         return maxWidth;
       }),
     }),
     ...(offset != null &&
-      responsive("gridOffset", offset, 0, (v) =>
+      responsive(breakpoints, "gridOffset", offset, 0, (v) =>
         v === "auto"
           ? "auto"
           : v === 0
@@ -101,10 +111,10 @@ const Grid = forwardRef(function GridRoot(props: GridProps, ref) {
             : `calc((100% + var(--Grid-parent-columnSpacing)) * ${v} / var(--Grid-parent-columns))`,
       )),
     ...(container && {
-      ...responsive("gridDirection", direction, "row"),
-      ...responsive("gridColumns", columns, 12),
-      ...responsive("gridRows", rowSpacing, "initial", space),
-      ...responsive("gridCols", columnSpacing, "initial", space),
+      ...responsive(breakpoints, "gridDirection", direction, "row"),
+      ...responsive(breakpoints, "gridColumns", columns, 12),
+      ...responsive(breakpoints, "gridRows", rowSpacing, "initial", space),
+      ...responsive(breakpoints, "gridCols", columnSpacing, "initial", space),
       "--tj-gridWrap": wrap,
     }),
   };

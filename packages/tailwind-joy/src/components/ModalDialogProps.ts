@@ -9,6 +9,9 @@ import type {
   CreateSlotsAndSlotProps,
 } from "../internal/types.js";
 
+// Keep breakpoint completions alongside arbitrary CSS width strings.
+type DialogWidth = Breakpoint | number | (string & {});
+
 export type ModalDialogSlot = "root";
 
 export interface ModalDialogSlots {
@@ -59,14 +62,14 @@ export interface ModalDialogTypeMap<
      * @example 360 is the number of pixels
      * @example '60ch' can be any valid CSS max-width unit
      */
-    maxWidth?: Breakpoint | number | string;
+    maxWidth?: DialogWidth;
     /**
      * The minimum width of the component.
      * @example 'md' will use the theme's `md` breakpoint value
      * @example 360 is the number of pixels
      * @example '60ch' can be any valid CSS min-width unit
      */
-    minWidth?: Breakpoint | number | string;
+    minWidth?: DialogWidth;
     /**
      * The layout of the dialog
      * @default 'center'
