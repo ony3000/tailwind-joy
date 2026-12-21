@@ -5,7 +5,7 @@
   "scripts": {
     "prepare:docs": "pnpm --filter tailwind-joy build && node scripts/prepare.ts",
     "dev": "pnpm prepare:docs && astro dev",
-    "build": "pnpm prepare:docs && astro build",
+    "build": "pnpm prepare:docs && astro build && node scripts/finalize.ts",
     "preview": "astro preview",
     "format": "prettier --plugin prettier-plugin-astro --write '*.ts' '*.json' scripts tests src --ignore-path .gitignore",
     "check": "pnpm prepare:docs && astro check && node scripts/examples.ts"

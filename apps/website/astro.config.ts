@@ -3,10 +3,15 @@ import react from "@astrojs/react";
 import starlight from "@astrojs/starlight";
 import tailwindcss from "@tailwindcss/vite";
 import { sidebar, site } from "./src/catalog";
+import { redirects } from "./vercel.json";
 
 export default defineConfig({
   site,
   output: "static",
+  // Also generate redirect HTML when the build is hosted without Vercel.
+  redirects: Object.fromEntries(
+    redirects.map(({ source, destination }) => [source, destination]),
+  ),
   integrations: [
     starlight({
       title: "Tailwind Joy",
