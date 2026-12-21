@@ -7,5 +7,5 @@
     "noEmit": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["*.tsx", "*.ts"]
+  "include": ["*.tsx", "*.ts", "generated/*.d.ts"]
 }

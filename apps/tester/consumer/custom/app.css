@@ -1,0 +1,4 @@
+@import "tailwindcss" source(none);
+@import "./generated/tailwind-joy.css";
+@import "./theme.css";
+@source "./app.tsx";

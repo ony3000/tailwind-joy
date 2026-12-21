@@ -13,6 +13,7 @@ import { join, resolve } from "node:path";
 import { chromium, expect } from "@playwright/test";
 import { build } from "esbuild";
 import { referenceNames } from "./reference.mjs";
+import { verifyBreakpoints } from "./breakpoints.mjs";
 
 const app = await mkdtemp(join(tmpdir(), "tailwind-joy-consumer-"));
 const names = referenceNames();
@@ -58,6 +59,8 @@ try {
   );
   assert.deepEqual(Object.keys(metadata.exports).sort(), [
     ".",
+    "./base.css",
+    "./breakpoints",
     "./components",
     "./styles.css",
   ]);
@@ -78,6 +81,10 @@ try {
     "dist/index.js",
     "dist/index.d.ts",
     "dist/styles.css",
+    "dist/base.css",
+    "dist/cli/index.js",
+    "dist/breakpoints.js",
+    "dist/breakpoints.d.ts",
   ])
     assert(entries.includes(asset), asset);
 
@@ -86,36 +93,7 @@ try {
     file("all-props.ts"),
     `export type {${types}} from 'tailwind-joy';\nexport type {${names.map((n) => n + "Props as Legacy" + n + "Props").join(", ")}} from 'tailwind-joy/components';`,
   );
-  run("exec", "tsc", "--project", "tsconfig.json");
-  await build({
-    absWorkingDir: app,
-    entryPoints: ["server.tsx"],
-    platform: "node",
-    format: "esm",
-    packages: "external",
-    bundle: true,
-    jsx: "automatic",
-    outfile: "server.mjs",
-  });
-  execFileSync(process.execPath, ["server.mjs", JSON.stringify(names)], {
-    cwd: app,
-    stdio: "inherit",
-  });
-
-  run("exec", "tailwindcss", "-i", "app.css", "-o", "styles.css", "--minify");
-  const bundle = await build({
-    absWorkingDir: app,
-    entryPoints: ["client.tsx"],
-    outfile: "client.js",
-    bundle: true,
-    minify: true,
-    jsx: "automatic",
-    metafile: true,
-  });
-  assert.doesNotMatch(
-    Object.keys(bundle.metafile.inputs).join("\n"),
-    /@emotion|@mui\/(?:joy|base|system|styled-engine)|styled-components/,
-  );
+  await buildApp();
   const browser = await chromium.launch({
     channel: process.env.PLAYWRIGHT_CHANNEL || "chrome",
   });
@@ -128,6 +106,10 @@ try {
       if (msg.type() === "error") errors.push(msg.text());
     });
     await page.setContent(await readFile(file("server.html"), "utf8"));
+    await expect(
+      page.getByRole("checkbox", { name: "Disabled" }),
+    ).toBeDisabled();
+    await expect(page.getByText("Terms")).toBeVisible();
     const button = await page
       .getByRole("button", { name: "Save" })
       .elementHandle();
@@ -182,7 +164,21 @@ try {
       el.classList.add("dark");
     });
     await expect(label).not.toHaveCSS("color", before);
+    for (const [width, direction] of [
+      [767, "column"],
+      [768, "row"],
+      [1535, "row"],
+      [1536, "row-reverse"],
+    ]) {
+      await page.setViewportSize({ width, height: 600 });
+      await expect(page.locator("#default-stack")).toHaveCSS(
+        "flex-direction",
+        direction,
+      );
+    }
     assert.deepEqual(errors, []);
+    await page.close();
+    await verifyBreakpoints({ app, browser, run, buildApp });
     console.log(
       "Verified",
       names.length,
@@ -193,4 +189,37 @@ try {
   }
 } finally {
   await rm(app, { recursive: true, force: true });
+}
+
+async function buildApp() {
+  run("exec", "tsc", "--project", "tsconfig.json");
+  await build({
+    absWorkingDir: app,
+    entryPoints: ["server.tsx"],
+    platform: "node",
+    format: "esm",
+    packages: "external",
+    bundle: true,
+    jsx: "automatic",
+    outfile: "server.mjs",
+  });
+  execFileSync(process.execPath, ["server.mjs", JSON.stringify(names)], {
+    cwd: app,
+    stdio: "inherit",
+  });
+
+  run("exec", "tailwindcss", "-i", "app.css", "-o", "styles.css", "--minify");
+  const bundle = await build({
+    absWorkingDir: app,
+    entryPoints: ["client.tsx"],
+    outfile: "client.js",
+    bundle: true,
+    minify: true,
+    jsx: "automatic",
+    metafile: true,
+  });
+  assert.doesNotMatch(
+    Object.keys(bundle.metafile.inputs).join("\n"),
+    /@emotion|@mui\/(?:joy|base|system|styled-engine)|styled-components/,
+  );
 }

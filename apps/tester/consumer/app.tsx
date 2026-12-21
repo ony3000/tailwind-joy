@@ -4,6 +4,7 @@ import {
   Checkbox,
   FormHelperText,
   Input,
+  Stack,
   FormLabel,
   TabList,
   Tab,
@@ -24,12 +25,20 @@ const config: CheckboxProps = {
 };
 const legacy: LegacyCheckboxProps = config;
 
+// @ts-expect-error A fresh app has no custom breakpoint declarations.
+<Stack direction={{ "3xl": "row" }} />;
+
 export default function App() {
   useEffect(() => {
     document.documentElement.dataset.hydrated = "true";
   }, []);
   return (
     <>
+      <Stack
+        id="default-stack"
+        direction={{ xs: "column", md: "row", "2xl": "row-reverse" }}
+        spacing={{ xs: 1, lg: 3 }}
+      />
       <Button className="rounded-none px-[37px]">Save</Button>
       <Checkbox {...legacy} />
       <FormControl disabled>

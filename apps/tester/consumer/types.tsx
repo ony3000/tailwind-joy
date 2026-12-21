@@ -24,7 +24,7 @@ import { createRef } from "react";
   options={[{ label: "A", num: 1 }]}
   onChange={(_, v) => v?.num.toFixed()}
 />;
-<Stack spacing={{ xs: 1, lg: 3 }} direction={["row", null, "column"]} />;
+<Stack spacing={{ xs: 1 }} direction={["row", null, "column"]} />;
 
 // @ts-expect-error sx is outside the public API
 <Checkbox sx={{ margin: 2 }} />;
