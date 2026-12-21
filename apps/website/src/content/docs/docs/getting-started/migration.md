@@ -37,6 +37,23 @@ Remove the `tjTheme` and `tjPlugin` configuration imported from `tailwind-joy/tw
 
 Move shared overrides to [CSS variables](/docs/getting-started/theming/). Check the app’s own font and base styles.
 
+## Responsive layouts
+
+The default breakpoints follow Tailwind CSS 4. With a 16px initial browser font, `md` starts at 768px. To keep Joy UI's original thresholds, follow [the custom breakpoint setup](/docs/getting-started/styling/) for the generated CSS and `BreakpointProvider`, then use this `@theme` block in place of the example.
+
+```css
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-xs: 0px;
+  --breakpoint-sm: 600px;
+  --breakpoint-md: 900px;
+  --breakpoint-lg: 1200px;
+  --breakpoint-xl: 1536px;
+}
+```
+
+Only the keys you redeclare remain after a reset. Inserting a key shifts array positions. In particular, `Stack` uses the full breakpoint order even when you mix objects and arrays. Use named keys for both direction and spacing if they should change together.
+
 ## Modules
 
 The package ships ES modules. Convert CommonJS calls to imports. Existing `import` statements from `tailwind-joy/components` still work.

@@ -1,7 +1,9 @@
 // Exercise the documented install path outside the workspace, with no source aliases.
+import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import {
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -10,7 +12,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { chromium, expect } from "@playwright/test";
+import { chromium, expect, type Page } from "@playwright/test";
 import { controls, initialValues } from "../src/playground/controls.ts";
 import { template } from "../src/playground/template.ts";
 import { exampleSource } from "../src/playground/source.ts";
@@ -22,12 +24,54 @@ const write = (path: string, text: string) =>
 const run = (...args: string[]) =>
   execFileSync("pnpm", args, { cwd: app, stdio: "inherit" });
 const guide = read("src/content/docs/docs/getting-started/installation.mdx");
-function block(file: string) {
+function block(file: string, source = guide) {
   const fence = "```";
-  const code = guide.split(fence).find((block) => block.startsWith(file));
+  const code = source.split(fence).find((block) => block.startsWith(file));
   if (!code) throw new Error("Missing guide example for " + file);
   return code.slice(code.indexOf("\n") + 1);
 }
+async function checkApp(verify: (page: Page) => Promise<void>) {
+  run(
+    "exec",
+    "tsc",
+    "--noEmit",
+    "--strict",
+    "--skipLibCheck",
+    "--target",
+    "esnext",
+    "--moduleResolution",
+    "bundler",
+    "--module",
+    "esnext",
+    "--jsx",
+    "react-jsx",
+    "main.tsx",
+  );
+  run("exec", "vite", "build");
+  const { preview } = await import(
+    createRequire(join(app, "package.json")).resolve("vite")
+  );
+  const server = await preview({
+    root: app,
+    preview: { host: "127.0.0.1", port: 0 },
+  });
+  try {
+    const browser = await chromium.launch({
+      channel: process.env.PLAYWRIGHT_CHANNEL || "chrome",
+    });
+    try {
+      const page = await browser.newPage();
+      page.setDefaultTimeout(5000);
+      await page.goto(server.resolvedUrls.local[0]);
+      await verify(page);
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    await server.close();
+  }
+}
+
 try {
   execFileSync("pnpm", [
     "--filter",
@@ -103,69 +147,64 @@ try {
     );
   `,
   );
-  run(
-    "exec",
-    "tsc",
-    "--noEmit",
-    "--strict",
-    "--skipLibCheck",
-    "--target",
-    "esnext",
-    "--moduleResolution",
-    "bundler",
-    "--module",
-    "esnext",
-    "--jsx",
-    "react-jsx",
-    "main.tsx",
-  );
-  run("exec", "vite", "build");
-  const { preview } = await import(
-    createRequire(join(app, "package.json")).resolve("vite")
-  );
-  const server = await preview({
-    root: app,
-    preview: { host: "127.0.0.1", port: 0 },
-  });
-  try {
-    const browser = await chromium.launch({
-      channel: process.env.PLAYWRIGHT_CHANNEL || "chrome",
-    });
-    try {
-      const page = await browser.newPage();
-      page.setDefaultTimeout(5000);
-      await page.goto(server.resolvedUrls.local[0]);
-      for (const [label, button] of [
-        ["I agree to the terms", "Reset agreement"],
-        ["약관에 동의합니다", "동의 초기화"],
-      ]) {
-        const reset = page.getByRole("button", { name: button });
-        await expect(reset).toBeDisabled();
-        await page.getByRole("checkbox", { name: label }).check();
-        await expect(reset).toBeEnabled();
-        await expect(reset).toHaveCSS("border-radius", "12px");
-        await reset.click();
-        await expect(reset).toBeDisabled();
-      }
-      await page.getByRole("button", { name: "Add (0)" }).click();
-      await expect(page.getByRole("button", { name: "Add (1)" })).toBeVisible();
-      await expect(
-        page.getByRole("checkbox", { name: "Send me updates" }),
-      ).toBeChecked();
-      const choices = page.getByRole("combobox");
-      await choices.click();
-      await page.getByRole("option", { name: "Monday" }).click();
-      await page.getByRole("option", { name: "Wednesday" }).click();
-      await expect(choices).toContainText("Monday, Wednesday");
-      console.log(
-        "Installed the archive and exercised both guides and three copied examples.",
-      );
-    } finally {
-      await browser.close();
+  await checkApp(async (page) => {
+    for (const [label, button] of [
+      ["I agree to the terms", "Reset agreement"],
+      ["약관에 동의합니다", "동의 초기화"],
+    ]) {
+      const reset = page.getByRole("button", { name: button });
+      await expect(reset).toBeDisabled();
+      await page.getByRole("checkbox", { name: label }).check();
+      await expect(reset).toBeEnabled();
+      await expect(reset).toHaveCSS("border-radius", "12px");
+      await reset.click();
+      await expect(reset).toBeDisabled();
     }
-  } finally {
-    await server.close();
+    await page.getByRole("button", { name: "Add (0)" }).click();
+    await expect(page.getByRole("button", { name: "Add (1)" })).toBeVisible();
+    await expect(
+      page.getByRole("checkbox", { name: "Send me updates" }),
+    ).toBeChecked();
+    const choices = page.getByRole("combobox");
+    await choices.click();
+    await page.getByRole("option", { name: "Monday" }).click();
+    await page.getByRole("option", { name: "Wednesday" }).click();
+    await expect(choices).toContainText("Monday, Wednesday");
+    console.log(
+      "Installed the archive and exercised both guides and three copied examples.",
+    );
+  });
+
+  const styling = (locale: string) =>
+    read("src/content/docs/" + locale + "docs/getting-started/styling.md");
+  function sharedExample(fence: string) {
+    const code = block(fence, styling(""));
+    assert.equal(block(fence, styling("ko/")), code);
+    return code;
   }
+  mkdirSync(join(app, "src"));
+  write("src/index.css", sharedExample('css title="src/index.css"'));
+  write("src/App.tsx", sharedExample('tsx title="src/App.tsx"'));
+  const command = sharedExample("sh\npnpm exec tailwind-joy").trim().split(" ");
+  assert.equal(command.shift(), "pnpm");
+  run(...command);
+  write(
+    "main.tsx",
+    `
+    import { createRoot } from "react-dom/client";
+    import App from "./src/App";
+    import "./src/index.css";
+    createRoot(document.getElementById("root")!).render(<App />);
+  `,
+  );
+  await checkApp(async (page) => {
+    const stack = page.getByRole("button", { name: "PDF" }).locator("..");
+    await page.setViewportSize({ width: 1919, height: 720 });
+    await expect(stack).toHaveCSS("flex-direction", "column");
+    await page.setViewportSize({ width: 1920, height: 720 });
+    await expect(stack).toHaveCSS("flex-direction", "row");
+    console.log("Verified the 3xl breakpoint from both styling guides.");
+  });
 } finally {
   rmSync(app, { recursive: true, force: true });
 }

@@ -62,6 +62,10 @@ for (const lang of ["en", "ko"]) {
     for (const [i, [, code]] of blocks.entries()) {
       if (guide === "migration" && code.includes("tailwind-joy/utils"))
         continue;
+      // The custom App needs generated declarations. The installed Vite app
+      // in test:consumer compiles it with the documented CLI and stylesheet.
+      if (guide === "styling" && code.includes('"./generated/tailwind-joy.js"'))
+        continue;
       add(`${lang}-${guide}-${i}`, code);
     }
   }

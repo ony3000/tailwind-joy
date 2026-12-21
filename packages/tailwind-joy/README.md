@@ -49,7 +49,47 @@ export function Agreement() {
 
 Use `component` or `slotProps.<slot>.component` to change the element while keeping the default styles. Use `slots` to supply your own markup and styling.
 
-Layout props follow Joy's defaults. Here `spacing={2}` means 16px, and `md` starts at 900px. The breakpoints are `xs` (0), `sm` (600), `md` (900), `lg` (1200) and `xl` (1536) in pixels. Utility classes use the app's Tailwind settings.
+## Responsive layouts
+
+The example above uses a 16px gap and switches to a row at 48rem. No CLI or Provider is needed for the defaults. Component props accept `xs` (0px), `sm` (40rem), `md` (48rem), `lg` (64rem), `xl` (80rem) and `2xl` (96rem). Arrays start at 0px and follow all breakpoints in ascending order. Use `null` to keep the previous value.
+
+To customize breakpoints, replace the `tailwind-joy/styles.css` import in `src/index.css` with the generated stylesheet.
+
+```css
+@import "tailwindcss";
+@import "./generated/tailwind-joy.css";
+
+@theme {
+  --breakpoint-md: 56rem;
+  --breakpoint-3xl: 120rem;
+}
+```
+
+Run the CLI before development, builds and type checks. Add `--watch` in a separate terminal to follow edits to the entry point and its imports.
+
+```sh
+pnpm exec tailwind-joy sync --input src/index.css
+```
+
+Include `src/generated/tailwind-joy.d.ts` in your TypeScript project. Wrap each React root once with the generated Provider, using the same wrapper for server rendering and hydration.
+
+```tsx
+import { Button, Stack } from "tailwind-joy";
+import { BreakpointProvider } from "./generated/tailwind-joy.js";
+
+export default function App() {
+  return (
+    <BreakpointProvider>
+      <Stack direction={{ xs: "column", "3xl": "row" }} spacing={2}>
+        <Button>PDF</Button>
+        <Button>CSV</Button>
+      </Stack>
+    </BreakpointProvider>
+  );
+}
+```
+
+The Provider passes the key order to components. CSS handles resizing. Use distinct static widths with the same unit for positive values. Set a key to `initial` to remove it, or start a new set with `--breakpoint-*: initial`. Use `--out-dir` to change the output directory and update both imports accordingly.
 
 ## Themes and compatibility
 
@@ -90,8 +130,8 @@ pnpm test
 pnpm test:package
 ```
 
-- `pnpm test` compares independent Joy UI and Tailwind Joy pages in light and dark modes. It checks screenshots, layout, computed styles, accessibility, keyboard and pointer interactions, and event logs. Both pages use the same test font. The check, horizontal rule and unfold glyphs may differ internally. Their position, size and color are checked.
-- `pnpm test:package` installs a local tarball in a temporary React app and checks both import paths, declarations, server rendering, hydration and Tailwind CSS overrides.
+- `pnpm test` compares independent Joy UI and Tailwind Joy pages in light and dark modes. It checks screenshots, layout, computed styles, accessibility, keyboard and pointer interactions, and event logs. Both pages use the same test font and Joy UI breakpoints. The check, horizontal rule and unfold glyphs may differ internally. Their position, size and color are checked.
+- `pnpm test:package` installs a local tarball in a temporary React app and checks both import paths, declarations, server rendering, hydration, Tailwind CSS overrides and the breakpoint CLI.
 - For a focused run after building, use `pnpm --filter tester test -g "Selects"`. Set `TJ_DEV=1` to check React development warnings. To use Playwright's Chromium, run `pnpm --filter tester exec playwright install chromium` and set `PLAYWRIGHT_CHANNEL=chromium`.
 
 Add shared fixtures under `apps/tester/src/cases/` and numbered tests such as `apps/tester/tests/01-forms.spec.tsx`. Register each case with `parity` and list the components it exercises. A full run requires passing coverage for all 79 components in both modes. Inspect mismatched images and event details under `apps/tester/test-results/`.
