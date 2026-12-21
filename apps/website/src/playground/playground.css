@@ -24,8 +24,11 @@
   padding-block: 2.75rem;
   line-height: 1.5;
 }
-.preview > * {
-  max-width: 100%;
+/* Keep the preview constraint below the component's own width limits. */
+@layer base {
+  .preview > * {
+    max-width: 100%;
+  }
 }
 .controls,
 .toolbar,

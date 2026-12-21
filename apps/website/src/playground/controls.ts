@@ -66,13 +66,13 @@ export const controls = {
     shadow: true,
   },
   Container: {
-    maxWidth: ["xs", "sm", "md"],
+    maxWidth: ["xs", "sm", "md", "lg", "xl", "2xl"],
     disableGutters: false,
     fixed: false,
   },
   Stack: {
     direction: ["row", "column", "row-reverse"],
-    spacing,
+    spacing: [...spacing, "responsive"],
     divider: true,
     useFlexGap: true,
   },

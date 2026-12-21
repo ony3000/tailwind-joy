@@ -11,7 +11,7 @@ export default function Example({
   return (
     <Stack
       direction={direction}
-      spacing={spacing}
+      spacing={spacing === "responsive" ? { xs: 1, md: 2, "2xl": 3 } : spacing}
       useFlexGap={useFlexGap}
       divider={
         divider ? (

@@ -538,8 +538,8 @@ export const properties: Record<string, Translation> = {
     ko: "지정한 비율로 계산한 높이가 더 크더라도 이 값으로 제한합니다.",
   },
   maxWidth: {
-    en: "Caps the surface width. Use a breakpoint key or a supported CSS width.",
-    ko: "표시 영역의 최대 너비를 지정합니다. 중단점 키나 지원하는 CSS 너비를 사용합니다.",
+    en: "Caps the dialog width. Use a breakpoint key, a number in pixels or a CSS width.",
+    ko: "대화상자의 최대 너비를 중단점 키, 픽셀 단위 숫자 또는 CSS 너비로 지정합니다.",
   },
   min: {
     en: "Smallest selectable number and origin for step increments.",
@@ -550,8 +550,8 @@ export const properties: Record<string, Translation> = {
     ko: "컨테이너가 좁아져도 미디어가 유지할 최소 높이입니다.",
   },
   minWidth: {
-    en: "Sets a lower bound on the dialog width.",
-    ko: "대화상자의 최소 너비입니다.",
+    en: "Sets the minimum dialog width using a breakpoint key, a number in pixels or a CSS width.",
+    ko: "대화상자의 최소 너비를 중단점 키, 픽셀 단위 숫자 또는 CSS 너비로 지정합니다.",
   },
   nested: {
     en: "Prepares a list item to contain a nested list.",
@@ -602,8 +602,8 @@ export const properties: Record<string, Translation> = {
     ko: "숫자가 0일 때도 배지를 표시합니다.",
   },
   spacing: {
-    en: "Gap between children. Numbers use 8px units. Responsive values use the component breakpoints.",
-    ko: "자식 요소 사이 간격입니다. 숫자는 8px 단위이고 반응형 값은 컴포넌트 중단점을 따릅니다.",
+    en: "Gap between children in 8px units or CSS lengths. Arrays start at 0px and follow all breakpoints in ascending order.",
+    ko: "8px 단위 숫자 또는 CSS 길이로 자식 요소 사이의 간격을 지정합니다. 배열은 0px부터 전체 중단점을 너비순으로 따릅니다.",
   },
   src: {
     en: "URL of the image displayed inside the avatar.",
@@ -1029,8 +1029,8 @@ export const overrides: Record<string, Translation> = {
     ko: "확정 진행률은 0부터 100까지입니다. 반복 애니메이션에서는 보이는 호의 길이를 정합니다.",
   },
   "Container.maxWidth": {
-    en: "Sets a responsive width cap by breakpoint. Pass false to remove the cap.",
-    ko: "중단점에 따라 최대 너비를 정합니다. 제한을 없애려면 false를 지정합니다.",
+    en: "Caps the width at a named breakpoint. Use false to remove the cap. Removing lg also removes the default cap.",
+    ko: "중단점 이름으로 최대 너비를 정합니다. false로 제한을 없앱니다. lg를 삭제하면 기본 제한도 사라집니다.",
   },
   "DialogTitle.level": {
     en: "Chooses the title style. By default it follows the size of the surrounding ModalDialog.",
@@ -1121,8 +1121,8 @@ export const overrides: Record<string, Translation> = {
     ko: "내부 훅의 ref 인자입니다. 컴포넌트가 자신의 ref를 연결하므로 Slider에는 ref를 사용하세요.",
   },
   "Stack.direction": {
-    en: "Lays children out in a row or column. Pass responsive values to switch axes at a breakpoint.",
-    ko: "자식을 행이나 열로 배치합니다. 중단점에서 방향을 바꾸려면 반응형 값을 지정합니다.",
+    en: "Lays children out in a row or column. Direction and spacing arrays each follow the full breakpoint order.",
+    ko: "자식을 행이나 열로 배치합니다. 방향과 간격 배열은 각각 전체 중단점 순서를 따릅니다.",
   },
   "Switch.color": {
     en: "The default changes from neutral to primary when checked. A field color or error can override it.",

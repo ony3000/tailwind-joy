@@ -31,6 +31,33 @@ test("copy failure reveals the configured example for manual copying", async ({
   await expect(panel.getByRole("alert")).toHaveCount(0);
 });
 
+test("responsive demos use the default Tailwind breakpoints", async ({
+  page,
+}) => {
+  const stack = (await example(page, "stack")).locator(".tj-Stack-root");
+  await page
+    .locator(".controls")
+    .getByLabel("spacing")
+    .selectOption("responsive");
+  for (const [width, gap] of [
+    [767, 8],
+    [768, 16],
+    [1535, 16],
+    [1536, 24],
+  ]) {
+    await page.setViewportSize({ width, height: 820 });
+    await expect(stack).toHaveCSS("gap", gap + "px");
+  }
+  await page.getByRole("button", { name: "Show code" }).click();
+  await expect(page.locator(".playground pre")).toContainText('"2xl": 3');
+  const container = (await example(page, "container")).locator(
+    ".tj-Container-root",
+  );
+  await expect(container).toHaveCSS("max-width", "444px");
+  await page.locator(".controls").getByLabel("maxWidth").selectOption("2xl");
+  await expect(container).toHaveCSS("max-width", "1536px");
+});
+
 test("keyboard selection, multiple and portal color scheme", async ({
   page,
 }) => {

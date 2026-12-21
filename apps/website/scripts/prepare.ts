@@ -36,6 +36,12 @@ const module = checker.getSymbolAtLocation(program.getSourceFile(entry)!)!;
 const symbols = new Map(
   checker.getExportsOfModule(module).map((symbol) => [symbol.name, symbol]),
 );
+const breakpoints = checker.getDeclaredTypeOfSymbol(symbols.get("Breakpoint")!);
+const breakpointKeys = checker.typeToString(
+  breakpoints,
+  undefined,
+  ts.TypeFormatFlags.InTypeAlias | ts.TypeFormatFlags.NoTruncation,
+);
 const getDefault = (symbol: ts.Symbol) => {
   const tag = symbol
     .getJsDocTags(checker)
@@ -118,7 +124,8 @@ function describe(name: string) {
         .replace(/\bGridSize\b/g, '"auto" | "grow" | number | false')
         .replace(/\bGridOffset\b/g, '"auto" | number')
         .replace(/\bGridWrap\b/g, '"nowrap" | "wrap" | "wrap-reverse"')
-        .replace(/\bBreakpoint\b/g, '"xs" | "sm" | "md" | "lg" | "xl"')
+        .replace(/\bDialogWidth\b/g, "Breakpoint | number | string")
+        .replace(/\bBreakpoint\b/g, breakpointKeys)
         .replace(
           /\bBadgeOrigin\b/g,
           '{ vertical: "top" | "bottom", horizontal: "left" | "right" }',
