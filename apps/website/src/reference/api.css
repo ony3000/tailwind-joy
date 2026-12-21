@@ -1,0 +1,72 @@
+.reference {
+  font-size: 0.97rem;
+  margin-top: 1.2rem;
+}
+.prop-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.65rem;
+  padding-bottom: 1.5rem;
+}
+.prop-index a {
+  background-color: var(--wash);
+  border: 1px solid var(--line);
+  color: var(--sl-color-text-accent);
+  font: 0.83rem/1.7 var(--sl-font-mono);
+  border-radius: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  overflow-wrap: anywhere;
+}
+.prop-index a:hover {
+  background-color: var(--sl-color-accent-low);
+}
+.prop {
+  border-top: 1px solid var(--line);
+  padding-block: 1.35rem;
+  overflow-wrap: anywhere;
+}
+.prop h3 {
+  color: var(--ink);
+  font: 650 1.07rem/1.5 var(--sl-font-mono);
+}
+.prop h3 a {
+  text-decoration: none;
+}
+.prop h3 a:hover::after,
+.prop h3:target a::after {
+  content: " #";
+  color: var(--sl-color-accent);
+}
+.prop h3:target {
+  color: var(--sl-color-text-accent);
+}
+.prop small {
+  margin-left: 0.65rem;
+  color: var(--joy-palette-danger-plainColor);
+  font-family: var(--sl-font);
+}
+.prop p {
+  margin-block: 0.5rem;
+}
+.prop dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+  font-size: 0.86rem;
+}
+.prop dt {
+  color: var(--muted);
+}
+.prop dd {
+  min-width: 0;
+  line-height: 1.6;
+}
+.prop code {
+  color: var(--ink);
+  white-space: pre-wrap;
+  font-size: 0.84rem;
+}
+.related .demo-link {
+  background-color: var(--sl-color-accent-low);
+  border-color: transparent;
+}

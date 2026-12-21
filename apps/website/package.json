@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare:docs": "pnpm --filter tailwind-joy build",
+    "prepare:docs": "pnpm --filter tailwind-joy build && node scripts/prepare.ts",
     "dev": "pnpm prepare:docs && astro dev",
     "build": "pnpm prepare:docs && astro build",
     "preview": "astro preview",
