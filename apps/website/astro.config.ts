@@ -2,7 +2,7 @@ import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 import starlight from "@astrojs/starlight";
 import tailwindcss from "@tailwindcss/vite";
-import { site } from "./src/catalog";
+import { sidebar, site } from "./src/catalog";
 
 export default defineConfig({
   site,
@@ -25,6 +25,7 @@ export default defineConfig({
         root: { label: "English", lang: "en" },
         ko: { label: "한국어", lang: "ko" },
       },
+      sidebar,
       customCss: ["./src/style.css"],
       components: {
         ThemeProvider: "./src/components/ThemeProvider.astro",
