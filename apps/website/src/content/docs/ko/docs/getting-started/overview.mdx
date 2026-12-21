@@ -1,0 +1,22 @@
+---
+title: 개요
+description: Tailwind Joy의 구성과 앱에서 준비할 사항을 확인하고 첫 컴포넌트를 사용합니다.
+---
+
+Tailwind Joy는 Joy UI의 디자인과 동작을 **React 19**와 **Tailwind CSS 4**로 구현한 라이브러리입니다. 79개 컴포넌트를 하나씩 사용하거나 조합해 폼, 탐색 메뉴, 대화상자를 만들 수 있습니다.
+
+## 시작하기
+
+1. [Tailwind Joy를 설치](/ko/docs/getting-started/installation/)하고 앱에서 스타일시트를 한 번 불러옵니다.
+2. [컴포넌트 데모](/ko/docs/components/)에서 설정을 바꾼 뒤 **코드 보기**를 누릅니다. 예제를 복사해 TSX 파일에 붙여 넣습니다.
+3. [API 문서](/ko/docs/apis/)에서 이벤트 인자, 기본값과 슬롯 이름을 확인합니다. 하위 컴포넌트에도 개별 문서가 있습니다.
+
+이 사이트도 소비 앱과 같은 공개 패키지를 사용합니다. [체크박스](/ko/docs/components/checkbox/), [선택 목록](/ko/docs/components/select/), [대화상자](/ko/docs/components/modal/)를 키보드로 조작해 보세요.
+
+## 패키지 구성
+
+- ES 모듈과 TypeScript 선언을 제공합니다. `tailwind-joy`와 `tailwind-joy/components`는 같은 컴포넌트, 타입과 컨텍스트를 내보냅니다.
+- 미리 빌드한 스타일시트 하나를 제공합니다. 앱에서 글꼴과 전역 스타일, Tailwind 유틸리티를 설정하고 [CSS 변수](/ko/docs/getting-started/theming/)로 테마를 조정합니다.
+- Joy UI의 컴포넌트 고유 속성을 지원합니다. 스타일에는 [유틸리티와 슬롯](/ko/docs/getting-started/styling/)을 사용합니다. 컴포넌트 내부 아이콘은 내보내지 않습니다.
+
+기존 앱을 이전한다면 가져오기 경로를 바꾸기 전에 [마이그레이션 가이드](/ko/docs/getting-started/migration/)를 먼저 확인하세요.
