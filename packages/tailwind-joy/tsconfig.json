@@ -13,5 +13,6 @@
     "rootDir": "src",
     "noEmitOnError": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/cli"]
 }
