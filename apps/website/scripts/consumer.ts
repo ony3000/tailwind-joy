@@ -120,6 +120,7 @@ try {
     Button: { variant: "soft", size: "lg" },
     Checkbox: { color: "success", size: "lg" },
     Select: { multiple: true },
+    Snackbar: { vertical: "top", horizontal: "left" },
   };
   for (const name of Object.keys(samples) as (keyof typeof samples)[]) {
     const source = read(`src/examples/${name}.tsx`);
@@ -141,9 +142,10 @@ try {
     import Button from "./Button";
     import Checkbox from "./Checkbox";
     import Select from "./Select";
+    import Snackbar from "./Snackbar";
     import "./index.css";
     createRoot(document.getElementById("root")!).render(
-      <><First /><FirstKo /><Button /><Checkbox /><Select /></>
+      <><First /><FirstKo /><Button /><Checkbox /><Select /><Snackbar /></>
     );
   `,
   );
@@ -170,8 +172,17 @@ try {
     await page.getByRole("option", { name: "Monday" }).click();
     await page.getByRole("option", { name: "Wednesday" }).click();
     await expect(choices).toContainText("Monday, Wednesday");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("listbox")).toBeHidden();
+
+    await page.getByRole("button", { name: "Show notification" }).click();
+    const notice = page.getByText("Draft saved");
+    await expect(notice).toBeVisible();
+    assert(await notice.evaluate((el) => el.parentElement === document.body));
+    await notice.getByRole("button", { name: "Dismiss" }).click();
+    await expect(notice).toHaveCount(0);
     console.log(
-      "Installed the archive and exercised both guides and three copied examples.",
+      "Installed the archive and exercised both guides and four copied examples.",
     );
   });
 

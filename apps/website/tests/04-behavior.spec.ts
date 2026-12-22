@@ -281,6 +281,52 @@ test("modal overflow fits the viewport and centers short content", async ({
   await expect(launch).toBeFocused();
 });
 
+for (const theme of ["light", "dark"]) {
+  test(`snackbar stays above navigation in ${theme} mode`, async ({ page }) => {
+    const preview = await example(page, "snackbar");
+    await page
+      .locator("header starlight-theme-select select")
+      .selectOption(theme);
+    const controls = page.locator(".controls");
+    const notification = page.getByText("Draft saved");
+    for (const vertical of ["top", "bottom"]) {
+      await controls.getByLabel("vertical").selectOption(vertical);
+      for (const horizontal of ["left", "center", "right"]) {
+        await controls.getByLabel("horizontal").selectOption(horizontal);
+        await preview.getByRole("button").click();
+        await expect(notification).toBeVisible();
+        const placement = await notification.evaluate(async (el) => {
+          await Promise.all(el.getAnimations().map((a) => a.finished));
+          const { left, right, top, bottom } = el.getBoundingClientRect();
+          const gap = document.documentElement.clientWidth - right;
+          // Hit-test both the header and the part overlapping the sidebar.
+          const aboveNavigation = [top + 8, bottom - 4].every((y) =>
+            el.contains(document.elementFromPoint(left + 16, y)),
+          );
+          return {
+            vertical: top < innerHeight - bottom ? "top" : "bottom",
+            horizontal:
+              Math.abs(left - gap) < 1
+                ? "center"
+                : left < gap
+                  ? "left"
+                  : "right",
+            aboveNavigation,
+          };
+        });
+        expect(placement).toEqual({
+          vertical,
+          horizontal,
+          aboveNavigation: true,
+        });
+        await notification.getByRole("button", { name: "Dismiss" }).click();
+        await expect(notification).toHaveClass(/tj-exiting/);
+        await expect(notification).toHaveCount(0);
+      }
+    }
+  });
+}
+
 test("drawer, tooltip, alert and notification", async ({ page }) => {
   const drawer = await example(page, "drawer");
   await drawer.getByRole("button").click();
@@ -296,9 +342,13 @@ test("drawer, tooltip, alert and notification", async ({ page }) => {
   await alert.getByRole("button", { name: "Dismiss" }).click();
   await alert.getByRole("button", { name: "Show alert" }).click();
   await expect(alert.getByRole("alert")).toContainText("Sync complete");
+  await page.setViewportSize({ width: 320, height: 720 });
   const snack = await example(page, "snackbar");
-  await page.locator(".controls select").nth(2).selectOption("2000");
+  const controls = page.locator(".controls");
+  await controls.getByLabel("vertical").selectOption("top");
+  await controls.getByLabel("horizontal").selectOption("left");
+  await controls.getByLabel("autoHideDuration").selectOption("2000");
   await snack.getByRole("button").click();
-  await expect(page.getByText("Draft saved")).toBeVisible();
+  await expect(page.getByText("Draft saved")).toBeInViewport({ ratio: 1 });
   await expect(page.getByText("Draft saved")).toBeHidden();
 });

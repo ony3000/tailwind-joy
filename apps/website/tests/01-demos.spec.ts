@@ -52,6 +52,7 @@ for (const lang of languages) {
           () => document.body.dataset.copied,
         );
         expect(clipboard?.trim()).toEqual((await code.textContent())?.trim());
+        if (name === "Snackbar") expect(clipboard).toContain("createPortal(");
         const reset = panel.getByRole("button", {
           name: ko ? "예제 초기화" : "Reset example",
         });
