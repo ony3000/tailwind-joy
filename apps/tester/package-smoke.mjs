@@ -15,8 +15,8 @@ import { build } from "esbuild";
 import { referenceNames } from "./reference.mjs";
 import { verifyBreakpoints } from "./breakpoints.mjs";
 
-const app = await mkdtemp(join(tmpdir(), "tailwind-joy-consumer-"));
 const names = referenceNames();
+const app = await mkdtemp(join(tmpdir(), "tailwind-joy-consumer-"));
 const pkg = resolve("../../packages/tailwind-joy");
 const file = (name) => join(app, name);
 const run = (...args) =>

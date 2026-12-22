@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "postinstall": "node install-reference.mjs",
     "test": "playwright test",
     "test:package": "node package-smoke.mjs",
     "typecheck": "tsc --noEmit"
