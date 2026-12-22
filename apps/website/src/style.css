@@ -45,6 +45,21 @@
 html[data-has-hero] {
   --sl-nav-pad-x: clamp(1.25rem, 5vw, 4rem);
 }
+@media (width < 50rem) {
+  /* Apply scroll lock padding to the container without shrinking the button. */
+  nav.sidebar {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-end: var(--sl-nav-pad-x);
+    z-index: var(--sl-z-index-navbar);
+    display: flex;
+    align-items: center;
+    height: var(--sl-nav-height);
+  }
+  .sidebar .sl-menu-button {
+    position: static;
+  }
+}
 .sl-markdown-content {
   line-height: 1.75;
 }

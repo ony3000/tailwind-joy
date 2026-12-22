@@ -47,6 +47,15 @@ const items = [
     <LanguageSelect />
   </div>
 </div>
+<script>
+  // Starlight renders the fixed header and the mobile menu as siblings.
+  // Let Modal and Drawer compensate both for the missing scrollbar.
+  for (const el of document.querySelectorAll(
+    ".page > header, .page > nav.sidebar",
+  )) {
+    el.classList.add("mui-fixed");
+  }
+</script>
 <script is:inline>
   // Starlight adds a platform-specific shortcut after rendering its search button.
   // Keep the accessible name in sync with the complete visible label.

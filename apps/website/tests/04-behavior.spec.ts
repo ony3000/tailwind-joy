@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// Exercise scroll locking and modal overflow with real browser scrollbars.
+test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
+
 async function example(page: Page, slug: string) {
   await page.goto("/docs/components/" + slug + "/");
   await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
@@ -148,6 +151,77 @@ test("menu actions and tab activation", async ({ page }) => {
   await expect(tabs.getByRole("tab", { name: "Next" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(tabs.getByRole("tabpanel")).toHaveText("Share feedback");
+});
+
+test.describe("fixed navigation during scroll lock", () => {
+  for (const slug of ["modal", "drawer"]) {
+    test(slug, async ({ page }) => {
+      const launch = (await example(page, slug)).getByRole("button");
+      const controls = page.locator(
+        "header .lookup, header .mode, header .lang, .sl-menu-button:visible",
+      );
+      const positions = () =>
+        controls.evaluateAll((els) =>
+          els.map((el) => {
+            const { left, right } = el.getBoundingClientRect();
+            return [left, right];
+          }),
+        );
+      const pageLayout = () =>
+        page.evaluate(() => ({
+          scrollY,
+          padding: [
+            ...document.querySelectorAll<HTMLElement>(
+              "body, .page > header, .page > nav.sidebar",
+            ),
+          ].map((el) => el.style.paddingRight),
+        }));
+      for (const [width, scrollbar] of [
+        [1366, 15],
+        [1920, 17],
+        [1366, 0],
+        [390, 15],
+        [390, 0],
+      ]) {
+        await page.setViewportSize({ width, height: 700 });
+        const style = await page.addStyleTag({
+          content: scrollbar
+            ? `html::-webkit-scrollbar { width: ${scrollbar}px; }`
+            : "html { scrollbar-width: none; }",
+        });
+        await expect
+          .poll(() =>
+            page.evaluate(
+              () => innerWidth - document.documentElement.clientWidth,
+            ),
+          )
+          .toBe(scrollbar);
+        await page.evaluate(() =>
+          window.scrollTo({ top: 100, behavior: "instant" }),
+        );
+        const before = await positions();
+        const layout = await pageLayout();
+        expect(before).toHaveLength(width < 800 ? 4 : 3);
+        for (let i = 0; i < 2; i++) {
+          await launch.click();
+          await expect(page.getByRole("dialog")).toBeVisible();
+          await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+          expect(await positions()).toEqual(before);
+          await page.keyboard.press("Escape");
+          // Wait for the drawer backdrop to finish its exit before clicking again.
+          await expect(page.locator(".tj-Modal-root")).toBeHidden();
+          await expect(launch).toBeFocused();
+          await expect(page.locator("body")).not.toHaveCSS(
+            "overflow",
+            "hidden",
+          );
+          expect(await positions()).toEqual(before);
+          expect(await pageLayout()).toEqual(layout);
+        }
+        await style.evaluate((el) => el.parentNode?.removeChild(el));
+      }
+    });
+  }
 });
 
 test("modal scroll, dismissal and focus restoration", async ({ page }) => {
