@@ -248,6 +248,39 @@ test("modal scroll, dismissal and focus restoration", async ({ page }) => {
   await expect(launch).toBeFocused();
 });
 
+test("modal overflow fits the viewport and centers short content", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 700 });
+  const launch = (await example(page, "modal")).getByRole("button");
+  const dialog = page.getByRole("dialog", { name: "Reading list" });
+  const overflow = page.locator(".tj-ModalOverflow-root");
+  await launch.click();
+  await overflow.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await expect(overflow).toBeInViewport({ ratio: 1 });
+  const bottom = await dialog.evaluate(
+    (el) => el.getBoundingClientRect().bottom,
+  );
+  const padding = await overflow.evaluate((el) =>
+    parseFloat(getComputedStyle(el).paddingBottom),
+  );
+  expect(page.viewportSize()!.height - bottom).toBeCloseTo(padding, 0);
+  const done = dialog.getByRole("button", { name: "Done" });
+  await expect(done).toBeInViewport({ ratio: 1 });
+  await done.click();
+  await expect(launch).toBeFocused();
+
+  await page.locator(".controls").getByLabel("longContent").uncheck();
+  await launch.click();
+  const box = await dialog.boundingBox();
+  expect(box!.y + box!.height / 2).toBeCloseTo(
+    page.viewportSize()!.height / 2,
+    0,
+  );
+  await page.keyboard.press("Escape");
+  await expect(launch).toBeFocused();
+});
+
 test("drawer, tooltip, alert and notification", async ({ page }) => {
   const drawer = await example(page, "drawer");
   await drawer.getByRole("button").click();

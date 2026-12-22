@@ -1,5 +1,10 @@
+import { readFile } from "node:fs/promises";
 import { expect } from "@playwright/test";
 import { parity } from "./compare";
+
+const stylesheet = (name: string) =>
+  readFile(new URL(import.meta.resolve(name)), "utf8");
+
 parity(
   "Cards",
   ["Card", "CardCover", "CardContent", "CardOverflow", "CardActions"],
@@ -71,7 +76,12 @@ parity(
 parity(
   "LongDialog",
   ["ModalOverflow", "ModalDialog"],
-  async ({ page, both, compare }) => {
+  async ({ reference, page, both, compare }) => {
+    // Unlike most Joy components, ModalOverflow relies on the host's box sizing.
+    const preflight = await stylesheet("tailwindcss/preflight.css");
+    const reset = await reference.addStyleTag({
+      content: `@layer base { ${preflight} }`,
+    });
     await both((p) => p.getByText("Open overflow").click());
     await compare("overflow");
     await both((p) =>
@@ -81,6 +91,32 @@ parity(
     expect(
       await page.getByTestId("overflow").evaluate((el) => el.scrollTop),
     ).toBe(230);
+    const scrollToEnd = async () => {
+      await both((p) =>
+        p
+          .getByTestId("overflow")
+          .evaluate((el) => (el.scrollTop = el.scrollHeight)),
+      );
+    };
+    await scrollToEnd();
+    await compare("end");
+    await expect(page.getByTestId("overflow")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText("Chapter 55")).toBeInViewport({ ratio: 1 });
+
+    // Use only the published stylesheet, with no reset on either side.
+    await reset.evaluate((el) => el.parentNode?.removeChild(el));
+    await page.locator("#app-css").evaluate(
+      (el, css) => {
+        el.textContent = css;
+      },
+      await stylesheet("tailwind-joy/styles.css"),
+    );
+    await scrollToEnd();
+    await compare("end-without-preflight");
+    await expect(page.getByTestId("overflow")).toHaveCSS(
+      "box-sizing",
+      "content-box",
+    );
     await both((p) =>
       p.getByTestId("overflow").click({ position: { x: 3, y: 5 } }),
     );

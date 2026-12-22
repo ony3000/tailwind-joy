@@ -60,7 +60,7 @@ async function open(
         contentType: "text/html",
         body: `<!doctype html>
         <html lang="en" data-joy-color-scheme="${mode}">
-        <head><meta charset="utf-8"><style>${css}</style><style>${hostCSS}</style></head>
+        <head><meta charset="utf-8"><style id="app-css">${css}</style><style>${hostCSS}</style></head>
         <body><div id="fixture"></div><script src="/app.js"></script></body></html>`,
       });
     } else {

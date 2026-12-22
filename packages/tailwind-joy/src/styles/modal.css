@@ -72,7 +72,7 @@
   max-height: calc(100% - 2 * var(--Card-padding));
 }
 .tj-ModalOverflow-root {
-  @apply absolute flex flex-col box-content;
+  @apply absolute flex flex-col;
   --ModalOverflow-paddingY: 1.5rem;
   inset: 0;
   height: 100%;

@@ -5,7 +5,7 @@ import { compile } from "@tailwindcss/node";
 import { bundleReference } from "./reference.mjs";
 
 // The same fixtures are compiled twice. No Joy styles or JS are loaded in
-// the page under test. The reference stays free of the app's Preflight.
+// the page under test. The reference starts without the app's Preflight.
 export default async function prepare() {
   execFileSync(
     "pnpm",
