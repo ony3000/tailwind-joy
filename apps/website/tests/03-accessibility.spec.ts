@@ -5,6 +5,8 @@ for (const path of [
   "/",
   "/ko/",
   "/docs/getting-started/installation/",
+  "/docs/getting-started/migration-from-joy-ui/",
+  "/ko/docs/getting-started/migration-from-joy-ui/",
   "/ko/docs/apis/select/",
   "/docs/components/checkbox/",
   "/ko/docs/components/modal/",

@@ -1,6 +1,10 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { languages, prefix } from "../src/catalog";
+
+const joyGuide = "/docs/getting-started/migration-from-joy-ui/";
+const releaseGuide = "/docs/getting-started/migration/";
+const joyTitles = { en: "Migrate from Joy UI", ko: "Joy UI에서 이전" };
 
 for (const lang of languages) {
   const ko = lang === "ko";
@@ -56,6 +60,68 @@ for (const lang of languages) {
     await expect(page.locator(".directory-entry")).toHaveCount(79);
   });
 
+  test(
+    lang + " migration links distinguish Joy UI from Tailwind Joy 0.7.0",
+    async ({ page }) => {
+      if (ko) await page.setViewportSize({ width: 320, height: 720 });
+      const joyLink = (scope: Locator) =>
+        scope.getByRole("link", { name: joyTitles[lang], exact: true });
+      const releaseLink = (scope: Locator) =>
+        scope.getByRole("link", {
+          name: ko ? "0.7.0에서 최신 버전으로 이전" : "Migration from 0.7.0",
+          exact: true,
+        });
+      const content = page.locator("main .sl-markdown-content");
+      const home = page.locator(".home-links");
+      await page.goto(base + "/");
+      await expect(releaseLink(home)).toHaveAttribute(
+        "href",
+        base + releaseGuide,
+      );
+      await joyLink(home).click();
+      await expect(page).toHaveURL(base + joyGuide);
+      await expect(page.locator("main h1")).toHaveText(joyTitles[lang]);
+      await expect(
+        content.getByRole("heading", {
+          name: ko ? "일괄 이전" : "Migrate all at once",
+        }),
+      ).toBeVisible();
+      await expect(
+        content.getByRole("heading", {
+          name: ko ? "단계적 이전" : "Migrate in stages",
+        }),
+      ).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(page.viewportSize()!.width);
+
+      await releaseLink(content).click();
+      await expect(page).toHaveURL(base + releaseGuide);
+      await expect(joyLink(content)).toHaveAttribute("href", base + joyGuide);
+      await page.goto(base + "/docs/getting-started/overview/");
+      await expect(joyLink(content)).toHaveAttribute("href", base + joyGuide);
+      await expect(releaseLink(content)).toHaveAttribute(
+        "href",
+        base + releaseGuide,
+      );
+
+      const sidebar = page.locator("nav.sidebar");
+      if (ko) await sidebar.locator(".sl-menu-button").click();
+      await expect(releaseLink(sidebar)).toHaveAttribute(
+        "href",
+        base + releaseGuide,
+      );
+      await joyLink(sidebar).click();
+      await expect(page).toHaveURL(base + joyGuide);
+      const other = ko ? "en" : "ko";
+      await page
+        .locator("header starlight-lang-select select")
+        .selectOption({ label: ko ? "English" : "한국어" });
+      await expect(page).toHaveURL(prefix(other) + joyGuide);
+      await expect(page.locator("main h1")).toHaveText(joyTitles[other]);
+    },
+  );
+
   test(lang + " full-text search stays in this language", async ({ page }) => {
     await page.goto(base + "/");
     await page.locator("header [data-open-modal]").click();
@@ -65,7 +131,8 @@ for (const lang of languages) {
       ["Checkbox", "/docs/components/checkbox/"],
       ...(ko ? [["체크박스", "/docs/apis/checkbox/"]] : []),
       [ko ? "다크 모드" : "dark mode", "/docs/getting-started/theming/"],
-      ["iconClass", "/docs/getting-started/migration/"],
+      [joyTitles[lang], joyGuide],
+      ["iconClass", releaseGuide],
       ["onListboxOpenChange", "/docs/apis/select/#onListboxOpenChange"],
     ];
     for (const [query, target] of queries) {
