@@ -1,5 +1,5 @@
 ---
-title: Migrate from Joy UI
+title: Migration from Joy UI
 description: Move a React app from @mui/joy to Tailwind Joy all at once or in stages. Convert styles, preserve form behavior and check breakpoints.
 ---
 

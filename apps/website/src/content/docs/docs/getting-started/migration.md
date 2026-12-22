@@ -5,7 +5,7 @@ description: Upgrade from the React 18 package to the latest version for React 1
 
 When upgrading from Tailwind Joy 0.7.0, update React and your stylesheet together. You can keep your existing component imports.
 
-If your app imports `@mui/joy`, follow [Migrate from Joy UI](/docs/getting-started/migration-from-joy-ui/).
+If your app imports `@mui/joy`, follow [Migration from Joy UI](/docs/getting-started/migration-from-joy-ui/).
 
 ## Dependencies
 

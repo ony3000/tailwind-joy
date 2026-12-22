@@ -3,7 +3,7 @@ title: Joy UI에서 이전
 description: React 앱에서 @mui/joy를 Tailwind Joy로 한 번에 교체하거나 단계적으로 옮깁니다. 스타일, 폼 동작과 반응형 중단점을 확인합니다.
 ---
 
-앱에서 `@mui/joy`를 사용한다면 이 가이드를 따르세요. 이미 Tailwind Joy 0.7.0을 사용 중이라면 [0.7.0에서 최신 버전으로 이전](/ko/docs/getting-started/migration/)을 참조하세요.
+앱에서 `@mui/joy`를 사용한다면 이 가이드를 따르세요. 이미 Tailwind Joy 0.7.0을 사용 중이라면 [0.7.0에서 이전](/ko/docs/getting-started/migration/)을 참조하세요.
 
 이 가이드는 [Joy UI 5.0.0-beta.49](https://github.com/mui/material-ui/tree/f26f8aa4381493c58d296e5ce997343b064985a7/packages/mui-joy)를 기준으로 설명합니다. [컴포넌트 API](/ko/docs/apis/)가 같으면 상태와 이벤트 처리 코드를 유지할 수 있습니다. 먼저 한 화면에 아래 변경을 적용해 보고, [일괄 이전](#일괄-이전)과 [단계적 이전](#단계적-이전) 중 앱에 맞는 절차를 선택하세요.
 

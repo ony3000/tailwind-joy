@@ -1,5 +1,5 @@
 ---
-title: 0.7.0에서 최신 버전으로 이전
+title: 0.7.0에서 이전
 description: React 18용 0.7.0에서 React 19와 Tailwind CSS 4를 사용하는 최신 버전으로 이전합니다.
 ---
 

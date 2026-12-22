@@ -4,7 +4,8 @@ import { languages, prefix } from "../src/catalog";
 
 const joyGuide = "/docs/getting-started/migration-from-joy-ui/";
 const releaseGuide = "/docs/getting-started/migration/";
-const joyTitles = { en: "Migrate from Joy UI", ko: "Joy UI에서 이전" };
+const joyTitles = { en: "Migration from Joy UI", ko: "Joy UI에서 이전" };
+const releaseTitles = { en: "Migration from 0.7.0", ko: "0.7.0에서 이전" };
 
 for (const lang of languages) {
   const ko = lang === "ko";
@@ -67,10 +68,15 @@ for (const lang of languages) {
       const joyLink = (scope: Locator) =>
         scope.getByRole("link", { name: joyTitles[lang], exact: true });
       const releaseLink = (scope: Locator) =>
-        scope.getByRole("link", {
-          name: ko ? "0.7.0에서 최신 버전으로 이전" : "Migration from 0.7.0",
-          exact: true,
-        });
+        scope.getByRole("link", { name: releaseTitles[lang], exact: true });
+      const other = ko ? "en" : "ko";
+      const switchLanguage = async (guide: string, title: string) => {
+        await page
+          .locator("header starlight-lang-select select")
+          .selectOption({ label: ko ? "English" : "한국어" });
+        await expect(page).toHaveURL(prefix(other) + guide);
+        await expect(page.locator("main h1")).toHaveText(title);
+      };
       const content = page.locator("main .sl-markdown-content");
       const home = page.locator(".home-links");
       await page.goto(base + "/");
@@ -97,7 +103,10 @@ for (const lang of languages) {
 
       await releaseLink(content).click();
       await expect(page).toHaveURL(base + releaseGuide);
+      await expect(page.locator("main h1")).toHaveText(releaseTitles[lang]);
       await expect(joyLink(content)).toHaveAttribute("href", base + joyGuide);
+      await switchLanguage(releaseGuide, releaseTitles[other]);
+
       await page.goto(base + "/docs/getting-started/overview/");
       await expect(joyLink(content)).toHaveAttribute("href", base + joyGuide);
       await expect(releaseLink(content)).toHaveAttribute(
@@ -113,12 +122,7 @@ for (const lang of languages) {
       );
       await joyLink(sidebar).click();
       await expect(page).toHaveURL(base + joyGuide);
-      const other = ko ? "en" : "ko";
-      await page
-        .locator("header starlight-lang-select select")
-        .selectOption({ label: ko ? "English" : "한국어" });
-      await expect(page).toHaveURL(prefix(other) + joyGuide);
-      await expect(page.locator("main h1")).toHaveText(joyTitles[other]);
+      await switchLanguage(joyGuide, joyTitles[other]);
     },
   );
 
@@ -130,6 +134,7 @@ for (const lang of languages) {
     const queries = [
       ["Checkbox", "/docs/components/checkbox/"],
       ...(ko ? [["체크박스", "/docs/apis/checkbox/"]] : []),
+      [releaseTitles[lang], releaseGuide],
       [ko ? "다크 모드" : "dark mode", "/docs/getting-started/theming/"],
       [joyTitles[lang], joyGuide],
       ["iconClass", releaseGuide],
@@ -139,6 +144,8 @@ for (const lang of languages) {
       await input.fill(query);
       const result = dialog.locator('a[href="' + base + target + '"]').first();
       await expect(result, query).toBeVisible();
+      if (query === joyTitles[lang] || query === releaseTitles[lang])
+        await expect(result).toContainText(query);
       const links = await dialog
         .locator("a")
         .evaluateAll((items) => items.map((a) => a.getAttribute("href")));

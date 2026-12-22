@@ -196,10 +196,10 @@ export default function Home({ ko }: { ko: boolean }) {
       </Sheet>
       <div className="home-links">
         <a href={base + "/getting-started/migration-from-joy-ui/"}>
-          {t("Migrate from Joy UI", "Joy UI에서 이전")}
+          {t("Migration from Joy UI", "Joy UI에서 이전")}
         </a>
         <a href={base + "/getting-started/migration/"}>
-          {t("Migration from 0.7.0", "0.7.0에서 최신 버전으로 이전")}
+          {t("Migration from 0.7.0", "0.7.0에서 이전")}
         </a>
         <a href={base + "/apis/"}>{t("API reference", "API 문서")}</a>
         <a href="https://github.com/ony3000/tailwind-joy">GitHub ↗</a>
