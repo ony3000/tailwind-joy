@@ -6,6 +6,7 @@
     "postinstall": "node install-reference.mjs",
     "test": "playwright test",
     "test:package": "node package-smoke.mjs",
+    "test:reference": "node --test reference.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
