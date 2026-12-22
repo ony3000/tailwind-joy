@@ -123,7 +123,9 @@ pnpm typecheck
 
 `pnpm build` compiles `packages/tailwind-joy/src` into `dist`. `pnpm typecheck` rebuilds the library and checks the test app against its public declarations.
 
-The comparison suite uses Chrome and a local [Material UI checkout](https://github.com/mui/material-ui/tree/f26f8aa4381493c58d296e5ce997343b064985a7) containing commit `f26f8aa4381493c58d296e5ce997343b064985a7` (Joy UI `5.0.0-beta.49`). Place it next to this repository or set `MATERIAL_UI_DIR` to its absolute root. The runner extracts a read-only reference with `git archive` into `apps/tester/.cache`. It does not need a build of Material UI.
+The first install that includes `apps/tester` requires Git with sparse checkout support, GitHub access and lifecycle scripts enabled. The tester fetches Joy UI and six supporting packages from [Material UI commit `f26f8aa`](https://github.com/mui/material-ui/tree/f26f8aa4381493c58d296e5ce997343b064985a7) (Joy UI `5.0.0-beta.49`). It verifies their contents and caches them under `apps/tester/node_modules/.cache/joy-reference/`. No separate Material UI checkout is needed.
+
+The comparison and package tests use Chrome and the installed reference. After installation, `pnpm test` can run offline. If the reference is missing or damaged, rerun `pnpm install --frozen-lockfile`.
 
 ```sh
 pnpm test
@@ -131,7 +133,8 @@ pnpm test:package
 ```
 
 - `pnpm test` compares independent Joy UI and Tailwind Joy pages in light and dark modes. It checks screenshots, layout, computed styles, accessibility, keyboard and pointer interactions, and event logs. Both pages use the same test font and Joy UI breakpoints. The check, horizontal rule and unfold glyphs may differ internally. Their position, size and color are checked.
-- `pnpm test:package` installs a local tarball in a temporary React app and checks both import paths, declarations, server rendering, hydration, Tailwind CSS overrides and the breakpoint CLI.
+- `pnpm test:package` installs a local tarball in a temporary React app and checks both import paths, declarations, server rendering, hydration, Tailwind CSS overrides and the breakpoint CLI. The temporary app may need network access to install its dependencies.
+- `pnpm --filter tester test:reference` checks offline reuse and the handling of missing or modified source files in an isolated copy.
 - For a focused run after building, use `pnpm --filter tester test -g "Selects"`. Set `TJ_DEV=1` to check React development warnings. To use Playwright's Chromium, run `pnpm --filter tester exec playwright install chromium` and set `PLAYWRIGHT_CHANNEL=chromium`.
 
 Add shared fixtures under `apps/tester/src/cases/` and numbered tests such as `apps/tester/tests/01-forms.spec.tsx`. Register each case with `parity` and list the components it exercises. A full run requires passing coverage for all 79 components in both modes. Inspect mismatched images and event details under `apps/tester/test-results/`.
