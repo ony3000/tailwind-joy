@@ -44,8 +44,9 @@ indexes the static HTML separately for English at `/` and Korean at `/ko/`.
 - `pnpm test:website` builds and runs `tests/NN-name.spec.ts` with Playwright
   against a local preview on port 4381.
 - `pnpm --filter website test:consumer` installs a local package archive in a
-  temporary Vite app. It exercises both installation examples, three demos
-  and the custom breakpoint setup copied from both styling guides.
+  temporary Vite app. It exercises three demos and copies the installation,
+  Joy UI migration and custom breakpoint examples from both languages.
+  It checks keyboard selection, submitted values and the migrated slot styles.
   Installing the app dependencies may require registry access.
 
 Browser tests default to Chrome. To use Playwright Chromium, run

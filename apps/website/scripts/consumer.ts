@@ -175,6 +175,57 @@ try {
     );
   });
 
+  // Use the actual translated files, including the field labels and CSS.
+  write(
+    "main.tsx",
+    `
+    import { createRoot } from "react-dom/client";
+    import WeeklySummary from "./WeeklySummary";
+    import Delivery from "./Delivery";
+    import "./index.css";
+    createRoot(document.getElementById("root")!).render(
+      <form><WeeklySummary /><Delivery /></form>
+    );
+  `,
+  );
+  for (const [locale, label, field, first, last] of [
+    ["", "Weekly summary", "Delivery time", "Morning", "Evening"],
+    ["ko/", "주간 요약", "발송 시간", "오전", "오후"],
+  ]) {
+    const migration = read(
+      `src/content/docs/${locale}docs/getting-started/migration-from-joy-ui.md`,
+    );
+    write("index.css", block('css title="src/index.css"', migration));
+    for (const name of ["WeeklySummary", "Delivery"]) {
+      write(name + ".tsx", block(`tsx title="src/${name}.tsx"`, migration));
+    }
+    await checkApp(async (page) => {
+      const checkbox = page.getByRole("checkbox", { name: label });
+      const caption = page.getByText(label, { exact: true });
+      await expect(caption.locator("..")).toHaveCSS("padding", "16px");
+      await expect(caption).toHaveCSS("font-weight", "400");
+      await checkbox.press("Space");
+      await expect(checkbox).toBeChecked();
+      await expect(caption).toHaveCSS("font-weight", "700");
+
+      const control = page.getByRole("combobox", { name: field });
+      await expect(control).toHaveText(first);
+      await control.press("ArrowDown");
+      await expect(page.getByRole("option", { name: last })).toBeVisible();
+      await page.keyboard.press("End");
+      await page.keyboard.press("Enter");
+      await expect(control).toHaveText(last);
+      await expect(control).toBeFocused();
+      const submitted = await page
+        .locator("form")
+        .evaluate((form: HTMLFormElement) =>
+          new FormData(form).get("delivery"),
+        );
+      assert.equal(submitted, "evening");
+    });
+  }
+  console.log("Verified both Joy UI migration guides in the installed app.");
+
   const styling = (locale: string) =>
     read("src/content/docs/" + locale + "docs/getting-started/styling.md");
   function sharedExample(fence: string) {
