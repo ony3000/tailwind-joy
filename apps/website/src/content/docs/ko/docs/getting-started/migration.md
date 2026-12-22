@@ -5,6 +5,8 @@ description: React 18용 0.7.0에서 React 19와 Tailwind CSS 4를 사용하는 
 
 Tailwind Joy 0.7.0에서 최신 버전으로 이전하려면 React와 스타일 설정을 함께 업데이트합니다. 기존 컴포넌트 가져오기 경로는 유지할 수 있습니다.
 
+앱에서 `@mui/joy`를 사용한다면 [Joy UI에서 이전](/ko/docs/getting-started/migration-from-joy-ui/)을 따르세요.
+
 ## 의존성
 
 React와 React DOM을 함께 19로 올리고 Tailwind Joy와 Tailwind CSS를 갱신합니다.

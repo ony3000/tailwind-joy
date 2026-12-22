@@ -335,6 +335,7 @@ export const guides = [
   "slots",
   "theming",
   "accessibility",
+  "migration-from-joy-ui",
   "migration",
 ];
 
