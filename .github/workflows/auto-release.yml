@@ -118,6 +118,21 @@ jobs:
             exit 1
           fi
 
+          # The release-by-tag endpoint omits drafts.
+          state=$(
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+              jq -r --arg tag "$RELEASE_TAG" '
+                .[] | select(.tag_name == $tag) |
+                if .draft then "draft" elif .prerelease then "prerelease" else "published" end'
+          )
+          if [[ "$state" == "published" ]]; then
+            echo "GitHub Release $RELEASE_TAG is already published."
+            exit 0
+          elif [[ -n "$state" ]]; then
+            echo "::error::Review the existing $state release for $RELEASE_TAG before retrying."
+            exit 1
+          fi
+
           version=${RELEASE_TAG#v}
           gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --title "$RELEASE_TAG" --generate-notes \
