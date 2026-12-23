@@ -45,6 +45,9 @@ jobs:
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment: npm
+    concurrency:
+      group: publish-npm
+      cancel-in-progress: false
     permissions:
       contents: write
       id-token: write
@@ -61,7 +64,7 @@ jobs:
         with:
           name: tailwind-joy-dist
           path: packages/tailwind-joy/dist
-      - name: Bump a package version
+      - name: Prepare release commit and tag
         env:
           RELEASE_LEVEL: ${{ inputs.releaseLevel }}
         run: |
@@ -70,14 +73,22 @@ jobs:
             *) echo "::error::Invalid release level"; exit 1 ;;
           esac
           npm version "$RELEASE_LEVEL" --no-git-tag-version --ignore-scripts
-      - name: Publish to npm with OIDC
-        run: npm publish --ignore-scripts --registry=https://registry.npmjs.org/
-      - name: Publish a release commit and tag
-        run: |
+          version=$(node -p 'require("./package.json").version')
+
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          NEXT_VERSION=$(npm pkg get version | awk '{print substr($0, 2, length($0)-2)}')
           git add package.json
-          echo $NEXT_VERSION | xargs -I {} git commit -m "chore: release {}"
-          echo $NEXT_VERSION | xargs -I {} git tag v{}
-          git push && git push --tags
+          git status --short
+          git commit -m "chore: release $version" -- package.json
+          git tag "v$version"
+          echo "RELEASE_TAG=v$version" >> "$GITHUB_ENV"
+      - name: Check for branch and tag conflicts before publishing
+        run: git push --dry-run --atomic origin HEAD:refs/heads/master "refs/tags/$RELEASE_TAG"
+      - name: Publish to npm with OIDC
+        run: npm publish --ignore-scripts --registry=https://registry.npmjs.org/
+      - name: Push release commit and tag
+        run: |
+          if ! git push --atomic origin HEAD:refs/heads/master "refs/tags/$RELEASE_TAG"; then
+            echo "::error::Published $RELEASE_TAG to npm from $GITHUB_SHA. Reconcile the release commit and tag on master without publishing again."
+            exit 1
+          fi
