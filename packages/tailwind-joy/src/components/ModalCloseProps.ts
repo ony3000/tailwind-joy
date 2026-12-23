@@ -1,0 +1,73 @@
+import type * as React from "react";
+import type { OverridableStringUnion, OverrideProps } from "@mui/types";
+import type {
+  ColorPaletteProp,
+  VariantProp,
+  ApplyColorInversion,
+  SlotProps,
+  CreateSlotsAndSlotProps,
+} from "../internal/types.js";
+
+export type ModalCloseSlot = "root";
+
+export interface ModalCloseSlots {
+  /**
+   * The component that renders the root.
+   * @default 'button'
+   */
+  root?: React.ElementType;
+}
+
+export type ModalCloseSlotsAndSlotProps = CreateSlotsAndSlotProps<
+  ModalCloseSlots,
+  {
+    root: SlotProps<"button", {}, ModalCloseOwnerState>;
+  }
+>;
+
+export interface ModalClosePropsColorOverrides {}
+export interface ModalClosePropsVariantOverrides {}
+export interface ModalClosePropsSizeOverrides {}
+
+export interface ModalCloseTypeMap<
+  P = {},
+  D extends React.ElementType = "button",
+> {
+  props: P & {
+    /**
+     * The color palette for this component.
+     * @default 'neutral'
+     */
+    color?: OverridableStringUnion<
+      ColorPaletteProp,
+      ModalClosePropsColorOverrides
+    >;
+    /**
+     * The size of the component.
+     * @default 'md'
+     */
+    size?: OverridableStringUnion<
+      "sm" | "md" | "lg",
+      ModalClosePropsSizeOverrides
+    >;
+
+    /**
+     * The visual variant to use.
+     * @default 'plain'
+     */
+    variant?: OverridableStringUnion<
+      VariantProp,
+      ModalClosePropsVariantOverrides
+    >;
+  } & ModalCloseSlotsAndSlotProps;
+  defaultComponent: D;
+}
+
+export type ModalCloseProps<
+  D extends React.ElementType = ModalCloseTypeMap["defaultComponent"],
+  P = { component?: React.ElementType },
+> = OverrideProps<ModalCloseTypeMap<P, D>, D>;
+
+export interface ModalCloseOwnerState extends ApplyColorInversion<ModalCloseProps> {
+  focusVisible?: boolean;
+}

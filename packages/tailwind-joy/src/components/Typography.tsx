@@ -1,320 +1,164 @@
-import { clsx } from 'clsx';
-import type { ComponentProps, ForwardedRef, ReactNode } from 'react';
+"use client";
+import * as React from "react";
+import type { OverridableComponent } from "@mui/types";
 import {
-  createContext,
-  forwardRef,
-  createElement,
-  cloneElement,
-  isValidElement,
-  useContext,
-  useMemo,
-} from 'react';
-import { twMerge } from '../base/alias';
-import { theme } from '../base/theme';
-import { baseTokens } from '../base/tokens';
+  unstable_capitalize as capitalize,
+  unstable_isMuiElement as isMuiElement,
+} from "@mui/utils";
+import { textColorStyle } from "../internal/textColor.js";
+import ModalDialogVariantColorContext from "./ModalDialogVariantColorContext.js";
+import useSlot from "../internal/useSlot.js";
+import { slotClasses } from "../internal/classes.js";
 import type {
-  ReactTags,
-  DynamicComponentProps,
-  Difference,
-  BaseVariants,
-  GeneratorInput,
-} from '../base/types';
-import { isTailwindVersion4, excludeClassName } from '../base/utils';
+  TypographyProps,
+  TypographyTypeMap,
+  TypographyOwnerState,
+} from "./TypographyProps.js";
+import type { TypographySystem } from "../internal/types.js";
 
-export type TypographyLevel =
-  | 'h1'
-  | 'h2'
-  | 'h3'
-  | 'h4'
-  | 'title-lg'
-  | 'title-md'
-  | 'title-sm'
-  | 'body-lg'
-  | 'body-md'
-  | 'body-sm'
-  | 'body-xs'
-  | 'inherit';
+export const TypographyNestedContext = React.createContext(false);
+export const TypographyInheritContext = React.createContext(false);
+const useUtilityClasses = (ownerState: TypographyOwnerState) => {
+  const { gutterBottom, noWrap, level, color, variant } = ownerState;
 
-export const TypographyNestedContext = createContext(false);
-
-const defaultLevelMapping: Record<TypographyLevel, ReactTags> = {
-  h1: 'h1',
-  h2: 'h2',
-  h3: 'h3',
-  h4: 'h4',
-  'title-lg': 'p',
-  'title-md': 'p',
-  'title-sm': 'p',
-  'body-lg': 'p',
-  'body-md': 'p',
-  'body-sm': 'p',
-  'body-xs': 'span',
-  inherit: 'p',
-};
-
-function typographyStartDecoratorVariants() {
-  return twMerge(
-    clsx([
-      'tj-typography-start-decorator',
-      'inline-flex',
-      'me-[clamp(4px,var(--Typography-gap,0.375em),0.75rem)]',
-    ]),
-  );
-}
-
-function typographyEndDecoratorVariants() {
-  return twMerge(
-    clsx([
-      'tj-typography-end-decorator',
-      'inline-flex',
-      'ms-[clamp(4px,var(--Typography-gap,0.375em),0.75rem)]',
-    ]),
-  );
-}
-
-function typographyRootVariants(
-  props?: Pick<BaseVariants, 'color' | 'variant'> & {
-    isTailwind4?: boolean;
-    gutterBottom?: boolean;
-    hasEndDecorator?: boolean;
-    hasSkeleton?: boolean;
-    hasStartDecorator?: boolean;
-    level?: TypographyLevel;
-    nesting?: boolean;
-    noWrap?: boolean;
-  },
-) {
-  const {
-    color,
-    variant,
-    isTailwind4 = false,
-    gutterBottom = false,
-    hasEndDecorator = false,
-    hasSkeleton = false,
-    hasStartDecorator = false,
-    level = 'body-md',
-    nesting = false,
-    noWrap = false,
-  } = props ?? {};
-  const lineHeight =
-    level !== 'inherit' ? theme.typography[level].values.lineHeight : '1';
-
-  return twMerge(
-    clsx([
-      'tj-typography-root group/tj-typography',
-      `[--Icon-fontSize:calc(1em*${lineHeight})]`,
-      color && '[--Icon-color:currentColor]',
-      'm-[var(--Typography-margin,0px)]',
-      nesting ? 'inline' : ['block', hasSkeleton && 'relative'],
-      (hasStartDecorator || hasEndDecorator) && [
-        'flex',
-        'items-center',
-        nesting && ['inline-flex', hasStartDecorator && 'align-bottom'],
-      ],
-      level !== 'inherit' && theme.typography[level].className,
-      level !== 'inherit'
-        ? `text-[length:var(--Typography-fontSize,${theme.typography[level].values.fontSize})]`
-        : 'text-[length:var(--Typography-fontSize,inherit)]',
-      noWrap && 'truncate',
-      gutterBottom && 'mb-[0.35em]',
-      color &&
-        baseTokens[color].mainChannel.replace(
-          /(joy-[a-z0-9]+-[a-z0-9]+)/g,
-          'text-[var(--variant-plainColor,var(--$1))]',
-        ),
-      variant && [
-        'rounded-[2px]',
-        isTailwind4 ? 'py-[min(0.1em,4px)]' : '[padding-block:min(0.1em,4px)]',
-        'ps-[0.25em] pe-[0.25em]',
-        !nesting && 'ms-[-0.25em] me-[-0.25em]',
-        color && theme.variants[variant][color].className,
-      ],
-    ]),
-  );
-}
-
-type TypographyRootVariants = Pick<BaseVariants, 'color' | 'variant'> & {
-  endDecorator?: ReactNode;
-  gutterBottom?: boolean;
-  level?: TypographyLevel;
-  levelMapping?: Partial<Record<TypographyLevel, ReactTags>>;
-  noWrap?: boolean;
-  startDecorator?: ReactNode;
-  textColor?: string;
-} & {
-  slotProps?: {
-    root?: ComponentProps<'a'>;
-    startDecorator?: ComponentProps<'span'>;
-    endDecorator?: ComponentProps<'span'>;
+  const slots = {
+    root: [
+      "root",
+      level,
+      gutterBottom && "gutterBottom",
+      noWrap && "noWrap",
+      color && `color${capitalize(color)}`,
+      variant && `variant${capitalize(variant)}`,
+    ],
+    startDecorator: ["startDecorator"],
+    endDecorator: ["endDecorator"],
   };
+
+  return slotClasses("Typography", slots);
+};
+const defaultVariantMapping: Partial<
+  Record<keyof TypographySystem | "inherit", string>
+> = {
+  h1: "h1",
+  h2: "h2",
+  h3: "h3",
+  h4: "h4",
+  "title-lg": "p",
+  "title-md": "p",
+  "title-sm": "p",
+  "body-lg": "p",
+  "body-md": "p",
+  "body-sm": "p",
+  "body-xs": "span",
+  inherit: "p",
 };
 
-type TypographyRootProps<T extends ReactTags> = Difference<
-  DynamicComponentProps<T>,
-  TypographyRootVariants
-> &
-  TypographyRootVariants;
+const Typography = React.forwardRef(function Typography(inProps, ref) {
+  const { color: colorProp, textColor, ...props } = inProps as TypographyProps;
 
-function TypographyRoot<T extends ReactTags = 'span'>(
-  {
-    // ---- non-passing props ----
-    // base variants
-    color,
-    variant,
+  const dialog = React.useContext(ModalDialogVariantColorContext);
+  const nesting = React.useContext(TypographyNestedContext);
+  const inheriting = React.useContext(TypographyInheritContext);
 
-    // non-base variants
-    className,
-    endDecorator,
+  const {
+    component: componentProp,
     gutterBottom = false,
-    level,
-    levelMapping = defaultLevelMapping,
     noWrap = false,
-    startDecorator,
-    style,
-    textColor,
-
-    // slot props
-    slotProps = {},
-
-    // others
-    component,
+    level: levelProp = "body-md",
+    levelMapping = defaultVariantMapping,
     children,
-    ...otherProps
-    // ---------------------------
-  }: TypographyRootProps<T>,
-  ref: ForwardedRef<unknown>,
-) {
-  const nesting = useContext(TypographyNestedContext);
-  const slotPropsWithoutClassName = useMemo(
-    () => excludeClassName(slotProps),
-    [slotProps],
-  );
+    endDecorator,
+    startDecorator,
+    variant,
+    slots = {},
+    slotProps = {},
+    ...other
+  } = props;
 
-  const instanceColor = variant ? (color ?? 'neutral') : color;
+  const color = colorProp ?? (variant ? "neutral" : undefined);
 
-  const instanceLevel = nesting ? level || 'inherit' : level || 'body-md';
+  const level = nesting || inheriting ? inProps.level || "inherit" : levelProp;
 
-  const hasSkeleton =
-    isValidElement(children) &&
-    // @ts-expect-error
-    children.type.internalName === 'TJSkeleton';
+  const hasSkeleton = isMuiElement(children, ["Skeleton"]);
+  const component =
+    componentProp ||
+    ((nesting
+      ? "span"
+      : levelMapping[level] ||
+        defaultVariantMapping[level] ||
+        "span") as React.ElementType);
 
-  const instanceComponent =
-    component ||
-    (nesting
-      ? 'span'
-      : levelMapping[instanceLevel] ||
-        defaultLevelMapping[instanceLevel] ||
-        'span');
+  const ownerState = {
+    ...props,
+    level,
+    component,
+    color,
+    gutterBottom,
+    noWrap,
+    nesting,
+    variant,
+    unstable_hasSkeleton: hasSkeleton,
+  };
+
+  const classes = useUtilityClasses(ownerState);
+  const externalForwardedProps = { ...other, component, slots, slotProps };
+
+  const [SlotRoot, rootProps] = useSlot("root", {
+    ref,
+    className: [
+      classes.root,
+      props.id && props.id === dialog?.titleId && "tj-modalTitle",
+      props.id && props.id === dialog?.descriptionId && "tj-modalDescription",
+      textColor && "tj-textColor",
+      variant && "tj-surface",
+      color && "tj-tinted",
+      nesting && "tj-nested",
+      hasSkeleton && "tj-placeholder",
+      Boolean(startDecorator || endDecorator) && "tj-decorated",
+    ],
+    additionalProps: { style: textColorStyle(textColor) },
+    elementType: "span",
+    externalForwardedProps,
+    ownerState,
+  });
+
+  const [SlotStartDecorator, startDecoratorProps] = useSlot("startDecorator", {
+    className: classes.startDecorator,
+    elementType: "span",
+    externalForwardedProps,
+    ownerState,
+  });
+
+  const [SlotEndDecorator, endDecoratorProps] = useSlot("endDecorator", {
+    className: classes.endDecorator,
+    elementType: "span",
+    externalForwardedProps,
+    ownerState,
+  });
 
   return (
     <TypographyNestedContext.Provider value>
-      {createElement(
-        instanceComponent,
-        {
-          ref,
-          className: twMerge(
-            typographyRootVariants({
-              color: instanceColor,
-              variant,
-              isTailwind4: isTailwindVersion4(),
-              gutterBottom,
-              hasEndDecorator: Boolean(endDecorator),
-              hasSkeleton,
-              hasStartDecorator: Boolean(startDecorator),
-              level: instanceLevel,
-              nesting,
-              noWrap,
-            }),
-            className,
-            slotProps.root?.className ?? '',
-          ),
-          style: {
-            ...style,
-            ...(textColor === undefined
-              ? {}
-              : {
-                  color: textColor,
-                }),
-          },
-          ...otherProps,
-          ...(slotPropsWithoutClassName.root ?? {}),
-        },
-        <>
-          {startDecorator && (
-            <span
-              className={twMerge(
-                typographyStartDecoratorVariants(),
-                slotProps.startDecorator?.className ?? '',
-              )}
-              {...(slotPropsWithoutClassName.startDecorator ?? {})}
-            >
-              {startDecorator}
-            </span>
-          )}
-          {hasSkeleton
-            ? cloneElement(children as JSX.Element, {
-                variant: (children as JSX.Element).props.variant || 'inline',
-              })
-            : children}
-          {endDecorator && (
-            <span
-              className={twMerge(
-                typographyEndDecoratorVariants(),
-                slotProps.endDecorator?.className ?? '',
-              )}
-              {...(slotPropsWithoutClassName.endDecorator ?? {})}
-            >
-              {endDecorator}
-            </span>
-          )}
-        </>,
-      )}
+      <SlotRoot {...rootProps}>
+        {startDecorator && (
+          <SlotStartDecorator {...startDecoratorProps}>
+            {startDecorator}
+          </SlotStartDecorator>
+        )}
+
+        {hasSkeleton
+          ? React.cloneElement(children as React.ReactElement<any>, {
+              variant:
+                (children as React.ReactElement<any>).props.variant || "inline",
+            })
+          : children}
+        {endDecorator && (
+          <SlotEndDecorator {...endDecoratorProps}>
+            {endDecorator}
+          </SlotEndDecorator>
+        )}
+      </SlotRoot>
     </TypographyNestedContext.Provider>
   );
-}
-
-export const Typography = forwardRef(TypographyRoot) as <
-  T extends ReactTags = 'span',
->(
-  props: TypographyRootProps<T> & { ref?: ForwardedRef<unknown> },
-) => JSX.Element;
-
-export const generatorInputs: GeneratorInput[] = [
-  {
-    generatorFn: typographyStartDecoratorVariants,
-    variants: {},
-  },
-  {
-    generatorFn: typographyEndDecoratorVariants,
-    variants: {},
-  },
-  {
-    generatorFn: typographyRootVariants,
-    variants: {
-      color: [undefined, 'primary', 'neutral', 'danger', 'success', 'warning'],
-      variant: [undefined, 'solid', 'soft', 'outlined', 'plain'],
-      isTailwind4: [false, true],
-      gutterBottom: [false, true],
-      hasEndDecorator: [false, true],
-      hasSkeleton: [false, true],
-      hasStartDecorator: [false, true],
-      level: [
-        'h1',
-        'h2',
-        'h3',
-        'h4',
-        'title-lg',
-        'title-md',
-        'title-sm',
-        'body-lg',
-        'body-md',
-        'body-sm',
-        'body-xs',
-        'inherit',
-      ],
-      nesting: [false, true],
-      noWrap: [false, true],
-    },
-  },
-];
+}) as OverridableComponent<TypographyTypeMap>;
+Object.assign(Typography, { muiName: "Typography" });
+export default Typography;

@@ -1,240 +1,99 @@
-import { clsx } from 'clsx';
-import type { ComponentProps, ForwardedRef } from 'react';
-import {
-  forwardRef,
-  createElement,
-  cloneElement,
-  isValidElement,
-  Children,
-  useMemo,
-} from 'react';
-import { twMerge } from '../base/alias';
-import { addPrefix, toVariableClass } from '../base/modifier';
-import { theme } from '../base/theme';
-import { baseTokens } from '../base/tokens';
+"use client";
+import * as React from "react";
+import type { OverridableComponent } from "@mui/types";
+import { unstable_capitalize as capitalize } from "@mui/utils";
+import useSlot from "../internal/useSlot.js";
+import { slotClasses } from "../internal/classes.js";
 import type {
-  ReactTags,
-  DynamicComponentProps,
-  Difference,
-  BaseVariants,
-  GeneratorInput,
-} from '../base/types';
-import { excludeClassName } from '../base/utils';
+  AspectRatioProps,
+  AspectRatioOwnerState,
+  AspectRatioTypeMap,
+} from "./AspectRatioProps.js";
 
-type AspectRatioObjectFit =
-  | '-moz-initial'
-  | 'contain'
-  | 'cover'
-  | 'fill'
-  | 'inherit'
-  | 'initial'
-  | 'none'
-  | 'revert-layer'
-  | 'revert'
-  | 'scale-down'
-  | 'unset';
-
-function aspectRatioRootVariants(
-  props?: Pick<BaseVariants, 'color' | 'variant'> & {
-    flex?: boolean;
-  },
-) {
-  const { color = 'neutral', variant = 'soft', flex = false } = props ?? {};
-
-  return twMerge(
-    clsx([
-      'tj-aspect-ratio-root group/tj-aspect-ratio',
-      '[--AspectRatio-paddingBottom:clamp(var(--AspectRatio-minHeight),calc(100%/(var(--tj-AspectRatio-ratio))),var(--AspectRatio-maxHeight))]',
-      '[--AspectRatio-maxHeight:var(--tj-AspectRatio-maxHeight)]',
-      '[--AspectRatio-minHeight:var(--tj-AspectRatio-minHeight)]',
-      color !== 'neutral' || variant === 'solid'
-        ? '[--Icon-color:currentColor] dark:[--Icon-color:currentColor]'
-        : toVariableClass(baseTokens.text.icon, 'Icon-color'),
-      'rounded-[var(--AspectRatio-radius)]',
-      flex ? 'flex' : 'block',
-      flex ? 'flex-1' : 'flex-[initial]',
-      'flex-col',
-      'm-[var(--AspectRatio-margin)]',
-    ]),
-  );
-}
-
-function aspectRatioContentVariants(
-  props?: Pick<BaseVariants, 'color' | 'variant'>,
-) {
-  const { color = 'neutral', variant = 'soft' } = props ?? {};
-
-  return twMerge(
-    clsx([
-      'tj-aspect-ratio-content',
-      'flex-1',
-      'relative',
-      'rounded-[inherit]',
-      'h-0',
-      'pb-[calc(var(--AspectRatio-paddingBottom)-2*var(--variant-borderWidth,0px))]',
-      'overflow-hidden',
-      '[transition:inherit]',
-      addPrefix(
-        clsx([
-          'flex',
-          'justify-center',
-          'items-center',
-          'box-border',
-          'absolute',
-          'w-full',
-          'h-full',
-          '[object-fit:var(--tj-AspectRatio-objectFit)]',
-          'm-0',
-          'p-0',
-        ]),
-        '[&_[data-first-child]]:',
-      ),
-      addPrefix(
-        clsx([
-          'w-full',
-          'h-full',
-          '[object-fit:var(--tj-AspectRatio-objectFit)]',
-        ]),
-        '[&_[data-first-child]>img]:',
-      ),
-      theme.typography['body-md'].className,
-      theme.variants[variant][color].className,
-    ]),
-  );
-}
-
-type AspectRatioRootVariants = Pick<BaseVariants, 'color' | 'variant'> & {
-  flex?: boolean;
-  maxHeight?: number | string;
-  minHeight?: number | string;
-  objectFit?: AspectRatioObjectFit;
-  ratio?: number | string;
-} & {
-  slotProps?: {
-    root?: ComponentProps<'div'>;
-    content?: ComponentProps<'div'>;
+const useUtilityClasses = (ownerState: AspectRatioOwnerState) => {
+  const { variant, color } = ownerState;
+  const slots = {
+    root: ["root"],
+    content: [
+      "content",
+      variant && `variant${capitalize(variant)}`,
+      color && `color${capitalize(color)}`,
+    ],
   };
+
+  return slotClasses("AspectRatio", slots);
 };
 
-type AspectRatioRootProps<T extends ReactTags> = Difference<
-  DynamicComponentProps<T>,
-  AspectRatioRootVariants
-> &
-  AspectRatioRootVariants;
+const AspectRatio = React.forwardRef(function AspectRatio(inProps, ref) {
+  const props = inProps as AspectRatioProps;
 
-function AspectRatioRoot<T extends ReactTags = 'div'>(
-  {
-    // ---- non-passing props ----
-    // base variants
-    color = 'neutral',
-    variant = 'soft',
-
-    // non-base variants
-    className,
-    flex = false,
-    maxHeight,
-    minHeight,
-    objectFit = 'cover',
-    ratio = '16/9',
-    style,
-
-    // slot props
-    slotProps = {},
-
-    // others
-    component = 'div',
+  const {
     children,
-    ...otherProps
-    // ---------------------------
-  }: AspectRatioRootProps<T>,
-  ref: ForwardedRef<unknown>,
-) {
-  const slotPropsWithoutClassName = useMemo(
-    () => excludeClassName(slotProps),
-    [slotProps],
-  );
-
-  return createElement(
+    ratio = "16 / 9",
+    minHeight,
+    maxHeight,
+    objectFit = "cover",
+    color = "neutral",
+    variant = "soft",
     component,
-    {
-      ref,
-      className: twMerge(
-        aspectRatioRootVariants({
-          color,
-          variant,
-          flex,
-        }),
-        className,
-        slotProps.root?.className ?? '',
-      ),
+    flex = false,
+    slots = {},
+    slotProps = {},
+    ...other
+  } = props;
+
+  const ownerState = {
+    ...props,
+    flex,
+    minHeight,
+    maxHeight,
+    objectFit,
+    ratio,
+    color,
+    variant,
+  };
+
+  const classes = useUtilityClasses(ownerState);
+  const externalForwardedProps = { ...other, component, slots, slotProps };
+
+  const [SlotRoot, rootProps] = useSlot("root", {
+    ref,
+    className: [classes.root, flex && "tj-flex"],
+    additionalProps: {
       style: {
-        ...style,
-        ...(maxHeight === undefined
-          ? {
-              '--tj-AspectRatio-maxHeight': '9999px',
-            }
-          : {
-              '--tj-AspectRatio-maxHeight':
-                typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight,
-            }),
-        ...(minHeight === undefined
-          ? {
-              '--tj-AspectRatio-minHeight': '0px',
-            }
-          : {
-              '--tj-AspectRatio-minHeight':
-                typeof minHeight === 'number' ? `${minHeight}px` : minHeight,
-            }),
-        '--tj-AspectRatio-objectFit': objectFit,
-        '--tj-AspectRatio-ratio': ratio,
+        "--tj-ratio": ratio,
+        "--tj-fit": objectFit,
+        "--tj-minHeight":
+          typeof minHeight === "number" ? `${minHeight}px` : minHeight,
+        "--tj-maxHeight":
+          typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight,
       },
-      ...otherProps,
-      ...(slotPropsWithoutClassName.root ?? {}),
     },
-    <div
-      className={twMerge(
-        aspectRatioContentVariants({
-          color,
-          variant,
-        }),
-        slotProps.content?.className ?? '',
-      )}
-      {...(slotPropsWithoutClassName.content ?? {})}
-    >
-      {Children.map(children, (child, index) => {
-        if (!isValidElement(child)) {
-          return child;
-        }
+    elementType: "div",
+    externalForwardedProps,
+    ownerState,
+  });
 
-        return cloneElement(child, {
-          // @ts-expect-error
-          'data-first-child': index === 0 ? '' : undefined,
-        });
-      })}
-    </div>,
+  const [SlotContent, contentProps] = useSlot("content", {
+    className: [classes.content, "tj-surface"],
+    elementType: "div",
+    externalForwardedProps,
+    ownerState,
+  });
+
+  return (
+    <SlotRoot {...rootProps}>
+      <SlotContent {...contentProps}>
+        {React.Children.map(children, (child, index) =>
+          index === 0 && React.isValidElement(child)
+            ? React.cloneElement(child, { "data-first-child": "" } as Record<
+                string,
+                string
+              >)
+            : child,
+        )}
+      </SlotContent>
+    </SlotRoot>
   );
-}
-
-export const AspectRatio = forwardRef(AspectRatioRoot) as <
-  T extends ReactTags = 'div',
->(
-  props: AspectRatioRootProps<T> & { ref?: ForwardedRef<unknown> },
-) => JSX.Element;
-
-export const generatorInputs: GeneratorInput[] = [
-  {
-    generatorFn: aspectRatioRootVariants,
-    variants: {
-      color: ['primary', 'neutral', 'danger', 'success', 'warning'],
-      variant: ['solid', 'soft', 'outlined', 'plain'],
-      flex: [false, true],
-    },
-  },
-  {
-    generatorFn: aspectRatioContentVariants,
-    variants: {
-      color: ['primary', 'neutral', 'danger', 'success', 'warning'],
-      variant: ['solid', 'soft', 'outlined', 'plain'],
-    },
-  },
-];
+}) as OverridableComponent<AspectRatioTypeMap>;
+export default AspectRatio;

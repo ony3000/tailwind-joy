@@ -1,236 +1,203 @@
-import { clsx } from 'clsx';
-import type { ComponentProps, ForwardedRef } from 'react';
+"use client";
+import * as React from "react";
+import clsx from "clsx";
 import {
-  forwardRef,
-  createContext,
-  createElement,
-  cloneElement,
-  isValidElement,
-  Children,
-  useMemo,
-} from 'react';
-import { twMerge } from '../base/alias';
+  unstable_capitalize as capitalize,
+  unstable_isMuiElement as isMuiElement,
+} from "@mui/utils";
+import type { OverrideProps, DefaultComponentProps } from "@mui/types";
+import {
+  useBreakpoints,
+  responsive,
+  spacing as space,
+} from "../internal/responsive.js";
+import useSlot from "../internal/useSlot.js";
+import ButtonGroupContext from "./ButtonGroupContext.js";
+import ToggleButtonGroupContext from "./ToggleButtonGroupContext.js";
+import { slotClasses } from "../internal/classes.js";
 import type {
-  ReactTags,
-  DynamicComponentProps,
-  Difference,
-  BaseVariants,
-  GeneratorInput,
-} from '../base/types';
-import { excludeClassName } from '../base/utils';
-import type { ButtonGroupRootVariants } from './ButtonGroup';
-import { ButtonGroupContext, buttonGroupRootVariants } from './ButtonGroup';
+  ToggleButtonGroupProps,
+  ToggleButtonGroupTypeMap,
+  SupportedValue,
+  ToggleButtonGroupOwnerState,
+} from "./ToggleButtonGroupProps.js";
+import type { DividerProps } from "./DividerProps.js";
 
-type ToggleButtonGroupValue = string | string[] | null;
+interface InternalChangeEventHandler<Value> {
+  (event: React.MouseEvent, value: Value | Array<Value> | null): void;
+}
+const useUtilityClasses = (ownerState: ToggleButtonGroupOwnerState<any>) => {
+  const { size, variant, color, orientation } = ownerState;
+  const slots = {
+    root: [
+      "root",
+      orientation,
+      variant && `variant${capitalize(variant)}`,
+      color && `color${capitalize(color)}`,
+      size && `size${capitalize(size)}`,
+    ],
+  };
 
-type ToggleButtonGroupControlProps<
-  V extends ToggleButtonGroupValue | undefined = undefined,
-> = {
-  value?: V;
-  onChange?: (
-    event: ChildButtonMouseEvent,
-    value: V extends undefined
-      ? unknown
-      : V extends (infer S)[]
-        ? S[]
-        : V | null,
-  ) => void;
+  return slotClasses("ToggleButtonGroup", slots);
 };
 
-type ChildButtonMouseEvent = Parameters<
-  NonNullable<ComponentProps<'button'>['onClick']>
->[0];
-
-export const ToggleButtonGroupContext = createContext<
-  Partial<{
-    value: ToggleButtonGroupValue;
-    onClick?: (event: ChildButtonMouseEvent, childValue?: string) => void;
-  }>
->({});
-
-function toggleButtonGroupRootVariants(
-  props?: Pick<BaseVariants, 'color' | 'variant'> & {
-    orientation?: 'horizontal' | 'vertical';
-    flexibleButton?: boolean;
-    connectedButton?: boolean;
-  },
+const ToggleButtonGroup = React.forwardRef(function ToggleButtonGroup<
+  TValue extends SupportedValue,
+>(
+  inProps: ToggleButtonGroupProps<TValue>,
+  ref: React.ForwardedRef<HTMLDivElement>,
 ) {
+  const props = inProps;
+
   const {
-    color = 'neutral',
-    variant = 'outlined',
-    orientation = 'horizontal',
-    flexibleButton = false,
-    connectedButton = false,
-  } = props ?? {};
-
-  return twMerge(
-    clsx([
-      'tj-toggle-button-group-root group/tj-toggle-button-group',
-      buttonGroupRootVariants({
-        color,
-        variant,
-        orientation,
-        flexibleButton,
-        connectedButton,
-      }),
-    ]),
-  );
-}
-
-type ToggleButtonGroupRootVariants<
-  V extends ToggleButtonGroupValue | undefined,
-> = ButtonGroupRootVariants & ToggleButtonGroupControlProps<V>;
-
-type ToggleButtonGroupRootProps<
-  T extends ReactTags,
-  V extends ToggleButtonGroupValue | undefined,
-> = Difference<DynamicComponentProps<T>, ToggleButtonGroupRootVariants<V>> &
-  ToggleButtonGroupRootVariants<V>;
-
-function ToggleButtonGroupRoot<
-  T extends ReactTags = 'div',
-  V extends ToggleButtonGroupValue | undefined = undefined,
->(
-  {
-    // ---- passing props ----
-    // base variants
-    color = 'neutral',
-    size = 'md',
-    variant = 'outlined',
-
-    // non-base variants
-    disabled = false,
-    // -----------------------
-
-    // ---- non-passing props ----
-    // non-base variants
-    className,
-    style,
     buttonFlex,
-    onChange,
-    orientation,
-    spacing = '0',
-    value,
-
-    // slot props
-    slotProps = {},
-
-    // others
-    component = 'div',
+    className,
+    component = "div",
+    disabled = false,
+    size = "md",
+    color = "neutral",
+    variant = "outlined",
     children,
-    ...otherProps
-    // ---------------------------
-  }: ToggleButtonGroupRootProps<T, V>,
-  ref: ForwardedRef<unknown>,
-) {
-  const slotPropsWithoutClassName = useMemo(
-    () => excludeClassName(slotProps),
-    [slotProps],
-  );
+    onChange,
+    orientation = "horizontal",
+    slots = {},
+    slotProps = {},
+    spacing = 0,
+    value,
+    ...other
+  } = props;
 
-  const refinedValue = value ?? null;
-
-  return createElement(
+  const breakpoints = useBreakpoints();
+  const ownerState = {
+    ...props,
+    buttonFlex,
+    color,
     component,
-    {
-      ref,
-      role: 'group',
-      className: twMerge(
-        toggleButtonGroupRootVariants({
-          color,
-          variant,
-          orientation,
-          flexibleButton: buttonFlex !== undefined,
-          connectedButton: Number.parseFloat(spacing) === 0,
-        }),
-        className,
-        slotProps.root?.className ?? '',
-      ),
+    orientation,
+    spacing,
+    size,
+    variant,
+  };
+
+  const classes = useUtilityClasses(ownerState);
+  const externalForwardedProps = { ...other, component, slots, slotProps };
+
+  const [SlotRoot, rootProps] = useSlot("root", {
+    ref,
+    className: clsx(
+      classes.root,
+      className,
+      "tj-group",
+      Boolean(buttonFlex) && "tj-flexButtons",
+    ),
+    elementType: "div",
+    externalForwardedProps,
+    ownerState,
+    additionalProps: {
+      role: "group",
       style: {
-        ...style,
-        ...(buttonFlex === undefined
-          ? {}
-          : {
-              '--tj-ButtonGroup-buttonFlex': buttonFlex,
-            }),
-        '--tj-ButtonGroup-spacing': spacing,
+        ...responsive(breakpoints, "groupGap", spacing, 0, space),
+        ...responsive(breakpoints, "connected", spacing, 0, (v) =>
+          /^0(?!\.)/.test(String(v)) ? 1 : 0,
+        ),
+        "--tj-buttonFlex": buttonFlex,
       },
-      ...otherProps,
-      ...(slotPropsWithoutClassName.root ?? {}),
     },
-    <ToggleButtonGroupContext.Provider
-      value={{
-        value: refinedValue,
-        onClick: (event, childValue) => {
-          if (!event.defaultPrevented) {
-            if (!onChange || childValue === undefined) {
-              return;
-            }
+  });
 
-            if (Array.isArray(refinedValue)) {
-              const set = new Set<string>(refinedValue);
-
-              if (set.has(childValue)) {
-                set.delete(childValue);
-              } else {
-                set.add(childValue);
-              }
-
-              onChange(
-                event,
-                // @ts-expect-error
-                Array.from(set),
-              );
-            } else {
-              onChange(
-                event,
-                // @ts-expect-error
-                refinedValue === childValue ? null : childValue,
-              );
-            }
-          }
-        },
-      }}
-    >
-      <ButtonGroupContext.Provider value={{ color, size, variant, disabled }}>
-        {Children.map(children, (child, index) => {
-          if (!isValidElement(child)) {
-            return child;
-          }
-
-          const extraProps: Record<string, any> = {
-            'data-first-child':
-              Children.count(children) > 1 && index === 0 ? '' : undefined,
-            'data-last-child':
-              Children.count(children) > 1 &&
-              index === Children.count(children) - 1
-                ? ''
-                : undefined,
-          };
-
-          return cloneElement(child, extraProps);
-        })}
-      </ButtonGroupContext.Provider>
-    </ToggleButtonGroupContext.Provider>,
+  const buttonGroupContext = React.useMemo(
+    () => ({ variant, color, size, disabled }),
+    [variant, color, size, disabled],
   );
-}
 
-export const ToggleButtonGroup = forwardRef(ToggleButtonGroupRoot) as <
-  T extends ReactTags = 'div',
-  V extends ToggleButtonGroupValue | undefined = undefined,
->(
-  props: ToggleButtonGroupRootProps<T, V> & { ref?: ForwardedRef<unknown> },
-) => JSX.Element;
-
-export const generatorInputs: GeneratorInput[] = [
-  {
-    generatorFn: toggleButtonGroupRootVariants,
-    variants: {
-      color: ['primary', 'neutral', 'danger', 'success', 'warning'],
-      variant: ['solid', 'soft', 'outlined', 'plain'],
-      orientation: ['horizontal', 'vertical'],
-      flexibleButton: [false, true],
-      connectedButton: [false, true],
+  const handleChange = React.useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>, buttonValue: any) => {
+      if (!onChange || buttonValue === undefined) {
+        return;
+      }
+      if (Array.isArray(value)) {
+        const set = new Set(value);
+        if (set.has(buttonValue)) {
+          set.delete(buttonValue);
+        } else {
+          set.add(buttonValue);
+        }
+        (onChange as InternalChangeEventHandler<TValue>)(
+          event,
+          Array.from(set),
+        );
+      } else {
+        (onChange as InternalChangeEventHandler<TValue>)(
+          event,
+          value === buttonValue ? null : buttonValue,
+        );
+      }
     },
-  },
-];
+    [value, onChange],
+  );
+
+  const toggleButtonGroupContext = React.useMemo(
+    () => ({
+      onClick: (
+        event: React.MouseEvent<HTMLButtonElement>,
+        childValue: React.ButtonHTMLAttributes<HTMLButtonElement>["value"],
+      ) => {
+        if (!event.defaultPrevented) {
+          handleChange(event, childValue);
+        }
+      },
+      value,
+    }),
+    [handleChange, value],
+  );
+
+  return (
+    <SlotRoot {...rootProps}>
+      <ToggleButtonGroupContext.Provider value={toggleButtonGroupContext}>
+        <ButtonGroupContext.Provider value={buttonGroupContext}>
+          {React.Children.map(children, (child, index) => {
+            if (!React.isValidElement(child)) {
+              return child;
+            }
+            const extraProps: Record<string, any> = {};
+            if (isMuiElement(child, ["Divider"])) {
+              const childProps = child.props as DividerProps;
+              extraProps.inset = childProps?.inset ?? "context";
+
+              const dividerOrientation =
+                orientation === "vertical" ? "horizontal" : "vertical";
+              extraProps.orientation =
+                childProps?.orientation ?? dividerOrientation;
+              extraProps.role = "presentation";
+              extraProps.component = "span";
+            }
+
+            if (index === 0) {
+              extraProps["data-first-child"] = "";
+            }
+            if (index === React.Children.count(children) - 1) {
+              extraProps["data-last-child"] = "";
+            }
+            return React.cloneElement(child, extraProps);
+          })}
+        </ButtonGroupContext.Provider>
+      </ToggleButtonGroupContext.Provider>
+    </SlotRoot>
+  );
+}) as ToggleButtonGroupComponent;
+interface ToggleButtonGroupComponent {
+  <TValue extends SupportedValue, C extends React.ElementType>(
+    props: {
+      /**
+       * The component used for the root node.
+       * Either a string to use a HTML element or a component.
+       */
+      component: C;
+    } & OverrideProps<ToggleButtonGroupTypeMap<TValue>, C>,
+  ): React.JSX.Element | null;
+  <TValue extends SupportedValue>(
+    props: DefaultComponentProps<ToggleButtonGroupTypeMap<TValue>>,
+  ): React.JSX.Element | null;
+  propTypes?: any;
+}
+export default ToggleButtonGroup;

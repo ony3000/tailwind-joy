@@ -1,0 +1,89 @@
+.tj-AspectRatio-root {
+  @apply block flex-col;
+  --AspectRatio-paddingBottom: clamp(
+    var(--AspectRatio-minHeight),
+    calc(100% / (var(--tj-ratio))),
+    var(--AspectRatio-maxHeight)
+  );
+  --AspectRatio-maxHeight: var(--tj-maxHeight, 9999px);
+  --AspectRatio-minHeight: var(--tj-minHeight, 0px);
+  border-radius: var(--AspectRatio-radius);
+  flex: initial;
+  margin: var(--AspectRatio-margin);
+}
+.tj-AspectRatio-root.tj-flex {
+  @apply flex flex-1;
+}
+.tj-AspectRatio-content {
+  @apply flex-1 relative overflow-hidden box-content;
+  border-radius: inherit;
+  height: 0;
+  padding-bottom: calc(
+    var(--AspectRatio-paddingBottom) - 2 * var(--variant-borderWidth, 0px)
+  );
+  transition: inherit;
+}
+.tj-AspectRatio-content [data-first-child] {
+  @apply flex justify-center items-center box-border absolute w-full h-full;
+  object-fit: var(--tj-fit);
+  padding: 0;
+  margin: 0;
+}
+.tj-AspectRatio-content [data-first-child] > img {
+  @apply w-full h-full;
+  object-fit: var(--tj-fit);
+}
+
+.tj-Sheet-root {
+  @apply relative box-content;
+  --tj-surfaceFallback: var(--joy-palette-background-surface);
+  --Sheet-background: var(--tj-variantBg, var(--tj-surfaceFallback));
+  --ListItem-stickyBackground: var(--Sheet-background);
+}
+.tj-Sheet-root,
+.tj-AspectRatio-content {
+  --Icon-color: currentColor;
+  font-size: var(--joy-fontSize-md);
+  line-height: var(--joy-lineHeight-md);
+}
+:is(.tj-AspectRatio-content, .tj-Sheet-root).tj-colorNeutral:not(
+    .tj-variantSolid
+  ) {
+  --Icon-color: var(--joy-palette-text-icon);
+}
+
+.tj-Breadcrumbs-root {
+  line-height: var(--joy-lineHeight-md);
+  color: var(--joy-palette-text-secondary);
+}
+.tj-Breadcrumbs-root.tj-sizeSm {
+  --Icon-fontSize: var(--joy-fontSize-lg);
+  gap: var(--Breadcrumbs-gap, 0.25rem);
+  padding: 0.5rem;
+  font-size: var(--joy-fontSize-sm);
+  color: var(--joy-palette-text-tertiary);
+}
+.tj-Breadcrumbs-root.tj-sizeMd {
+  --Icon-fontSize: var(--joy-fontSize-xl);
+  gap: var(--Breadcrumbs-gap, 0.375rem);
+  padding: 0.75rem;
+  font-size: var(--joy-fontSize-md);
+}
+.tj-Breadcrumbs-root.tj-sizeLg {
+  --Icon-fontSize: var(--joy-fontSize-xl2);
+  gap: var(--Breadcrumbs-gap, 0.5rem);
+  padding: 1rem;
+  font-size: var(--joy-fontSize-lg);
+}
+.tj-Breadcrumbs-ol {
+  @apply flex flex-wrap items-center list-none;
+  gap: inherit;
+  padding: 0;
+  margin: 0;
+}
+.tj-Breadcrumbs-li {
+  @apply flex items-center;
+}
+.tj-Breadcrumbs-separator {
+  @apply flex select-none;
+}

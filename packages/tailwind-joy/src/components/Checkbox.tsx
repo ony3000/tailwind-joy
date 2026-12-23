@@ -1,468 +1,230 @@
-import { clsx } from 'clsx';
-import type { ComponentProps, ForwardedRef, ReactNode } from 'react';
-import { forwardRef, createElement, useState, useMemo } from 'react';
-import { MdCheck, MdHorizontalRule } from 'react-icons/md';
-import { r, twMerge, useUniqueId } from '../base/alias';
+"use client";
+import * as React from "react";
+import type { OverridableComponent } from "@mui/types";
 import {
-  addPrefix,
-  toColorClass,
-  backgroundColor,
-  borderColor,
-  textColor,
-  toVariableClass,
-} from '../base/modifier';
-import { theme } from '../base/theme';
-import { baseTokens, colorTokens } from '../base/tokens';
+  unstable_useId as useId,
+  unstable_capitalize as capitalize,
+} from "@mui/utils";
+import useSlot from "../internal/useSlot.js";
+import FormControlContext from "./FormControlContext.js";
+import { slotClasses, palette } from "../internal/classes.js";
 import type {
-  ReactTags,
-  DynamicComponentProps,
-  Difference,
-  BaseVariants,
-  GeneratorInput,
-} from '../base/types';
-import { excludeClassName } from '../base/utils';
-import { iconClassVariants } from './internal/class-adapter';
+  CheckboxProps,
+  CheckboxOwnerState,
+  CheckboxTypeMap,
+} from "./CheckboxProps.js";
+import { useSwitch } from "../internal/useSwitch.js";
+import { CheckIcon, IndeterminateIcon } from "../internal/icons.js";
+import { TypographyNestedContext } from "./Typography.js";
 
-type PassingProps = Pick<
-  ComponentProps<'input'>,
-  | 'checked'
-  | 'defaultChecked'
-  | 'disabled'
-  | 'id'
-  | 'onBlur'
-  | 'onChange'
-  | 'onFocus'
-  | 'readOnly'
-  | 'required'
->;
-
-function checkboxRootVariants(
-  props?: BaseVariants & {
-    disableIcon?: boolean;
-    overlay?: boolean;
-  },
-) {
+const useUtilityClasses = (ownerState: CheckboxOwnerState) => {
   const {
-    color = 'neutral',
-    size = 'md',
-    variant = 'solid',
-    disableIcon = false,
-    overlay = false,
-  } = props ?? {};
-
-  return twMerge(
-    clsx([
-      'tj-checkbox-root group/tj-checkbox',
-      '[--Icon-fontSize:var(--Checkbox-size)]',
-      size === 'sm' && [
-        '[--Checkbox-size:1rem]',
-        '[&~*]:[--FormHelperText-margin:0_0_0_1.5rem]',
-        'text-[0.875rem]',
-        'gap-[var(--Checkbox-gap,0.5rem)]',
-      ],
-      size === 'md' && [
-        '[--Checkbox-size:1.25rem]',
-        '[&~*]:[--FormHelperText-margin:0.25rem_0_0_1.875rem]',
-        'text-[1rem]',
-        'gap-[var(--Checkbox-gap,0.625rem)]',
-      ],
-      size === 'lg' && [
-        '[--Checkbox-size:1.5rem]',
-        '[&~*]:[--FormHelperText-margin:0.375rem_0_0_2.25rem]',
-        'text-[1.125rem]',
-        'gap-[var(--Checkbox-gap,0.75rem)]',
-      ],
-      overlay ? '[position:initial]' : 'relative',
-      'inline-flex',
-      'leading-[var(--Checkbox-size)]',
-      colorTokens.text.primary,
-      addPrefix(
-        textColor(theme.variants.plainDisabled[color].tokens.color),
-        'has-[:disabled]:',
-      ),
-      disableIcon && [
-        textColor(theme.variants[variant][color].tokens.color),
-        addPrefix(
-          textColor(theme.variants[`${variant}Disabled`][color].tokens.color),
-          'has-[:disabled]:',
-        ),
-      ],
-    ]),
-  );
-}
-
-function checkboxCheckboxVariants(
-  props?: Pick<BaseVariants, 'color' | 'variant'> & {
-    disableIcon?: boolean;
-    instanceActive?: boolean;
-  },
-) {
-  const {
-    color = 'neutral',
-    variant = 'solid',
-    disableIcon = false,
-    instanceActive = false,
-  } = props ?? {};
-
-  return twMerge(
-    clsx([
-      'tj-checkbox-checkbox',
-      color !== 'neutral' || variant === 'solid'
-        ? '[--Icon-color:currentColor] dark:[--Icon-color:currentColor]'
-        : toVariableClass(baseTokens.text.icon, 'Icon-color'),
-      'box-border',
-      'rounded-[min(6px,0.25rem)]',
-      'w-[var(--Checkbox-size)]',
-      'h-[var(--Checkbox-size)]',
-      'inline-flex',
-      'justify-center',
-      'items-center',
-      'shrink-0',
-      disableIcon && 'contents',
-      instanceActive &&
-        '[--Icon-color:currentColor] dark:[--Icon-color:currentColor]',
-      !disableIcon && [
-        theme.variants[variant][color].className,
-        !theme.variants[variant][color].tokens.backgroundColor &&
-          colorTokens.background.surface,
-        theme.variants[`${variant}Hover`][color].className,
-        theme.variants[`${variant}Active`][color].className,
-        addPrefix(
-          clsx([
-            'pointer-events-none cursor-default [--Icon-color:currentColor] dark:[--Icon-color:currentColor]',
-            textColor(theme.variants[`${variant}Disabled`][color].tokens.color),
-            backgroundColor(
-              theme.variants[`${variant}Disabled`][color].tokens
-                .backgroundColor,
-            ),
-            borderColor(
-              theme.variants[`${variant}Disabled`][color].tokens.borderColor,
-            ),
-          ]),
-          'has-[:disabled]:',
-        ),
-      ],
-    ]),
-  );
-}
-
-function checkboxActionVariants(
-  props?: Pick<BaseVariants, 'color' | 'variant'> & {
-    disableIcon?: boolean;
-    overlay?: boolean;
-  },
-) {
-  const {
-    color = 'neutral',
-    variant = 'solid',
-    disableIcon = false,
-    overlay = false,
-  } = props ?? {};
-
-  return twMerge(
-    clsx([
-      'tj-checkbox-action',
-      overlay
-        ? r`rounded-[var(--Checkbox-actionRadius,var(--unstable\_actionRadius,inherit))]`
-        : 'rounded-[var(--Checkbox-actionRadius,inherit)]',
-      'text-left',
-      'absolute',
-      'inset-[calc(-1*var(--variant-borderWidth,0px))]',
-      'z-[1]',
-      addPrefix(
-        clsx([
-          'outline-2 outline outline-offset-2',
-          toColorClass(baseTokens.focusVisible, 'outline-'),
-        ]),
-        'has-[:focus-visible]:',
-      ),
-      disableIcon && [
-        theme.variants[variant][color].className,
-        theme.variants[`${variant}Hover`][color].className,
-        theme.variants[`${variant}Active`][color].className,
-        addPrefix(
-          clsx([
-            'pointer-events-none cursor-default [--Icon-color:currentColor] dark:[--Icon-color:currentColor]',
-            textColor(theme.variants[`${variant}Disabled`][color].tokens.color),
-            backgroundColor(
-              theme.variants[`${variant}Disabled`][color].tokens
-                .backgroundColor,
-            ),
-            borderColor(
-              theme.variants[`${variant}Disabled`][color].tokens.borderColor,
-            ),
-          ]),
-          'has-[:disabled]:',
-        ),
-      ],
-    ]),
-  );
-}
-
-function checkboxInputVariants() {
-  return twMerge(
-    clsx([
-      'tj-checkbox-input',
-      'm-0',
-      'opacity-0',
-      'absolute',
-      'w-full',
-      'h-full',
-      'cursor-pointer',
-    ]),
-  );
-}
-
-function checkboxLabelVariants(props?: { disableIcon?: boolean }) {
-  const { disableIcon = false } = props ?? {};
-
-  return twMerge(
-    clsx([
-      'tj-checkbox-label',
-      'flex-1',
-      'min-w-0',
-      disableIcon && ['z-[1]', 'pointer-events-none'],
-    ]),
-  );
-}
-
-type CheckboxRootVariants = BaseVariants & {
-  checkedIcon?: ReactNode;
-  disableIcon?: boolean;
-  indeterminate?: boolean;
-  indeterminateIcon?: ReactNode;
-  label?: ReactNode;
-  overlay?: boolean;
-  uncheckedIcon?: ReactNode;
-} & {
-  slotProps?: {
-    root?: ComponentProps<'span'>;
-    checkbox?: ComponentProps<'span'>;
-    action?: ComponentProps<'span'>;
-    input?: ComponentProps<'input'>;
-    label?: ComponentProps<'label'>;
-  };
-} & PassingProps;
-
-type CheckboxRootProps<T extends ReactTags> = Difference<
-  DynamicComponentProps<T>,
-  CheckboxRootVariants
-> &
-  CheckboxRootVariants;
-
-function CheckboxRoot<T extends ReactTags = 'span'>(
-  {
-    // ---- passing props ----
     checked,
-    defaultChecked,
     disabled,
-    id,
+    disableIcon,
+    focusVisible,
+    color,
+    variant,
+    size,
+    indeterminate,
+  } = ownerState;
+
+  const slots = {
+    root: [
+      "root",
+      checked && "checked",
+      disabled && "disabled",
+      focusVisible && "focusVisible",
+      variant && `variant${capitalize(variant)}`,
+      color && `color${capitalize(color)}`,
+      size && `size${capitalize(size)}`,
+    ],
+    checkbox: [
+      "checkbox",
+      checked && "checked",
+      indeterminate && "indeterminate",
+      disabled && "disabled", // disabled class is necessary for displaying global variant
+    ],
+    action: [
+      "action",
+      checked && "checked",
+      disableIcon && disabled && "disabled", // add disabled class to action element for displaying global variant
+      focusVisible && "focusVisible",
+    ],
+    input: ["input"],
+    label: ["label"],
+  };
+
+  return slotClasses("Checkbox", slots);
+};
+const defaultCheckedIcon = <CheckIcon />;
+const defaultIndeterminateIcon = <IndeterminateIcon />;
+const Checkbox = React.forwardRef(function Checkbox(inProps, ref) {
+  const props = inProps as CheckboxProps;
+
+  const {
+    checked: checkedProp,
+    uncheckedIcon,
+    checkedIcon = defaultCheckedIcon,
+    label,
+    defaultChecked,
+    disabled: disabledExternalProp,
+    disableIcon = false,
+    overlay,
+    id: idOverride,
+    indeterminate = false,
+    indeterminateIcon = defaultIndeterminateIcon,
+    name,
     onBlur,
     onChange,
     onFocus,
+    onFocusVisible,
     readOnly,
     required,
-    // -----------------------
-
-    // ---- non-passing props ----
-    // base variants
-    color,
-    size = 'md',
-    variant,
-
-    // non-base variants
-    checkedIcon,
-    className,
-    disableIcon = false,
-    indeterminate = false,
-    indeterminateIcon,
-    label,
-    overlay,
-    uncheckedIcon,
-
-    // slot props
-    slotProps = {},
-
-    // others
-    component = 'span',
-    children,
-    ...otherProps
-    // ---------------------------
-  }: CheckboxRootProps<T>,
-  ref: ForwardedRef<unknown>,
-) {
-  const instanceId = useUniqueId();
-  const [uncontrolledChecked, setUncontrolledChecked] = useState(
-    defaultChecked ?? false,
-  );
-  const slotPropsWithoutClassName = useMemo(
-    () => excludeClassName(slotProps),
-    [slotProps],
-  );
-
-  const instanceChecked = checked ?? uncontrolledChecked;
-
-  const isCheckboxActive = instanceChecked || indeterminate;
-
-  const activeVariant = variant ?? 'solid';
-  const inactiveVariant = variant ?? 'outlined';
-  const instanceVariant = isCheckboxActive ? activeVariant : inactiveVariant;
-
-  const activeColor = color || 'primary';
-  const inactiveColor = color || 'neutral';
-  const instanceColor = isCheckboxActive ? activeColor : inactiveColor;
-
-  return createElement(
+    value,
+    color: colorProp,
+    variant: variantProp,
+    size: sizeProp = "md",
     component,
-    {
-      ref,
-      className: twMerge(
-        checkboxRootVariants({
-          color: instanceColor,
-          size,
-          variant: instanceVariant,
-          disableIcon,
-          overlay,
-        }),
-        className,
-        slotProps.root?.className ?? '',
-      ),
-      ...otherProps,
-      ...(slotPropsWithoutClassName.root ?? {}),
+    slots = {},
+    slotProps = {},
+    ...other
+  } = props;
+
+  const formControl = React.useContext(FormControlContext);
+  const disabledProp =
+    inProps.disabled ?? formControl?.disabled ?? disabledExternalProp;
+  const size = inProps.size ?? formControl?.size ?? sizeProp;
+
+  const id = useId(idOverride ?? formControl?.htmlFor);
+
+  const useCheckboxProps = {
+    checked: checkedProp,
+    defaultChecked,
+    disabled: disabledProp,
+    onBlur,
+    onChange,
+    onFocus,
+    onFocusVisible,
+  };
+
+  const { getInputProps, checked, disabled, focusVisible } =
+    useSwitch(useCheckboxProps);
+
+  const isCheckboxActive = checked || indeterminate;
+  const activeVariant = variantProp || "solid";
+  const inactiveVariant = variantProp || "outlined";
+  const variant = isCheckboxActive ? activeVariant : inactiveVariant;
+  const color =
+    inProps.color ||
+    (formControl?.error ? "danger" : (formControl?.color ?? colorProp));
+
+  const activeColor = color || "primary";
+  const inactiveColor = color || "neutral";
+
+  const ownerState = {
+    ...props,
+    checked,
+    disabled,
+    disableIcon,
+    overlay,
+    focusVisible,
+    color: isCheckboxActive ? activeColor : inactiveColor,
+    variant,
+    size,
+  };
+
+  const classes = useUtilityClasses(ownerState);
+  const externalForwardedProps = { ...other, component, slots, slotProps };
+
+  const [SlotRoot, rootProps] = useSlot("root", {
+    ref,
+    className: [
+      classes.root,
+      overlay && "tj-overlay",
+      disableIcon && "tj-disableIcon",
+    ],
+    elementType: "span",
+    externalForwardedProps,
+    ownerState,
+  });
+
+  const [SlotCheckbox, checkboxProps] = useSlot("checkbox", {
+    className: [
+      classes.checkbox,
+      !disableIcon && [palette(ownerState), "tj-surface tj-interactive"],
+    ],
+    elementType: "span",
+    externalForwardedProps,
+    ownerState,
+  });
+
+  const [SlotAction, actionProps] = useSlot("action", {
+    className: [
+      classes.action,
+      "tj-focus",
+      disableIcon && [palette(ownerState), "tj-surface tj-interactive"],
+    ],
+    elementType: "span",
+    externalForwardedProps,
+    ownerState,
+  });
+
+  const [SlotInput, inputProps] = useSlot("input", {
+    additionalProps: {
+      id,
+      name,
+      value,
+      readOnly,
+      role: undefined,
+      required: required ?? formControl?.required,
+      "aria-describedby": formControl?.["aria-describedby"],
+      ...(indeterminate && {
+        // https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-checked#values
+        "aria-checked": "mixed" as const,
+      }),
     },
-    <>
-      <span
-        className={twMerge(
-          checkboxCheckboxVariants({
-            color: instanceColor,
-            variant: instanceVariant,
-            disableIcon,
-            instanceActive: isCheckboxActive,
-          }),
-          slotProps.checkbox?.className ?? '',
-        )}
-        {...(slotPropsWithoutClassName.checkbox ?? {})}
-      >
-        <span
-          className={twMerge(
-            checkboxActionVariants({
-              color: instanceColor,
-              variant: instanceVariant,
-              disableIcon,
-              overlay,
-            }),
-            slotProps.action?.className ?? '',
-          )}
-          {...(slotPropsWithoutClassName.action ?? {})}
-        >
-          <input
-            type="checkbox"
-            className={twMerge(
-              checkboxInputVariants(),
-              slotProps.input?.className ?? '',
-            )}
-            {...{
-              checked,
-              defaultChecked,
-              disabled,
-              id: id ?? instanceId,
-              onBlur,
-              onChange: (e) => {
-                if (checked === undefined) {
-                  setUncontrolledChecked(e.currentTarget.checked);
-                }
-                if (onChange) {
-                  onChange(e);
-                }
-              },
-              onFocus,
-              readOnly,
-              required,
-            }}
-            {...(slotPropsWithoutClassName.input ?? {})}
-          />
-        </span>
-        {disableIcon
-          ? null
-          : indeterminate
-            ? (indeterminateIcon ?? (
-                <MdHorizontalRule
-                  className={iconClassVariants({
-                    color: instanceColor,
-                    size,
-                  })}
-                />
-              ))
-            : instanceChecked
-              ? (checkedIcon ?? (
-                  <MdCheck
-                    className={iconClassVariants({
-                      color: instanceColor,
-                      size,
-                    })}
-                  />
-                ))
-              : uncheckedIcon}
-      </span>
+    className: classes.input,
+    elementType: "input",
+    externalForwardedProps,
+    getSlotProps: getInputProps,
+    ownerState,
+  });
+
+  const [SlotLabel, labelProps] = useSlot("label", {
+    additionalProps: {
+      htmlFor: id,
+    },
+    className: classes.label,
+    elementType: "label",
+    externalForwardedProps,
+    ownerState,
+  });
+
+  let icon = uncheckedIcon;
+
+  if (disableIcon) {
+    icon = null;
+  } else if (indeterminate) {
+    icon = indeterminateIcon;
+  } else if (checked) {
+    icon = checkedIcon;
+  }
+
+  return (
+    <SlotRoot {...rootProps}>
+      <SlotCheckbox {...checkboxProps}>
+        <SlotAction {...actionProps}>
+          <SlotInput {...inputProps} />
+        </SlotAction>
+        {icon}
+      </SlotCheckbox>
       {label && (
-        <label
-          htmlFor={id ?? instanceId}
-          className={twMerge(
-            checkboxLabelVariants({ disableIcon }),
-            slotProps.label?.className ?? '',
-          )}
-          {...(slotPropsWithoutClassName.label ?? {})}
-        >
-          {label}
-        </label>
+        <TypographyNestedContext.Provider value>
+          <SlotLabel {...labelProps}>{label}</SlotLabel>
+        </TypographyNestedContext.Provider>
       )}
-    </>,
+    </SlotRoot>
   );
-}
-
-export const Checkbox = forwardRef(CheckboxRoot) as <
-  T extends ReactTags = 'span',
->(
-  props: CheckboxRootProps<T> & { ref?: ForwardedRef<unknown> },
-) => JSX.Element;
-
-export const generatorInputs: GeneratorInput[] = [
-  {
-    generatorFn: checkboxRootVariants,
-    variants: {
-      color: ['primary', 'neutral', 'danger', 'success', 'warning'],
-      size: ['sm', 'md', 'lg'],
-      variant: ['solid', 'soft', 'outlined', 'plain'],
-      disableIcon: [false, true],
-      overlay: [false, true],
-    },
-  },
-  {
-    generatorFn: checkboxCheckboxVariants,
-    variants: {
-      color: ['primary', 'neutral', 'danger', 'success', 'warning'],
-      variant: ['solid', 'soft', 'outlined', 'plain'],
-      disableIcon: [false, true],
-      instanceActive: [false, true],
-    },
-  },
-  {
-    generatorFn: checkboxActionVariants,
-    variants: {
-      color: ['primary', 'neutral', 'danger', 'success', 'warning'],
-      variant: ['solid', 'soft', 'outlined', 'plain'],
-      disableIcon: [false, true],
-      overlay: [false, true],
-    },
-  },
-  {
-    generatorFn: checkboxInputVariants,
-    variants: {},
-  },
-  {
-    generatorFn: checkboxLabelVariants,
-    variants: {
-      disableIcon: [false, true],
-    },
-  },
-];
+}) as OverridableComponent<CheckboxTypeMap>;
+export default Checkbox;

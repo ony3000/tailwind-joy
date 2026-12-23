@@ -1,334 +1,168 @@
-import { clsx } from 'clsx';
-import type { ComponentProps, ForwardedRef, ReactNode } from 'react';
+"use client";
+import * as React from "react";
+import clsx from "clsx";
 import {
-  forwardRef,
-  createElement,
-  cloneElement,
-  isValidElement,
-  Children,
-  useContext,
-  useState,
-  useMemo,
-} from 'react';
-import { r, twMerge } from '../base/alias';
-import { addPrefix } from '../base/modifier';
-import { theme } from '../base/theme';
-import { baseTokens } from '../base/tokens';
+  unstable_capitalize as capitalize,
+  unstable_isMuiElement as isMuiElement,
+} from "@mui/utils";
+import type { OverridableComponent } from "@mui/types";
+import useSlot from "../internal/useSlot.js";
+import NestedListContext from "./NestedListContext.js";
+import RowListContext from "./RowListContext.js";
+import WrapListContext from "./WrapListContext.js";
+import ComponentListContext from "./ComponentListContext.js";
+import ListSubheaderContext from "./ListSubheaderContext.js";
+import GroupListContext from "./GroupListContext.js";
+import { slotClasses } from "../internal/classes.js";
 import type {
-  ReactTags,
-  DynamicComponentProps,
-  Difference,
-  BaseVariants,
-  GeneratorInput,
-} from '../base/types';
-import { excludeClassName } from '../base/utils';
-import {
-  RowListContext,
-  WrapListContext,
-  NestedListContext,
-  GroupListContext,
-  ComponentListContext,
-} from './List';
-import { ListSubheaderContext } from './ListSubheader';
+  ListItemProps,
+  ListItemOwnerState,
+  ListItemTypeMap,
+} from "./ListItemProps.js";
 
-function listItemRootVariants(
-  props?: Pick<BaseVariants, 'color' | 'variant'> & {
-    endAction?: boolean;
-    nested?: boolean;
-    row?: boolean;
-    startAction?: boolean;
-    sticky?: boolean;
-    wrap?: boolean;
-  },
-) {
-  const {
-    color = 'neutral',
-    variant = 'plain',
-    endAction = false,
-    nested = false,
-    row = false,
-    startAction = false,
-    sticky = false,
-    wrap = false,
-  } = props ?? {};
-
-  return twMerge(
-    clsx([
-      'tj-list-item-root group/tj-list-item',
-      nested && 'tj-list-item-nested',
-      nested
-        ? [
-            '[--NestedList-marginRight:calc(-1*var(--ListItem-paddingRight))]',
-            '[--NestedList-marginLeft:calc(-1*var(--ListItem-paddingLeft))]',
-            '[--NestedListItem-paddingLeft:calc(var(--ListItem-paddingLeft)+var(--List-nestedInsetStart))]',
-            '[--ListItemButton-marginBlock:0px]',
-            '[--ListItemButton-marginInline:calc(-1*var(--ListItem-paddingLeft))_calc(-1*var(--ListItem-paddingRight))]',
-            '[--ListItem-marginInline:calc(-1*var(--ListItem-paddingLeft))_calc(-1*var(--ListItem-paddingRight))]',
-            'flex-col',
-          ]
-        : [
-            '[--ListItemButton-marginInline:calc(-1*var(--ListItem-paddingLeft))_calc(-1*var(--ListItem-paddingRight))]',
-            '[--ListItemButton-marginBlock:calc(-1*var(--ListItem-paddingY))]',
-            'items-center',
-            'gap-[var(--ListItem-gap)]',
-            '[margin-inline:var(--ListItem-marginInline)]',
-          ],
-      '[--unstable_actionRadius:calc(var(--ListItem-radius)-var(--variant-borderWidth,0px))]',
-      startAction && '[--unstable_startActionWidth:2rem]',
-      endAction && '[--unstable_endActionWidth:2.5rem]',
-      'box-border',
-      'rounded-[var(--ListItem-radius)]',
-      r`[display:var(--\_ListItem-display)]`,
-      r`[&:not([hidden])]:[--_ListItem-display:var(--\_List-markerDisplay,flex)]`,
-      'flex-none',
-      r`list-[var(--\_List-markerType,disc)]`,
-      'relative',
-      nested
-        ? ['[padding-block-start:0]', '[padding-block-end:0]']
-        : [
-            '[padding-block-start:var(--ListItem-paddingY)]',
-            '[padding-block-end:var(--ListItem-paddingY)]',
-          ],
-      'ps-[var(--ListItem-paddingLeft)]',
-      'pe-[var(--ListItem-paddingRight)]',
-      addPrefix(
-        row ? 'ms-[var(--List-gap)]' : '[margin-block-start:var(--List-gap)]',
-        '[&:not([data-first-child])]:',
-      ),
-      row &&
-        wrap && [
-          'ms-[var(--List-gap)]',
-          '[margin-block-start:var(--List-gap)]',
-        ],
-      '[min-block-size:var(--ListItem-minHeight)]',
-      sticky && [
-        'sticky',
-        'top-[var(--ListItem-stickyTop,0px)]',
-        'z-[1]',
-        baseTokens.background.body.replace(
-          /(joy-[a-z0-9]+-[a-z0-9]+)/g,
-          'bg-[color:var(--ListItem-stickyBackground,var(--$1))]',
-        ),
-      ],
-      '[.tj-list-item-nested>&]:[--_ListItem-display:flex]',
-      theme.variants[variant][color].className,
-    ]),
-  );
-}
-
-function listItemStartActionVariants(props?: { nested?: boolean }) {
-  const { nested = false } = props ?? {};
-
-  return twMerge(
-    clsx([
-      'tj-list-item-start-action',
-      '[display:inherit]',
-      'absolute',
-      nested ? 'top-[calc(var(--ListItem-minHeight)/2)]' : 'top-1/2',
-      'left-0',
-      'translate-x-[var(--ListItem-startActionTranslateX)]',
-      '-translate-y-1/2',
-      'z-[1]',
-    ]),
-  );
-}
-
-function listItemEndActionVariants(props?: { nested?: boolean }) {
-  const { nested = false } = props ?? {};
-
-  return twMerge(
-    clsx([
-      'tj-list-item-end-action',
-      '[display:inherit]',
-      'absolute',
-      nested ? 'top-[calc(var(--ListItem-minHeight)/2)]' : 'top-1/2',
-      'right-0',
-      'translate-x-[var(--ListItem-endActionTranslateX)]',
-      '-translate-y-1/2',
-    ]),
-  );
-}
-
-type ListItemRootVariants = Pick<BaseVariants, 'color' | 'variant'> & {
-  endAction?: ReactNode;
-  nested?: boolean;
-  startAction?: ReactNode;
-  sticky?: boolean;
-} & {
-  slotProps?: {
-    root?: ComponentProps<'li'>;
-    startAction?: ComponentProps<'div'>;
-    endAction?: ComponentProps<'div'>;
+const useUtilityClasses = (ownerState: ListItemOwnerState) => {
+  const { sticky, nested, nesting, variant, color } = ownerState;
+  const slots = {
+    root: [
+      "root",
+      nested && "nested",
+      nesting && "nesting",
+      sticky && "sticky",
+      color && `color${capitalize(color)}`,
+      variant && `variant${capitalize(variant)}`,
+    ],
+    startAction: ["startAction"],
+    endAction: ["endAction"],
   };
+
+  return slotClasses("ListItem", slots);
 };
 
-type ListItemRootProps<T extends ReactTags> = Difference<
-  DynamicComponentProps<T>,
-  ListItemRootVariants
-> &
-  ListItemRootVariants;
+const ListItem = React.forwardRef(function ListItem(inProps, ref) {
+  const props = inProps as ListItemProps;
 
-function ListItemRoot<T extends ReactTags = 'li'>(
-  {
-    // ---- non-passing props ----
-    // base variants
-    color = 'neutral',
-    variant = 'plain',
+  const group = React.useContext(GroupListContext);
+  const listComponent = React.useContext(ComponentListContext);
+  const row = React.useContext(RowListContext);
+  const wrap = React.useContext(WrapListContext);
+  const nesting = React.useContext(NestedListContext);
 
-    // non-base variants
+  const {
+    component: componentProp,
     className,
-    endAction,
-    nested = false,
-    role,
-    startAction,
-    sticky = false,
-
-    // slot props
-    slotProps = {},
-
-    // others
-    component = 'li',
     children,
-    ...otherProps
-    // ---------------------------
-  }: ListItemRootProps<T>,
-  ref: ForwardedRef<unknown>,
-) {
-  const group = useContext(GroupListContext);
-  const listComponent = useContext(ComponentListContext);
-  const row = useContext(RowListContext);
-  const wrap = useContext(WrapListContext);
-  const nesting = useContext(NestedListContext);
-  const [subheaderId, setSubheaderId] = useState('');
-  const slotPropsWithoutClassName = useMemo(
-    () => excludeClassName(slotProps),
-    [slotProps],
-  );
+    nested = false,
+    sticky = false,
+    variant = "plain",
+    color = "neutral",
+    startAction,
+    endAction,
+    role: roleProp,
+    slots = {},
+    slotProps = {},
+    ...other
+  } = props;
 
-  const [listElement, listRole] = listComponent?.split(':') || ['', ''];
+  const [subheaderId, setSubheaderId] = React.useState("");
 
-  const refinedComponent: ReactTags =
-    component ||
-    (listElement && !listElement.match(/^(ul|ol|menu)$/) ? 'div' : undefined);
-  let refinedRole = group === 'menu' ? 'none' : undefined;
+  const [listElement, listRole] = listComponent?.split(":") || ["", ""];
+  const component =
+    componentProp ||
+    (listElement && !listElement.match(/^(ul|ol|menu)$/) ? "div" : undefined);
+
+  let role = group === "menu" ? "none" : undefined;
 
   if (listComponent) {
-    refinedRole = { menu: 'none', menubar: 'none', group: 'presentation' }[
-      listRole
-    ];
+    // ListItem can be used inside Menu to create nested menus, so it should have role="none"
+    // https://www.w3.org/WAI/ARIA/apg/patterns/menubar/examples/menubar-navigation/
+    role = { menu: "none", menubar: "none", group: "presentation" }[listRole];
   }
-  if (role) {
-    refinedRole = role;
+  if (roleProp) {
+    role = roleProp;
   }
+
+  const ownerState = {
+    ...props,
+    sticky,
+    startAction,
+    endAction,
+    row,
+    wrap,
+    variant,
+    color,
+    nesting,
+    nested,
+    component,
+    role,
+  };
+
+  const classes = useUtilityClasses(ownerState);
+  const externalForwardedProps = { ...other, component, slots, slotProps };
+
+  const [SlotRoot, rootProps] = useSlot("root", {
+    additionalProps: {
+      role,
+    },
+    ref,
+    className: clsx(
+      classes.root,
+      className,
+      "tj-surface",
+      row && "tj-row",
+      wrap && "tj-wrap",
+      Boolean(startAction) && "tj-withStart",
+      Boolean(endAction) && "tj-withEnd",
+    ),
+    elementType: "li",
+    externalForwardedProps,
+    ownerState,
+  });
+
+  const [SlotStartAction, startActionProps] = useSlot("startAction", {
+    className: classes.startAction,
+    elementType: "div",
+    externalForwardedProps,
+    ownerState,
+  });
+
+  const [SlotEndAction, endActionProps] = useSlot("endAction", {
+    className: classes.endAction,
+    elementType: "div",
+    externalForwardedProps,
+    ownerState,
+  });
 
   return (
     <ListSubheaderContext.Provider value={setSubheaderId}>
       <NestedListContext.Provider value={nested ? subheaderId || true : false}>
-        {createElement(
-          component,
-          {
-            ref,
-            className: twMerge(
-              listItemRootVariants({
-                color,
-                variant,
-                endAction: Boolean(endAction),
-                nested,
-                row,
-                startAction: Boolean(startAction),
-                sticky,
-                wrap,
-              }),
-              className,
-              slotProps.root?.className ?? '',
-            ),
-            role: refinedRole,
-            ...otherProps,
-            ...(slotPropsWithoutClassName.root ?? {}),
-          },
-          <>
-            {startAction && (
-              <div
-                className={twMerge(
-                  listItemStartActionVariants({
-                    nested,
-                  }),
-                  slotProps.startAction?.className ?? '',
-                )}
-                {...(slotPropsWithoutClassName.startAction ?? {})}
-              >
-                {startAction}
-              </div>
-            )}
-            {Children.map(children, (child, index) => {
-              if (!isValidElement(child)) {
-                return child;
-              }
+        <SlotRoot {...rootProps}>
+          {startAction && (
+            <SlotStartAction {...startActionProps}>
+              {startAction}
+            </SlotStartAction>
+          )}
 
-              const extraProps: Record<string, any> = {
-                'data-first-child': index === 0 ? '' : undefined,
-                component:
-                  // @ts-expect-error
-                  child.type.internalName === 'TJListItem'
-                    ? child.props.component || 'div'
-                    : child.props.component,
-              };
-
-              return cloneElement(child, extraProps);
-            })}
-            {endAction && (
-              <div
-                className={twMerge(
-                  listItemEndActionVariants({
-                    nested,
+          {React.Children.map(children, (child, index) =>
+            React.isValidElement(child)
+              ? React.cloneElement(child, {
+                  // to let ListItem knows when to apply margin(Inline|Block)Start
+                  ...(index === 0 && { "data-first-child": "" }),
+                  ...(isMuiElement(child, ["ListItem"]) && {
+                    // The ListItem of ListItem should not be 'li'
+                    component:
+                      (child.props as ListItemProps)?.component || "div",
                   }),
-                  slotProps.endAction?.className ?? '',
-                )}
-                {...(slotPropsWithoutClassName.endAction ?? {})}
-              >
-                {endAction}
-              </div>
-            )}
-          </>,
-        )}
+                })
+              : child,
+          )}
+
+          {endAction && (
+            <SlotEndAction {...endActionProps}>{endAction}</SlotEndAction>
+          )}
+        </SlotRoot>
       </NestedListContext.Provider>
     </ListSubheaderContext.Provider>
   );
-}
-
-export const ListItem = forwardRef(ListItemRoot) as <
-  T extends ReactTags = 'li',
->(
-  props: ListItemRootProps<T> & { ref?: ForwardedRef<unknown> },
-) => JSX.Element;
-
-// @ts-expect-error
-ListItem.internalName = 'TJListItem';
-
-export const generatorInputs: GeneratorInput[] = [
-  {
-    generatorFn: listItemRootVariants,
-    variants: {
-      color: ['primary', 'neutral', 'danger', 'success', 'warning'],
-      variant: ['solid', 'soft', 'outlined', 'plain'],
-      endAction: [false, true],
-      nested: [false, true],
-      row: [false, true],
-      startAction: [false, true],
-      sticky: [false, true],
-      wrap: [false, true],
-    },
-  },
-  {
-    generatorFn: listItemStartActionVariants,
-    variants: {
-      nested: [false, true],
-    },
-  },
-  {
-    generatorFn: listItemEndActionVariants,
-    variants: {
-      nested: [false, true],
-    },
-  },
-];
+}) as OverridableComponent<ListItemTypeMap>;
+Object.assign(ListItem, { muiName: "ListItem" });
+export default ListItem;

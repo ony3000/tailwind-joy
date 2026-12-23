@@ -1,0 +1,142 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { Code } from "@astrojs/starlight/components";
+import {
+  topics,
+  languages,
+  prefix,
+  slug,
+  demoPath,
+  apiPath,
+  type Topic,
+  type Lang,
+} from "../../../../catalog";
+import { descriptions } from "../../../../reference/components";
+import { reference } from "../../../../reference/metadata";
+import api from "../../../../generated/api.json";
+import "../../../../reference/api.css";
+
+export function getStaticPaths() {
+  return languages.flatMap((lang) =>
+    topics.flatMap((topic) =>
+      topic.components.map((name) => ({
+        params: { locale: lang === "en" ? undefined : lang, slug: slug(name) },
+        props: { lang, topic, name },
+      })),
+    ),
+  );
+}
+interface Props {
+  lang: Lang;
+  topic: Topic;
+  name: keyof typeof api;
+}
+const { lang, topic, name } = Astro.props;
+const ko = lang === "ko";
+const base = prefix(lang);
+const [demo] = topic.components;
+const description = descriptions[name][lang];
+const { rows, slots } = reference(name, api[name], lang);
+const title = name + " API";
+---
+
+<StarlightPage frontmatter={{ title, description, tableOfContents: false }}>
+  <p>
+    {ko && demo === name && <strong>{topic.label} · </strong>}
+    {description}
+  </p>
+  <div class="not-content related" data-pagefind-ignore>
+    <a class="demo-link" href={base + demoPath(demo)}>
+      {ko ? demo + " 데모 보기" : "Try " + demo}{" "}
+      <span aria-hidden="true">→</span>
+    </a>
+    {topic.components
+      .filter((n) => n !== name)
+      .map((n) => (
+        <a href={base + apiPath(n)}>{n} API</a>
+      ))}
+  </div>
+  <h2 id="import">{ko ? "가져오기" : "Import"}</h2>
+  <Code
+    lang="tsx"
+    code={`import { ${name}, type ${name}Props } from "tailwind-joy";`}
+  />
+  <h2 id="props">Props</h2>
+  <p>
+    {ko
+      ? "필수 항목 외에는 생략할 수 있습니다. 기본값은 상위 컴포넌트에서 값을 지정하지 않은 경우를 기준으로 합니다. "
+      : "Props are optional unless marked required. Defaults apply when a parent component supplies no value. "}
+    <a href={base + "/docs/getting-started/usage/#html"}>
+      {ko ? "공통 HTML 속성과 이벤트" : "HTML attributes and events"}
+    </a>
+  </p>
+  <div class="not-content reference">
+    <nav
+      class="prop-index"
+      aria-label={ko ? "속성 바로가기" : "Jump to prop"}
+      data-pagefind-ignore
+    >
+      {rows.map((prop) => (
+        <a href={"#" + prop.name}>{prop.name}</a>
+      ))}
+      {slots.length > 0 && (
+        <a href="#slot-list">{ko ? "슬롯 목록" : "Slot names"}</a>
+      )}
+    </nav>
+    {rows.map((prop) => (
+      <section class="prop">
+        <h3 id={prop.name} data-pagefind-weight="5">
+          <a href={"#" + prop.name}>{prop.name}</a>
+          {prop.required && <small>{ko ? "필수" : "Required"}</small>}
+        </h3>
+        <p>{prop.description}</p>
+        <dl>
+          <dt>{ko ? "타입" : "Type"}</dt>
+          <dd>
+            <code>{prop.type}</code>
+          </dd>
+          {prop.default && !prop.required && (
+            <>
+              <dt>{ko ? "기본값" : "Default"}</dt>
+              <dd>
+                <code>{prop.default}</code>
+              </dd>
+            </>
+          )}
+        </dl>
+      </section>
+    ))}
+  </div>
+  {slots.length > 0 && (
+    <>
+      <h2 id="slot-list">{ko ? "슬롯" : "Slots"}</h2>
+      <p>
+        <a href={base + "/docs/getting-started/slots/"}>
+          {ko
+            ? "슬롯의 요소와 속성 바꾸기"
+            : "Customize slot elements and props"}
+        </a>
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>{ko ? "슬롯 이름" : "Name"}</th>
+            <th>{ko ? "기본 요소" : "Default element"}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {slots.map((s) => (
+            <tr>
+              <td>
+                <code>{s.name}</code>
+              </td>
+              <td>
+                <code>{s.element}</code>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  )}
+</StarlightPage>

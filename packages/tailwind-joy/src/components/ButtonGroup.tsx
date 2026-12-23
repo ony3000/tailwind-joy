@@ -1,289 +1,135 @@
-import { clsx } from 'clsx';
-import type { ComponentProps, ForwardedRef } from 'react';
+"use client";
+import * as React from "react";
+import clsx from "clsx";
+import type { OverridableComponent } from "@mui/types";
 import {
-  forwardRef,
-  createContext,
-  createElement,
-  cloneElement,
-  isValidElement,
-  Children,
-  useMemo,
-} from 'react';
-import { r, twMerge } from '../base/alias';
-import { addPrefix, toVariableClass } from '../base/modifier';
-import { theme } from '../base/theme';
+  unstable_capitalize as capitalize,
+  unstable_isMuiElement as isMuiElement,
+} from "@mui/utils";
+import ButtonGroupContext from "./ButtonGroupContext.js";
+import {
+  useBreakpoints,
+  responsive,
+  spacing as space,
+} from "../internal/responsive.js";
+import useSlot from "../internal/useSlot.js";
+import { slotClasses } from "../internal/classes.js";
 import type {
-  ReactTags,
-  DynamicComponentProps,
-  Difference,
-  BaseVariants,
-  GeneratorInput,
-} from '../base/types';
-import { excludeClassName } from '../base/utils';
+  ButtonGroupProps,
+  ButtonGroupOwnerState,
+  ButtonGroupTypeMap,
+} from "./ButtonGroupProps.js";
+import type { DividerProps } from "./DividerProps.js";
 
-export const ButtonGroupContext = createContext<
-  Partial<
-    BaseVariants & {
-      disabled?: boolean;
-    }
-  >
->({});
+const useUtilityClasses = (ownerState: ButtonGroupOwnerState) => {
+  const { size, variant, color, orientation } = ownerState;
 
-export function buttonGroupRootVariants(
-  props?: Pick<BaseVariants, 'color' | 'variant'> & {
-    orientation?: 'horizontal' | 'vertical';
-    flexibleButton?: boolean;
-    connectedButton?: boolean;
-  },
-) {
-  const {
-    color = 'neutral',
-    variant = 'outlined',
-    orientation = 'horizontal',
-    flexibleButton = false,
-    connectedButton = false,
-  } = props ?? {};
-
-  return twMerge(
-    clsx([
-      'tj-button-group-root group/tj-button-group',
-      variant === 'outlined'
-        ? '[--ButtonGroup-separatorSize:1px]'
-        : '[--ButtonGroup-separatorSize:calc(var(--ButtonGroup-connected)*1px)]',
-      toVariableClass(
-        theme.variants.outlined[color].tokens.borderColor,
-        'ButtonGroup-separatorColor',
-      ),
-      '[--ButtonGroup-radius:6px]',
-      '[--Divider-inset:0.5rem]',
-      '[--unstable_childRadius:calc((1-var(--ButtonGroup-connected))*var(--ButtonGroup-radius)-var(--variant-borderWidth,0px))]',
-      connectedButton
-        ? '[--ButtonGroup-connected:1]'
-        : '[--ButtonGroup-connected:0]',
-      'gap-[var(--tj-ButtonGroup-spacing)]',
-      'flex',
-      'rounded-[var(--ButtonGroup-radius)]',
-      orientation === 'vertical' ? 'flex-col' : 'flex-row',
-      addPrefix(
-        clsx([
-          orientation === 'vertical'
-            ? [
-                r`[--Button-radius:var(--ButtonGroup-radius)_var(--ButtonGroup-radius)_var(--unstable\_childRadius)_var(--unstable\_childRadius)]`,
-                r`[--IconButton-radius:var(--ButtonGroup-radius)_var(--ButtonGroup-radius)_var(--unstable\_childRadius)_var(--unstable\_childRadius)]`,
-                'border-b-[length:var(--ButtonGroup-separatorSize)] border-solid border-b-[color:var(--ButtonGroup-separatorColor)]',
-              ]
-            : [
-                r`[--Button-radius:var(--ButtonGroup-radius)_var(--unstable\_childRadius)_var(--unstable\_childRadius)_var(--ButtonGroup-radius)]`,
-                r`[--IconButton-radius:var(--ButtonGroup-radius)_var(--unstable\_childRadius)_var(--unstable\_childRadius)_var(--ButtonGroup-radius)]`,
-                'border-r-[length:var(--ButtonGroup-separatorSize)] border-solid border-r-[color:var(--ButtonGroup-separatorColor)]',
-              ],
-        ]),
-        '[&>[data-first-child]]:',
-      ),
-      addPrefix(
-        clsx([
-          r`[--Button-radius:var(--unstable\_childRadius)]`,
-          r`[--IconButton-radius:var(--unstable\_childRadius)]`,
-          r`rounded-[var(--unstable\_childRadius)]`,
-          orientation === 'vertical'
-            ? [
-                'border-t-[length:var(--ButtonGroup-separatorSize)] border-solid border-t-[color:var(--ButtonGroup-separatorColor)]',
-                'border-b-[length:var(--ButtonGroup-separatorSize)] border-solid border-b-[color:var(--ButtonGroup-separatorColor)]',
-              ]
-            : [
-                'border-l-[length:var(--ButtonGroup-separatorSize)] border-solid border-l-[color:var(--ButtonGroup-separatorColor)]',
-                'border-r-[length:var(--ButtonGroup-separatorSize)] border-solid border-r-[color:var(--ButtonGroup-separatorColor)]',
-              ],
-        ]),
-        '[&>:not([data-first-child]):not([data-last-child]):not(:only-child)]:',
-      ),
-      addPrefix(
-        clsx([
-          orientation === 'vertical'
-            ? [
-                r`[--Button-radius:var(--unstable\_childRadius)_var(--unstable\_childRadius)_var(--ButtonGroup-radius)_var(--ButtonGroup-radius)]`,
-                r`[--IconButton-radius:var(--unstable\_childRadius)_var(--unstable\_childRadius)_var(--ButtonGroup-radius)_var(--ButtonGroup-radius)]`,
-                'border-t-[length:var(--ButtonGroup-separatorSize)] border-solid border-t-[color:var(--ButtonGroup-separatorColor)]',
-              ]
-            : [
-                r`[--Button-radius:var(--unstable\_childRadius)_var(--ButtonGroup-radius)_var(--ButtonGroup-radius)_var(--unstable\_childRadius)]`,
-                r`[--IconButton-radius:var(--unstable\_childRadius)_var(--ButtonGroup-radius)_var(--ButtonGroup-radius)_var(--unstable\_childRadius)]`,
-                'border-l-[length:var(--ButtonGroup-separatorSize)] border-solid border-l-[color:var(--ButtonGroup-separatorColor)]',
-              ],
-        ]),
-        '[&>[data-last-child]]:',
-      ),
-      addPrefix(
-        clsx([
-          '[--Button-radius:var(--ButtonGroup-radius)]',
-          '[--IconButton-radius:var(--ButtonGroup-radius)]',
-        ]),
-        '[&>:only-child]:',
-      ),
-      addPrefix(
-        clsx([
-          orientation === 'vertical'
-            ? [
-                '[--Button-margin:calc(var(--ButtonGroup-separatorSize)*-1)_0_0_0]',
-                '[--IconButton-margin:calc(var(--ButtonGroup-separatorSize)*-1)_0_0_0]',
-              ]
-            : [
-                '[--Button-margin:0_0_0_calc(var(--ButtonGroup-separatorSize)*-1)]',
-                '[--IconButton-margin:0_0_0_calc(var(--ButtonGroup-separatorSize)*-1)]',
-              ],
-        ]),
-        '[&>:not([data-first-child]):not(:only-child)]:',
-      ),
-      [
-        '[&_.tj-button-root:enabled]:z-[1]',
-        addPrefix(
-          toVariableClass(
-            theme.variants.outlinedDisabled[color].tokens.borderColor,
-            'ButtonGroup-separatorColor',
-          ),
-          '[&_.tj-button-root:disabled]:',
-        ),
-        'non-touchscreen-hover:[&_.tj-button-root]:z-[2]',
-        '[&_.tj-button-root:focus-visible]:z-[2]',
-      ],
-      [
-        '[&_.tj-icon-button-root:enabled]:z-[1]',
-        addPrefix(
-          toVariableClass(
-            theme.variants.outlinedDisabled[color].tokens.borderColor,
-            'ButtonGroup-separatorColor',
-          ),
-          '[&_.tj-icon-button-root:disabled]:',
-        ),
-        'non-touchscreen-hover:[&_.tj-icon-button-root]:z-[2]',
-        '[&_.tj-icon-button-root:focus-visible]:z-[2]',
-      ],
-      flexibleButton && [
-        '[&>*:not(.tj-icon-button-root)]:flex-[var(--tj-ButtonGroup-buttonFlex)]',
-        '[&>:not(button)>.tj-button-root]:w-full',
-      ],
-    ]),
-  );
-}
-
-export type ButtonGroupRootVariants = BaseVariants & {
-  buttonFlex?: number | string;
-  disabled?: boolean;
-  orientation?: 'horizontal' | 'vertical';
-  spacing?: string;
-} & {
-  slotProps?: {
-    root?: ComponentProps<'div'>;
+  const slots = {
+    root: [
+      "root",
+      orientation,
+      variant && `variant${capitalize(variant)}`,
+      color && `color${capitalize(color)}`,
+      size && `size${capitalize(size)}`,
+    ],
   };
+
+  return slotClasses("ButtonGroup", slots);
 };
 
-type ButtonGroupRootProps<T extends ReactTags> = Difference<
-  DynamicComponentProps<T>,
-  ButtonGroupRootVariants
-> &
-  ButtonGroupRootVariants;
+const ButtonGroup = React.forwardRef(function ButtonGroup(inProps, ref) {
+  const props = inProps as ButtonGroupProps;
 
-function ButtonGroupRoot<T extends ReactTags = 'div'>(
-  {
-    // ---- passing props ----
-    // base variants
-    color = 'neutral',
-    size = 'md',
-    variant = 'outlined',
-
-    // non-base variants
-    disabled = false,
-    // -----------------------
-
-    // ---- non-passing props ----
-    // non-base variants
-    className,
-    style,
+  const {
     buttonFlex,
-    orientation,
-    spacing = '0',
-
-    // slot props
-    slotProps = {},
-
-    // others
-    component = 'div',
+    className,
+    component = "div",
+    disabled = false,
+    size = "md",
+    color = "neutral",
+    variant = "outlined",
     children,
-    ...otherProps
-    // ---------------------------
-  }: ButtonGroupRootProps<T>,
-  ref: ForwardedRef<unknown>,
-) {
-  const slotPropsWithoutClassName = useMemo(
-    () => excludeClassName(slotProps),
-    [slotProps],
-  );
+    orientation = "horizontal",
+    slots = {},
+    slotProps = {},
+    spacing = 0,
+    ...other
+  } = props;
 
-  return createElement(
+  const breakpoints = useBreakpoints();
+  const ownerState = {
+    ...props,
+    buttonFlex,
+    color,
     component,
-    {
-      ref,
-      role: 'group',
-      className: twMerge(
-        buttonGroupRootVariants({
-          color,
-          variant,
-          orientation,
-          flexibleButton: buttonFlex !== undefined,
-          connectedButton: Number.parseFloat(spacing) === 0,
-        }),
-        className,
-        slotProps.root?.className ?? '',
-      ),
+    orientation,
+    spacing,
+    size,
+    variant,
+  };
+
+  const classes = useUtilityClasses(ownerState);
+  const externalForwardedProps = { ...other, component, slots, slotProps };
+
+  const [SlotRoot, rootProps] = useSlot("root", {
+    ref,
+    className: clsx(
+      classes.root,
+      className,
+      "tj-group",
+      Boolean(buttonFlex) && "tj-flexButtons",
+    ),
+    elementType: "div",
+    externalForwardedProps,
+    additionalProps: {
+      role: "group",
       style: {
-        ...style,
-        ...(buttonFlex === undefined
-          ? {}
-          : {
-              '--tj-ButtonGroup-buttonFlex': buttonFlex,
-            }),
-        '--tj-ButtonGroup-spacing': spacing,
+        ...responsive(breakpoints, "groupGap", spacing, 0, space),
+        ...responsive(breakpoints, "connected", spacing, 0, (v) =>
+          /^0(?!\.)/.test(String(v)) ? 1 : 0,
+        ),
+        "--tj-buttonFlex": buttonFlex,
       },
-      ...otherProps,
-      ...(slotPropsWithoutClassName.root ?? {}),
     },
-    <ButtonGroupContext.Provider value={{ color, size, variant, disabled }}>
-      {Children.map(children, (child, index) => {
-        if (!isValidElement(child)) {
-          return child;
-        }
+    ownerState,
+  });
 
-        const extraProps: Record<string, any> = {
-          'data-first-child':
-            Children.count(children) > 1 && index === 0 ? '' : undefined,
-          'data-last-child':
-            Children.count(children) > 1 &&
-            index === Children.count(children) - 1
-              ? ''
-              : undefined,
-        };
-
-        return cloneElement(child, extraProps);
-      })}
-    </ButtonGroupContext.Provider>,
+  const buttonGroupContext = React.useMemo(
+    () => ({ variant, color, size, disabled }),
+    [variant, color, size, disabled],
   );
-}
 
-export const ButtonGroup = forwardRef(ButtonGroupRoot) as <
-  T extends ReactTags = 'div',
->(
-  props: ButtonGroupRootProps<T> & { ref?: ForwardedRef<unknown> },
-) => JSX.Element;
+  return (
+    <SlotRoot {...rootProps}>
+      <ButtonGroupContext.Provider value={buttonGroupContext}>
+        {React.Children.map(children, (child, index) => {
+          if (!React.isValidElement(child)) {
+            return child;
+          }
+          const extraProps: Record<string, any> = {};
+          if (isMuiElement(child, ["Divider"])) {
+            const childProps = child.props as DividerProps;
+            extraProps.inset = childProps?.inset ?? "context";
 
-export const generatorInputs: GeneratorInput[] = [
-  {
-    generatorFn: buttonGroupRootVariants,
-    variants: {
-      color: ['primary', 'neutral', 'danger', 'success', 'warning'],
-      variant: ['solid', 'soft', 'outlined', 'plain'],
-      orientation: ['horizontal', 'vertical'],
-      flexibleButton: [false, true],
-      connectedButton: [false, true],
-    },
-  },
-];
+            const dividerOrientation =
+              orientation === "vertical" ? "horizontal" : "vertical";
+            extraProps.orientation =
+              childProps?.orientation ?? dividerOrientation;
+            extraProps.role = "presentation";
+            extraProps.component = "span";
+          }
+          if (React.Children.count(children) > 1) {
+            if (index === 0) {
+              extraProps["data-first-child"] = "";
+            }
+            if (index === React.Children.count(children) - 1) {
+              extraProps["data-last-child"] = "";
+            }
+          }
+          return React.cloneElement(child, extraProps);
+        })}
+      </ButtonGroupContext.Provider>
+    </SlotRoot>
+  );
+}) as OverridableComponent<ButtonGroupTypeMap>;
+export default ButtonGroup;

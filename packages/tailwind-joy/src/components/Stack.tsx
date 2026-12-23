@@ -1,126 +1,86 @@
-import { clsx } from 'clsx';
-import type { ForwardedRef, ReactNode } from 'react';
-import { forwardRef, createElement, cloneElement, Children } from 'react';
-import { twMerge } from '../base/alias';
-import type {
-  ReactTags,
-  DynamicComponentProps,
-  Difference,
-  BaseVariants,
-  GeneratorInput,
-} from '../base/types';
+"use client";
+import { Children, cloneElement, forwardRef, isValidElement } from "react";
+import type { OverridableComponent } from "@mui/types";
+import type { StackProps, StackTypeMap } from "./StackProps.js";
+import {
+  useBreakpoints,
+  responsive,
+  spacing as space,
+} from "../internal/responsive.js";
+import useSlot from "../internal/useSlot.js";
 
-function stackRootVariants(props?: {
-  direction?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
-  useFlexGap?: boolean;
-}) {
-  const { direction = 'column', useFlexGap = false } = props ?? {};
-
-  return twMerge(
-    clsx([
-      'tj-stack-root group/tj-stack',
-      'flex',
-      direction === 'row' && 'flex-row',
-      direction === 'row-reverse' && 'flex-row-reverse',
-      direction === 'column' && 'flex-col',
-      direction === 'column-reverse' && 'flex-col-reverse',
-      useFlexGap
-        ? 'gap-[var(--tj-Stack-spacing)]'
-        : [
-            '[&>:not(style):not(style)]:m-0',
-            direction === 'row' &&
-              '[&>:not(style)~:not(style)]:ml-[var(--tj-Stack-spacing)]',
-            direction === 'row-reverse' &&
-              '[&>:not(style)~:not(style)]:mr-[var(--tj-Stack-spacing)]',
-            direction === 'column' &&
-              '[&>:not(style)~:not(style)]:mt-[var(--tj-Stack-spacing)]',
-            direction === 'column-reverse' &&
-              '[&>:not(style)~:not(style)]:mb-[var(--tj-Stack-spacing)]',
-          ],
-    ]),
-  );
-}
-
-type StackRootVariants = BaseVariants & {
-  direction?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
-  divider?: ReactNode;
-  spacing?: string;
-  useFlexGap?: boolean;
+const margins = {
+  row: "0 0 0 var(--tj-stackGap)",
+  "row-reverse": "0 var(--tj-stackGap) 0 0",
+  column: "var(--tj-stackGap) 0 0",
+  "column-reverse": "0 0 var(--tj-stackGap)",
 };
 
-type StackRootProps<T extends ReactTags> = Difference<
-  DynamicComponentProps<T>,
-  StackRootVariants
-> &
-  StackRootVariants;
-
-function StackRoot<T extends ReactTags = 'div'>(
-  {
-    // ---- non-passing props ----
-    // non-base variants
-    className,
-    direction = 'column',
-    divider,
-    spacing = '0',
-    style,
-    useFlexGap = false,
-
-    // others
-    component = 'div',
+const Stack = forwardRef(function Stack(props: StackProps, ref) {
+  const {
     children,
-    ...otherProps
-    // ---------------------------
-  }: StackRootProps<T>,
-  ref: ForwardedRef<unknown>,
-) {
-  return createElement(
-    component,
-    {
-      ref,
-      className: twMerge(
-        stackRootVariants({
-          direction,
-          useFlexGap,
-        }),
-        className,
-      ),
+    divider,
+    direction = "column",
+    spacing = 0,
+    useFlexGap = false,
+    ...other
+  } = props;
+  const breakpoints = useBreakpoints();
+  // Preserve Joy's start point for a constant gap. An array always follows
+  // the full order, even when the other prop only names a subset of keys.
+  let gap = spacing;
+  if (
+    typeof spacing !== "object" &&
+    typeof direction === "object" &&
+    !Array.isArray(direction)
+  ) {
+    const first = breakpoints.findIndex(
+      (key) => key !== null && direction[key] != null,
+    );
+    if (first > 0)
+      gap = breakpoints.map((_, i) => (i === first ? spacing : null));
+  }
+  // Joy has no single margin side for purely positional directions.
+  const noMarginSide =
+    Array.isArray(direction) &&
+    direction.length > 1 &&
+    (typeof spacing !== "object" || Array.isArray(spacing));
+  const [Root, rootProps] = useSlot("root", {
+    ref,
+    elementType: "div",
+    className: [
+      "tj-Stack-root",
+      Boolean(spacing) && (useFlexGap ? "tj-useGap" : "tj-useMargins"),
+    ],
+    externalForwardedProps: other,
+    ownerState: { ...props, direction, spacing, useFlexGap },
+    additionalProps: {
       style: {
-        ...style,
-        '--tj-Stack-spacing': spacing,
+        ...responsive(breakpoints, "stackDirection", direction, "column"),
+        ...(spacing &&
+          responsive(breakpoints, "stackSpace", gap, "initial", space)),
+        ...(spacing &&
+          !useFlexGap &&
+          responsive(
+            breakpoints,
+            "stackMargin",
+            direction,
+            "column",
+            (value) => (noMarginSide ? "0px" : margins[value]),
+          )),
       },
-      ...otherProps,
     },
-    divider
-      ? Children.toArray(children)
-          .filter(Boolean)
-          .flatMap((child, index) => {
-            const output: ReactNode[] = [];
+  });
+  const content = isValidElement(divider)
+    ? Children.toArray(children)
+        .filter(Boolean)
+        .flatMap((child, index) =>
+          index
+            ? [cloneElement(divider, { key: `separator-${index}` }), child]
+            : [child],
+        )
+    : children;
+  return <Root {...rootProps}>{content}</Root>;
+}) as OverridableComponent<StackTypeMap>;
 
-            if (index > 0) {
-              output.push(
-                cloneElement(divider as JSX.Element, {
-                  key: `separator-${index - 1}`,
-                }),
-              );
-            }
-            output.push(child);
-
-            return output;
-          })
-      : children,
-  );
-}
-
-export const Stack = forwardRef(StackRoot) as <T extends ReactTags = 'div'>(
-  props: StackRootProps<T> & { ref?: ForwardedRef<unknown> },
-) => JSX.Element;
-
-export const generatorInputs: GeneratorInput[] = [
-  {
-    generatorFn: stackRootVariants,
-    variants: {
-      direction: ['row', 'row-reverse', 'column', 'column-reverse'],
-      useFlexGap: [false, true],
-    },
-  },
-];
+export default Stack;

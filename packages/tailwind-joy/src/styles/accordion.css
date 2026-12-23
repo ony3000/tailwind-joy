@@ -1,0 +1,69 @@
+.tj-AccordionGroup-root.tj-List-root {
+  --List-padding: 0px;
+  --ListDivider-gap: 0px;
+}
+.tj-AccordionGroup-root.tj-dividers .tj-Accordion-root:not([data-last-child]) {
+  --Accordion-borderBottom: 1px solid var(--joy-palette-divider);
+}
+.tj-Accordion-root.tj-ListItem-root {
+  border-bottom: var(--Accordion-borderBottom);
+}
+.tj-Accordion-root[data-first-child] {
+  --ListItem-radius: var(--unstable_List-childRadius)
+    var(--unstable_List-childRadius) 0 0;
+}
+.tj-Accordion-root[data-last-child] {
+  --ListItem-radius: 0 0 var(--unstable_List-childRadius)
+    var(--unstable_List-childRadius);
+}
+.tj-Accordion-root[data-last-child] [aria-expanded="true"],
+.tj-Accordion-root:not([data-first-child], [data-last-child]) {
+  --ListItem-radius: 0;
+}
+.tj-Accordion-root[data-last-child] .tj-AccordionDetails-root {
+  --AccordionDetails-radius: 0 0 var(--unstable_List-childRadius)
+    var(--unstable_List-childRadius);
+}
+.tj-AccordionSummary-root.tj-ListItem-root:not(.tj-nested) {
+  font-weight: var(--joy-fontWeight-md);
+  gap: calc(var(--ListItem-paddingX, 0.75rem) + 0.25rem);
+}
+.tj-AccordionSummary-root.tj-expanded {
+  --Icon-color: currentColor;
+}
+.tj-AccordionSummary-root .tj-AccordionSummary-button {
+  @apply justify-between;
+  gap: inherit;
+  font: inherit;
+}
+.tj-AccordionSummary-indicator {
+  @apply inline-flex;
+}
+.tj-AccordionSummary-indicator.tj-expanded {
+  transform: rotate(180deg);
+}
+.tj-AccordionDetails-root {
+  @apply overflow-hidden grid;
+  border-radius: var(--AccordionDetails-radius);
+  grid-template-rows: 0fr;
+  margin-inline: calc(-1 * var(--ListItem-paddingLeft))
+    calc(-1 * var(--ListItem-paddingRight));
+  transition: var(--AccordionDetails-transition);
+}
+.tj-AccordionDetails-root.tj-expanded {
+  grid-template-rows: 1fr;
+}
+.tj-AccordionDetails-root.tj-expanded,
+.tj-AccordionDetails-content.tj-expanded {
+  transition: var(--tj-expandedTransition, var(--AccordionDetails-transition));
+}
+.tj-AccordionDetails-content {
+  @apply flex flex-col overflow-hidden;
+  padding-inline: var(--ListItem-paddingLeft) var(--ListItem-paddingRight);
+  padding-block: 0;
+  transition: var(--AccordionDetails-transition);
+}
+.tj-AccordionDetails-content.tj-expanded {
+  padding-block: calc(var(--ListItem-paddingY) / 2)
+    calc(2.5 * var(--ListItem-paddingY));
+}

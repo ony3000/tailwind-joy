@@ -1,0 +1,219 @@
+---
+import Search from "@astrojs/starlight/components/Search.astro";
+import ThemeSelect from "@astrojs/starlight/components/ThemeSelect.astro";
+import LanguageSelect from "@astrojs/starlight/components/LanguageSelect.astro";
+import SocialIcons from "@astrojs/starlight/components/SocialIcons.astro";
+const { lang, siteTitleHref, hasSidebar } = Astro.locals.starlightRoute;
+const ko = lang === "ko";
+const base = ko ? "/ko" : "";
+const items = [
+  [ko ? "가이드" : "Guides", "/docs/getting-started/overview/"],
+  [ko ? "컴포넌트" : "Components", "/docs/components/"],
+  ["API", "/docs/apis/"],
+];
+---
+
+<div class:list={["mast", { wide: !hasSidebar }]}>
+  <a class="brand" href={siteTitleHref} translate="no">
+    <img src="/logo.svg" width="30" height="30" alt="" />
+    Tailwind Joy
+  </a>
+  <nav aria-label={ko ? "주요 메뉴" : "Main navigation"}>
+    {items.map(([label, path]) => (
+      <a
+        href={base + path}
+        aria-current={
+          Astro.url.pathname.startsWith(
+            base + path.split("/").slice(0, 3).join("/") + "/",
+          )
+            ? "true"
+            : undefined
+        }
+      >
+        {label}
+      </a>
+    ))}
+  </nav>
+  <div class="lookup">
+    <Search />
+  </div>
+  <div class="social">
+    <SocialIcons />
+  </div>
+  <div class="mode">
+    <ThemeSelect />
+  </div>
+  <div class="lang">
+    <LanguageSelect />
+  </div>
+</div>
+<script>
+  // Starlight renders the fixed header and the mobile menu as siblings.
+  // Let Modal and Drawer compensate both for the missing scrollbar.
+  for (const el of document.querySelectorAll(
+    ".page > header, .page > nav.sidebar",
+  )) {
+    el.classList.add("mui-fixed");
+  }
+</script>
+<script is:inline>
+  // Starlight adds a platform-specific shortcut after rendering its search button.
+  // Keep the accessible name in sync with the complete visible label.
+  (() => {
+    const button = document.querySelector("site-search [data-open-modal]");
+    const keys = button?.querySelector("kbd")?.textContent.trim();
+    if (keys)
+      button.setAttribute(
+        "aria-label",
+        button.getAttribute("aria-label") + " " + keys,
+      );
+  })();
+</script>
+<style>
+  .mast,
+  .brand,
+  .mast nav,
+  .social {
+    display: flex;
+    align-items: center;
+  }
+  .mast {
+    height: 100%;
+    gap: 1.35rem;
+    color: var(--muted);
+    max-width: 105rem;
+    margin-inline: auto;
+  }
+  .mast.wide {
+    max-width: 75rem;
+  }
+  .brand {
+    gap: 0.55rem;
+    font-size: 1.18rem;
+    font-weight: 750;
+    color: var(--ink);
+    letter-spacing: -0.05em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .mast nav {
+    gap: 1.9rem;
+    margin-inline-start: clamp(1rem, 2.4vw, 3rem);
+  }
+  .mast nav a {
+    font-size: 0.92rem;
+    font-weight: 560;
+  }
+  .mast nav a:is(:hover, [aria-current]) {
+    color: var(--sl-color-text-accent);
+  }
+  .lookup {
+    margin-inline-start: auto;
+    width: clamp(10rem, 22vw, 21rem);
+  }
+  .lookup :global(button[data-open-modal]) {
+    border-radius: 0.6rem;
+    height: 2.35rem;
+    background: var(--wash);
+    border-color: var(--line);
+    color: var(--muted);
+  }
+  .lookup :global(button[data-open-modal]:hover) {
+    border-color: var(--sl-color-accent);
+  }
+  .lookup :global(button[data-open-modal] > kbd) {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--line);
+  }
+  .social :global(a) {
+    color: var(--ink);
+    font-size: 1.18rem;
+  }
+  .mode,
+  .lang {
+    line-height: 1;
+  }
+  .mode :global(select),
+  .lang :global(select) {
+    color: var(--muted);
+  }
+  .mode :global(select) {
+    width: 2.4rem;
+    color: transparent;
+    padding: 0;
+    margin: 0;
+    height: 2.4rem;
+  }
+  .mode :global(.caret) {
+    display: none;
+  }
+  .mode :global(.label-icon) {
+    font-size: 1.12rem;
+    left: 0.68rem;
+    color: var(--muted);
+  }
+  .lang {
+    margin-inline-start: -0.5rem;
+  }
+  @media (max-width: 65rem) {
+    .mast {
+      gap: 0.8rem;
+    }
+    .mast nav {
+      margin-inline-start: 0.5rem;
+      gap: 1.25rem;
+    }
+    .social {
+      display: none;
+    }
+  }
+  @media (max-width: 54rem) {
+    .mast nav {
+      display: none;
+    }
+  }
+  @media (max-width: 49.99rem) {
+    .brand {
+      font-size: 1.07rem;
+      gap: 0.38rem;
+    }
+    .brand img {
+      width: 1.6rem;
+      height: 1.6rem;
+    }
+    .mast {
+      gap: 0.3rem;
+    }
+    .lookup {
+      width: auto;
+    }
+    .lookup :global(button[data-open-modal]) {
+      background: transparent;
+    }
+    .lang {
+      margin: 0;
+    }
+    .lang :global(.label-icon) {
+      left: 0.5rem;
+      font-size: 1.12rem;
+    }
+    .lang :global(.caret) {
+      display: none;
+    }
+    .lang :global(select) {
+      width: 2.1rem;
+      height: 2.35rem;
+      color: transparent;
+      padding: 0;
+      margin: 0;
+    }
+  }
+  @media (max-width: 22rem) {
+    .mast {
+      gap: 0;
+    }
+    .mast:not(.wide) .mode {
+      display: none;
+    }
+  }
+</style>

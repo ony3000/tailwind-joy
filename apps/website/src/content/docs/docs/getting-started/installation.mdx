@@ -1,0 +1,58 @@
+---
+title: Installation
+description: Install Tailwind Joy in a React 19 app with Tailwind CSS 4.
+---
+
+## Install the package
+
+In an app with React 19 and React DOM 19, install Tailwind Joy.
+
+```sh
+pnpm add tailwind-joy
+```
+
+## Configure Tailwind CSS 4
+
+Already using Tailwind CSS 4? [Import the styles](#import-the-styles). For a Vite React TypeScript app, install the following development dependencies and add the plugin.
+
+```sh
+pnpm add -D tailwindcss@4 @tailwindcss/vite@4 @types/react@19 @types/react-dom@19
+```
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+});
+```
+
+## Import the styles
+
+Import your global CSS once in `src/main.tsx`. Keep the following order in that CSS file.
+
+```css title="src/index.css"
+@import "tailwindcss";
+@import "tailwind-joy/styles.css";
+```
+
+The library ships compiled component styles. Your build scans your own utility classes. It needs no package safelist or theme provider.
+
+The default breakpoints work out of the box. If you change breakpoints in `@theme`, follow [Styling and layout](/docs/getting-started/styling/) to connect the CLI and `BreakpointProvider`.
+
+## Render a component
+
+Replace `src/App.tsx` with this example and run `pnpm dev` in your app.
+
+import { Code } from "@astrojs/starlight/components";
+import Agreement from "../../../../guide/FirstEn";
+import code from "../../../../guide/FirstEn.tsx?raw";
+
+<Code code={code} lang="tsx" title="src/App.tsx" />
+<div class="not-content guide-example">
+  <Agreement client:load />
+</div>
+
+Check the box to enable the button. Clicking the button clears the checkbox. Rounded corners come from the app’s `rounded-xl` utility. Continue to [basic usage](/docs/getting-started/usage/).

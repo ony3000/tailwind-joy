@@ -2,7 +2,7 @@ packages:
   - apps/*
   - packages/*
 onlyBuiltDependencies:
-  - '@biomejs/biome'
-  - core-js
-  - core-js-pure
   - esbuild
+overrides:
+  # Starlight 0.43 uses markdown-satteri 0.4. MDX 8.2 requires 0.5.
+  "@astrojs/starlight>@astrojs/mdx": 8.1.6

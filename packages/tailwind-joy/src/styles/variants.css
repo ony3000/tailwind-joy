@@ -1,0 +1,654 @@
+/* Resolve palette and variant separately so nested components can switch either. */
+.tj-colorPrimary {
+  --tj-50: var(--variant-50, var(--joy-palette-primary-50));
+  --tj-100: var(--variant-100, var(--joy-palette-primary-100));
+  --tj-200: var(--variant-200, var(--joy-palette-primary-200));
+  --tj-300: var(--variant-300, var(--joy-palette-primary-300));
+  --tj-400: var(--variant-400, var(--joy-palette-primary-400));
+  --tj-500: var(--variant-500, var(--joy-palette-primary-500));
+  --tj-600: var(--variant-600, var(--joy-palette-primary-600));
+  --tj-700: var(--variant-700, var(--joy-palette-primary-700));
+  --tj-800: var(--variant-800, var(--joy-palette-primary-800));
+  --tj-900: var(--variant-900, var(--joy-palette-primary-900));
+  --tj-plainColor: var(
+    --variant-plainColor,
+    var(--joy-palette-primary-plainColor)
+  );
+  --tj-plainHoverBg: var(
+    --variant-plainHoverBg,
+    var(--joy-palette-primary-plainHoverBg)
+  );
+  --tj-plainActiveBg: var(
+    --variant-plainActiveBg,
+    var(--joy-palette-primary-plainActiveBg)
+  );
+  --tj-plainDisabledColor: var(
+    --variant-plainDisabledColor,
+    var(--joy-palette-primary-plainDisabledColor)
+  );
+  --tj-outlinedColor: var(
+    --variant-outlinedColor,
+    var(--joy-palette-primary-outlinedColor)
+  );
+  --tj-outlinedBorder: var(
+    --variant-outlinedBorder,
+    var(--joy-palette-primary-outlinedBorder)
+  );
+  --tj-outlinedHoverBg: var(
+    --variant-outlinedHoverBg,
+    var(--joy-palette-primary-outlinedHoverBg)
+  );
+  --tj-outlinedActiveBg: var(
+    --variant-outlinedActiveBg,
+    var(--joy-palette-primary-outlinedActiveBg)
+  );
+  --tj-outlinedDisabledColor: var(
+    --variant-outlinedDisabledColor,
+    var(--joy-palette-primary-outlinedDisabledColor)
+  );
+  --tj-outlinedDisabledBorder: var(
+    --variant-outlinedDisabledBorder,
+    var(--joy-palette-primary-outlinedDisabledBorder)
+  );
+  --tj-softColor: var(
+    --variant-softColor,
+    var(--joy-palette-primary-softColor)
+  );
+  --tj-softBg: var(--variant-softBg, var(--joy-palette-primary-softBg));
+  --tj-softHoverBg: var(
+    --variant-softHoverBg,
+    var(--joy-palette-primary-softHoverBg)
+  );
+  --tj-softActiveColor: var(
+    --variant-softActiveColor,
+    var(--joy-palette-primary-softActiveColor)
+  );
+  --tj-softActiveBg: var(
+    --variant-softActiveBg,
+    var(--joy-palette-primary-softActiveBg)
+  );
+  --tj-softDisabledColor: var(
+    --variant-softDisabledColor,
+    var(--joy-palette-primary-softDisabledColor)
+  );
+  --tj-softDisabledBg: var(
+    --variant-softDisabledBg,
+    var(--joy-palette-primary-softDisabledBg)
+  );
+  --tj-solidColor: var(
+    --variant-solidColor,
+    var(--joy-palette-primary-solidColor)
+  );
+  --tj-solidBg: var(--variant-solidBg, var(--joy-palette-primary-solidBg));
+  --tj-solidHoverBg: var(
+    --variant-solidHoverBg,
+    var(--joy-palette-primary-solidHoverBg)
+  );
+  --tj-solidActiveBg: var(
+    --variant-solidActiveBg,
+    var(--joy-palette-primary-solidActiveBg)
+  );
+  --tj-solidDisabledColor: var(
+    --variant-solidDisabledColor,
+    var(--joy-palette-primary-solidDisabledColor)
+  );
+  --tj-solidDisabledBg: var(
+    --variant-solidDisabledBg,
+    var(--joy-palette-primary-solidDisabledBg)
+  );
+  --tj-mainChannel: var(
+    --variant-mainChannel,
+    var(--joy-palette-primary-mainChannel)
+  );
+  --tj-lightChannel: var(
+    --variant-lightChannel,
+    var(--joy-palette-primary-lightChannel)
+  );
+  --tj-darkChannel: var(
+    --variant-darkChannel,
+    var(--joy-palette-primary-darkChannel)
+  );
+  --tj-plainHoverColor: var(--tj-plainColor);
+}
+
+.tj-colorNeutral {
+  --tj-50: var(--variant-50, var(--joy-palette-neutral-50));
+  --tj-100: var(--variant-100, var(--joy-palette-neutral-100));
+  --tj-200: var(--variant-200, var(--joy-palette-neutral-200));
+  --tj-300: var(--variant-300, var(--joy-palette-neutral-300));
+  --tj-400: var(--variant-400, var(--joy-palette-neutral-400));
+  --tj-500: var(--variant-500, var(--joy-palette-neutral-500));
+  --tj-600: var(--variant-600, var(--joy-palette-neutral-600));
+  --tj-700: var(--variant-700, var(--joy-palette-neutral-700));
+  --tj-800: var(--variant-800, var(--joy-palette-neutral-800));
+  --tj-900: var(--variant-900, var(--joy-palette-neutral-900));
+  --tj-plainColor: var(
+    --variant-plainColor,
+    var(--joy-palette-neutral-plainColor)
+  );
+  --tj-plainHoverBg: var(
+    --variant-plainHoverBg,
+    var(--joy-palette-neutral-plainHoverBg)
+  );
+  --tj-plainActiveBg: var(
+    --variant-plainActiveBg,
+    var(--joy-palette-neutral-plainActiveBg)
+  );
+  --tj-plainDisabledColor: var(
+    --variant-plainDisabledColor,
+    var(--joy-palette-neutral-plainDisabledColor)
+  );
+  --tj-outlinedColor: var(
+    --variant-outlinedColor,
+    var(--joy-palette-neutral-outlinedColor)
+  );
+  --tj-outlinedBorder: var(
+    --variant-outlinedBorder,
+    var(--joy-palette-neutral-outlinedBorder)
+  );
+  --tj-outlinedHoverBg: var(
+    --variant-outlinedHoverBg,
+    var(--joy-palette-neutral-outlinedHoverBg)
+  );
+  --tj-outlinedActiveBg: var(
+    --variant-outlinedActiveBg,
+    var(--joy-palette-neutral-outlinedActiveBg)
+  );
+  --tj-outlinedDisabledColor: var(
+    --variant-outlinedDisabledColor,
+    var(--joy-palette-neutral-outlinedDisabledColor)
+  );
+  --tj-outlinedDisabledBorder: var(
+    --variant-outlinedDisabledBorder,
+    var(--joy-palette-neutral-outlinedDisabledBorder)
+  );
+  --tj-softColor: var(
+    --variant-softColor,
+    var(--joy-palette-neutral-softColor)
+  );
+  --tj-softBg: var(--variant-softBg, var(--joy-palette-neutral-softBg));
+  --tj-softHoverBg: var(
+    --variant-softHoverBg,
+    var(--joy-palette-neutral-softHoverBg)
+  );
+  --tj-softActiveColor: var(
+    --variant-softActiveColor,
+    var(--joy-palette-neutral-softActiveColor)
+  );
+  --tj-softActiveBg: var(
+    --variant-softActiveBg,
+    var(--joy-palette-neutral-softActiveBg)
+  );
+  --tj-softDisabledColor: var(
+    --variant-softDisabledColor,
+    var(--joy-palette-neutral-softDisabledColor)
+  );
+  --tj-softDisabledBg: var(
+    --variant-softDisabledBg,
+    var(--joy-palette-neutral-softDisabledBg)
+  );
+  --tj-solidColor: var(
+    --variant-solidColor,
+    var(--joy-palette-neutral-solidColor)
+  );
+  --tj-solidBg: var(--variant-solidBg, var(--joy-palette-neutral-solidBg));
+  --tj-solidHoverBg: var(
+    --variant-solidHoverBg,
+    var(--joy-palette-neutral-solidHoverBg)
+  );
+  --tj-solidActiveBg: var(
+    --variant-solidActiveBg,
+    var(--joy-palette-neutral-solidActiveBg)
+  );
+  --tj-solidDisabledColor: var(
+    --variant-solidDisabledColor,
+    var(--joy-palette-neutral-solidDisabledColor)
+  );
+  --tj-solidDisabledBg: var(
+    --variant-solidDisabledBg,
+    var(--joy-palette-neutral-solidDisabledBg)
+  );
+  --tj-plainHoverColor: var(
+    --variant-plainHoverColor,
+    var(--joy-palette-neutral-plainHoverColor)
+  );
+  --tj-mainChannel: var(
+    --variant-mainChannel,
+    var(--joy-palette-neutral-mainChannel)
+  );
+  --tj-lightChannel: var(
+    --variant-lightChannel,
+    var(--joy-palette-neutral-lightChannel)
+  );
+  --tj-darkChannel: var(
+    --variant-darkChannel,
+    var(--joy-palette-neutral-darkChannel)
+  );
+}
+
+.tj-colorDanger {
+  --tj-50: var(--variant-50, var(--joy-palette-danger-50));
+  --tj-100: var(--variant-100, var(--joy-palette-danger-100));
+  --tj-200: var(--variant-200, var(--joy-palette-danger-200));
+  --tj-300: var(--variant-300, var(--joy-palette-danger-300));
+  --tj-400: var(--variant-400, var(--joy-palette-danger-400));
+  --tj-500: var(--variant-500, var(--joy-palette-danger-500));
+  --tj-600: var(--variant-600, var(--joy-palette-danger-600));
+  --tj-700: var(--variant-700, var(--joy-palette-danger-700));
+  --tj-800: var(--variant-800, var(--joy-palette-danger-800));
+  --tj-900: var(--variant-900, var(--joy-palette-danger-900));
+  --tj-plainColor: var(
+    --variant-plainColor,
+    var(--joy-palette-danger-plainColor)
+  );
+  --tj-plainHoverBg: var(
+    --variant-plainHoverBg,
+    var(--joy-palette-danger-plainHoverBg)
+  );
+  --tj-plainActiveBg: var(
+    --variant-plainActiveBg,
+    var(--joy-palette-danger-plainActiveBg)
+  );
+  --tj-plainDisabledColor: var(
+    --variant-plainDisabledColor,
+    var(--joy-palette-danger-plainDisabledColor)
+  );
+  --tj-outlinedColor: var(
+    --variant-outlinedColor,
+    var(--joy-palette-danger-outlinedColor)
+  );
+  --tj-outlinedBorder: var(
+    --variant-outlinedBorder,
+    var(--joy-palette-danger-outlinedBorder)
+  );
+  --tj-outlinedHoverBg: var(
+    --variant-outlinedHoverBg,
+    var(--joy-palette-danger-outlinedHoverBg)
+  );
+  --tj-outlinedActiveBg: var(
+    --variant-outlinedActiveBg,
+    var(--joy-palette-danger-outlinedActiveBg)
+  );
+  --tj-outlinedDisabledColor: var(
+    --variant-outlinedDisabledColor,
+    var(--joy-palette-danger-outlinedDisabledColor)
+  );
+  --tj-outlinedDisabledBorder: var(
+    --variant-outlinedDisabledBorder,
+    var(--joy-palette-danger-outlinedDisabledBorder)
+  );
+  --tj-softColor: var(--variant-softColor, var(--joy-palette-danger-softColor));
+  --tj-softBg: var(--variant-softBg, var(--joy-palette-danger-softBg));
+  --tj-softHoverBg: var(
+    --variant-softHoverBg,
+    var(--joy-palette-danger-softHoverBg)
+  );
+  --tj-softActiveColor: var(
+    --variant-softActiveColor,
+    var(--joy-palette-danger-softActiveColor)
+  );
+  --tj-softActiveBg: var(
+    --variant-softActiveBg,
+    var(--joy-palette-danger-softActiveBg)
+  );
+  --tj-softDisabledColor: var(
+    --variant-softDisabledColor,
+    var(--joy-palette-danger-softDisabledColor)
+  );
+  --tj-softDisabledBg: var(
+    --variant-softDisabledBg,
+    var(--joy-palette-danger-softDisabledBg)
+  );
+  --tj-solidColor: var(
+    --variant-solidColor,
+    var(--joy-palette-danger-solidColor)
+  );
+  --tj-solidBg: var(--variant-solidBg, var(--joy-palette-danger-solidBg));
+  --tj-solidHoverBg: var(
+    --variant-solidHoverBg,
+    var(--joy-palette-danger-solidHoverBg)
+  );
+  --tj-solidActiveBg: var(
+    --variant-solidActiveBg,
+    var(--joy-palette-danger-solidActiveBg)
+  );
+  --tj-solidDisabledColor: var(
+    --variant-solidDisabledColor,
+    var(--joy-palette-danger-solidDisabledColor)
+  );
+  --tj-solidDisabledBg: var(
+    --variant-solidDisabledBg,
+    var(--joy-palette-danger-solidDisabledBg)
+  );
+  --tj-mainChannel: var(
+    --variant-mainChannel,
+    var(--joy-palette-danger-mainChannel)
+  );
+  --tj-lightChannel: var(
+    --variant-lightChannel,
+    var(--joy-palette-danger-lightChannel)
+  );
+  --tj-darkChannel: var(
+    --variant-darkChannel,
+    var(--joy-palette-danger-darkChannel)
+  );
+  --tj-plainHoverColor: var(--tj-plainColor);
+}
+
+.tj-colorSuccess {
+  --tj-50: var(--variant-50, var(--joy-palette-success-50));
+  --tj-100: var(--variant-100, var(--joy-palette-success-100));
+  --tj-200: var(--variant-200, var(--joy-palette-success-200));
+  --tj-300: var(--variant-300, var(--joy-palette-success-300));
+  --tj-400: var(--variant-400, var(--joy-palette-success-400));
+  --tj-500: var(--variant-500, var(--joy-palette-success-500));
+  --tj-600: var(--variant-600, var(--joy-palette-success-600));
+  --tj-700: var(--variant-700, var(--joy-palette-success-700));
+  --tj-800: var(--variant-800, var(--joy-palette-success-800));
+  --tj-900: var(--variant-900, var(--joy-palette-success-900));
+  --tj-plainColor: var(
+    --variant-plainColor,
+    var(--joy-palette-success-plainColor)
+  );
+  --tj-plainHoverBg: var(
+    --variant-plainHoverBg,
+    var(--joy-palette-success-plainHoverBg)
+  );
+  --tj-plainActiveBg: var(
+    --variant-plainActiveBg,
+    var(--joy-palette-success-plainActiveBg)
+  );
+  --tj-plainDisabledColor: var(
+    --variant-plainDisabledColor,
+    var(--joy-palette-success-plainDisabledColor)
+  );
+  --tj-outlinedColor: var(
+    --variant-outlinedColor,
+    var(--joy-palette-success-outlinedColor)
+  );
+  --tj-outlinedBorder: var(
+    --variant-outlinedBorder,
+    var(--joy-palette-success-outlinedBorder)
+  );
+  --tj-outlinedHoverBg: var(
+    --variant-outlinedHoverBg,
+    var(--joy-palette-success-outlinedHoverBg)
+  );
+  --tj-outlinedActiveBg: var(
+    --variant-outlinedActiveBg,
+    var(--joy-palette-success-outlinedActiveBg)
+  );
+  --tj-outlinedDisabledColor: var(
+    --variant-outlinedDisabledColor,
+    var(--joy-palette-success-outlinedDisabledColor)
+  );
+  --tj-outlinedDisabledBorder: var(
+    --variant-outlinedDisabledBorder,
+    var(--joy-palette-success-outlinedDisabledBorder)
+  );
+  --tj-softColor: var(
+    --variant-softColor,
+    var(--joy-palette-success-softColor)
+  );
+  --tj-softBg: var(--variant-softBg, var(--joy-palette-success-softBg));
+  --tj-softHoverBg: var(
+    --variant-softHoverBg,
+    var(--joy-palette-success-softHoverBg)
+  );
+  --tj-softActiveColor: var(
+    --variant-softActiveColor,
+    var(--joy-palette-success-softActiveColor)
+  );
+  --tj-softActiveBg: var(
+    --variant-softActiveBg,
+    var(--joy-palette-success-softActiveBg)
+  );
+  --tj-softDisabledColor: var(
+    --variant-softDisabledColor,
+    var(--joy-palette-success-softDisabledColor)
+  );
+  --tj-softDisabledBg: var(
+    --variant-softDisabledBg,
+    var(--joy-palette-success-softDisabledBg)
+  );
+  --tj-solidColor: var(
+    --variant-solidColor,
+    var(--joy-palette-success-solidColor)
+  );
+  --tj-solidBg: var(--variant-solidBg, var(--joy-palette-success-solidBg));
+  --tj-solidHoverBg: var(
+    --variant-solidHoverBg,
+    var(--joy-palette-success-solidHoverBg)
+  );
+  --tj-solidActiveBg: var(
+    --variant-solidActiveBg,
+    var(--joy-palette-success-solidActiveBg)
+  );
+  --tj-solidDisabledColor: var(
+    --variant-solidDisabledColor,
+    var(--joy-palette-success-solidDisabledColor)
+  );
+  --tj-solidDisabledBg: var(
+    --variant-solidDisabledBg,
+    var(--joy-palette-success-solidDisabledBg)
+  );
+  --tj-mainChannel: var(
+    --variant-mainChannel,
+    var(--joy-palette-success-mainChannel)
+  );
+  --tj-lightChannel: var(
+    --variant-lightChannel,
+    var(--joy-palette-success-lightChannel)
+  );
+  --tj-darkChannel: var(
+    --variant-darkChannel,
+    var(--joy-palette-success-darkChannel)
+  );
+  --tj-plainHoverColor: var(--tj-plainColor);
+}
+
+.tj-colorWarning {
+  --tj-50: var(--variant-50, var(--joy-palette-warning-50));
+  --tj-100: var(--variant-100, var(--joy-palette-warning-100));
+  --tj-200: var(--variant-200, var(--joy-palette-warning-200));
+  --tj-300: var(--variant-300, var(--joy-palette-warning-300));
+  --tj-400: var(--variant-400, var(--joy-palette-warning-400));
+  --tj-500: var(--variant-500, var(--joy-palette-warning-500));
+  --tj-600: var(--variant-600, var(--joy-palette-warning-600));
+  --tj-700: var(--variant-700, var(--joy-palette-warning-700));
+  --tj-800: var(--variant-800, var(--joy-palette-warning-800));
+  --tj-900: var(--variant-900, var(--joy-palette-warning-900));
+  --tj-plainColor: var(
+    --variant-plainColor,
+    var(--joy-palette-warning-plainColor)
+  );
+  --tj-plainHoverBg: var(
+    --variant-plainHoverBg,
+    var(--joy-palette-warning-plainHoverBg)
+  );
+  --tj-plainActiveBg: var(
+    --variant-plainActiveBg,
+    var(--joy-palette-warning-plainActiveBg)
+  );
+  --tj-plainDisabledColor: var(
+    --variant-plainDisabledColor,
+    var(--joy-palette-warning-plainDisabledColor)
+  );
+  --tj-outlinedColor: var(
+    --variant-outlinedColor,
+    var(--joy-palette-warning-outlinedColor)
+  );
+  --tj-outlinedBorder: var(
+    --variant-outlinedBorder,
+    var(--joy-palette-warning-outlinedBorder)
+  );
+  --tj-outlinedHoverBg: var(
+    --variant-outlinedHoverBg,
+    var(--joy-palette-warning-outlinedHoverBg)
+  );
+  --tj-outlinedActiveBg: var(
+    --variant-outlinedActiveBg,
+    var(--joy-palette-warning-outlinedActiveBg)
+  );
+  --tj-outlinedDisabledColor: var(
+    --variant-outlinedDisabledColor,
+    var(--joy-palette-warning-outlinedDisabledColor)
+  );
+  --tj-outlinedDisabledBorder: var(
+    --variant-outlinedDisabledBorder,
+    var(--joy-palette-warning-outlinedDisabledBorder)
+  );
+  --tj-softColor: var(
+    --variant-softColor,
+    var(--joy-palette-warning-softColor)
+  );
+  --tj-softBg: var(--variant-softBg, var(--joy-palette-warning-softBg));
+  --tj-softHoverBg: var(
+    --variant-softHoverBg,
+    var(--joy-palette-warning-softHoverBg)
+  );
+  --tj-softActiveColor: var(
+    --variant-softActiveColor,
+    var(--joy-palette-warning-softActiveColor)
+  );
+  --tj-softActiveBg: var(
+    --variant-softActiveBg,
+    var(--joy-palette-warning-softActiveBg)
+  );
+  --tj-softDisabledColor: var(
+    --variant-softDisabledColor,
+    var(--joy-palette-warning-softDisabledColor)
+  );
+  --tj-softDisabledBg: var(
+    --variant-softDisabledBg,
+    var(--joy-palette-warning-softDisabledBg)
+  );
+  --tj-solidColor: var(
+    --variant-solidColor,
+    var(--joy-palette-warning-solidColor)
+  );
+  --tj-solidBg: var(--variant-solidBg, var(--joy-palette-warning-solidBg));
+  --tj-solidHoverBg: var(
+    --variant-solidHoverBg,
+    var(--joy-palette-warning-solidHoverBg)
+  );
+  --tj-solidActiveBg: var(
+    --variant-solidActiveBg,
+    var(--joy-palette-warning-solidActiveBg)
+  );
+  --tj-solidDisabledColor: var(
+    --variant-solidDisabledColor,
+    var(--joy-palette-warning-solidDisabledColor)
+  );
+  --tj-solidDisabledBg: var(
+    --variant-solidDisabledBg,
+    var(--joy-palette-warning-solidDisabledBg)
+  );
+  --tj-mainChannel: var(
+    --variant-mainChannel,
+    var(--joy-palette-warning-mainChannel)
+  );
+  --tj-lightChannel: var(
+    --variant-lightChannel,
+    var(--joy-palette-warning-lightChannel)
+  );
+  --tj-darkChannel: var(
+    --variant-darkChannel,
+    var(--joy-palette-warning-darkChannel)
+  );
+  --tj-plainHoverColor: var(--tj-plainColor);
+}
+
+.tj-variantPlain {
+  --variant-borderWidth: 0px;
+  --tj-variantColor: var(--tj-plainColor);
+  --tj-variantBg: initial;
+  --tj-variantBorder: initial;
+  --tj-variantHoverBg: var(--tj-plainHoverBg);
+  --tj-variantHoverColor: var(--tj-plainHoverColor);
+  --tj-variantActiveColor: initial;
+  --tj-variantActiveBg: var(--tj-plainActiveBg);
+  --tj-variantDisabledColor: var(--tj-plainDisabledColor);
+  --tj-variantDisabledBg: initial;
+  --tj-variantDisabledBorder: initial;
+}
+
+.tj-variantOutlined {
+  --variant-borderWidth: 1px;
+  --tj-variantColor: var(--tj-outlinedColor);
+  --tj-variantBg: initial;
+  --tj-variantBorder: var(--tj-outlinedBorder);
+  --tj-variantHoverBg: var(--tj-outlinedHoverBg);
+  --tj-variantHoverColor: initial;
+  --tj-variantActiveColor: initial;
+  --tj-variantActiveBg: var(--tj-outlinedActiveBg);
+  --tj-variantDisabledColor: var(--tj-outlinedDisabledColor);
+  --tj-variantDisabledBg: initial;
+  --tj-variantDisabledBorder: var(--tj-outlinedDisabledBorder);
+}
+
+.tj-variantSoft {
+  --variant-borderWidth: 0px;
+  --tj-variantColor: var(--tj-softColor);
+  --tj-variantBg: var(--tj-softBg);
+  --tj-variantBorder: initial;
+  --tj-variantHoverBg: var(--tj-softHoverBg);
+  --tj-variantHoverColor: initial;
+  --tj-variantActiveColor: var(--tj-softActiveColor);
+  --tj-variantActiveBg: var(--tj-softActiveBg);
+  --tj-variantDisabledColor: var(--tj-softDisabledColor);
+  --tj-variantDisabledBg: var(--tj-softDisabledBg);
+  --tj-variantDisabledBorder: initial;
+}
+
+.tj-variantSolid {
+  --variant-borderWidth: 0px;
+  --tj-variantColor: var(--tj-solidColor);
+  --tj-variantBg: var(--tj-solidBg);
+  --tj-variantBorder: initial;
+  --tj-variantHoverBg: var(--tj-solidHoverBg);
+  --tj-variantHoverColor: initial;
+  --tj-variantActiveColor: initial;
+  --tj-variantActiveBg: var(--tj-solidActiveBg);
+  --tj-variantDisabledColor: var(--tj-solidDisabledColor);
+  --tj-variantDisabledBg: var(--tj-solidDisabledBg);
+  --tj-variantDisabledBorder: initial;
+}
+.tj-surface {
+  --tj-surfaceFallback: initial;
+  color: var(--tj-variantColor);
+  background-color: var(--tj-variantBg, var(--tj-surfaceFallback, transparent));
+}
+.tj-surface.tj-variantOutlined {
+  border: var(--variant-borderWidth) solid var(--tj-variantBorder);
+}
+
+@media (hover: hover) {
+  .tj-interactive:hover {
+    color: var(--tj-variantHoverColor, var(--tj-variantColor));
+    background-color: var(--tj-variantHoverBg);
+  }
+}
+.tj-interactive:active,
+.tj-interactive.tj-active,
+.tj-interactive[aria-pressed="true"] {
+  background-color: var(--tj-variantActiveBg);
+}
+.tj-interactive.tj-variantSoft:is(:active, .tj-active, [aria-pressed="true"]) {
+  color: var(--tj-variantActiveColor);
+}
+.tj-interactive.tj-disabled {
+  @apply pointer-events-none cursor-default;
+  --Icon-color: currentColor;
+  color: var(--tj-variantDisabledColor);
+  border-color: var(--tj-variantDisabledBorder, currentColor);
+  background-color: var(
+    --tj-variantDisabledBg,
+    var(--tj-surfaceFallback, transparent)
+  );
+}
+
+.tj-focus:is(.tj-focusVisible, :focus-visible) {
+  outline-offset: var(--focus-outline-offset, var(--joy-focus-thickness));
+  outline: var(--joy-focus-thickness) solid var(--joy-palette-focusVisible);
+}

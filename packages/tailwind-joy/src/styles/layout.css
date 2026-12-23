@@ -1,0 +1,29 @@
+.tj-Container-root {
+  @apply w-full box-border mx-auto;
+}
+.tj-Container-root.tj-gutters {
+  padding-inline: calc(var(--joy-spacing) * 2);
+}
+
+.tj-Stack-root {
+  @apply flex;
+}
+.tj-Stack-root.tj-useGap {
+  gap: var(--tj-stackGap);
+}
+.tj-Stack-root.tj-useMargins > :not(style) {
+  margin: 0;
+}
+.tj-Stack-root.tj-useMargins > :not(style) ~ :not(style) {
+  margin: var(--tj-itemMargin);
+}
+
+.tj-Grid-root {
+  @apply box-border;
+  min-width: 0;
+}
+.tj-Grid-root.tj-container {
+  @apply flex;
+  flex-wrap: var(--tj-gridWrap);
+  gap: var(--Grid-rowSpacing) var(--Grid-columnSpacing);
+}

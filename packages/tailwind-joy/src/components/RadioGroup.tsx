@@ -1,167 +1,146 @@
-import { clsx } from 'clsx';
-import type { ComponentProps, ForwardedRef } from 'react';
-import { createContext, forwardRef, createElement, useMemo } from 'react';
-import { r, twMerge, useUniqueId } from '../base/alias';
-import { theme } from '../base/theme';
+"use client";
+import * as React from "react";
+import clsx from "clsx";
+import type { OverridableComponent } from "@mui/types";
+import {
+  unstable_capitalize as capitalize,
+  unstable_useControlled as useControlled,
+  unstable_useId as useId,
+} from "@mui/utils";
+import RadioGroupContext from "./RadioGroupContext.js";
+import FormControlContext from "./FormControlContext.js";
+import useSlot from "../internal/useSlot.js";
+import { slotClasses } from "../internal/classes.js";
 import type {
-  ReactTags,
-  DynamicComponentProps,
-  Difference,
-  BaseVariants,
-  GeneratorInput,
-} from '../base/types';
-import { excludeClassName } from '../base/utils';
+  RadioGroupProps,
+  RadioGroupOwnerState,
+  RadioGroupTypeMap,
+} from "./RadioGroupProps.js";
 
-type PassingProps = Pick<
-  ComponentProps<'input'>,
-  'defaultValue' | 'name' | 'onChange' | 'value'
->;
-
-export const RadioGroupContext = createContext<
-  Partial<
-    Pick<BaseVariants, 'size'> & {
-      disableIcon?: boolean;
-      overlay?: boolean;
-    } & PassingProps
-  >
->({});
-
-function radioGroupRootVariants(
-  props?: BaseVariants & {
-    orientation?: 'horizontal' | 'vertical';
-  },
-) {
-  const {
-    color = 'neutral',
-    size = 'md',
-    variant = 'plain',
-    orientation = 'vertical',
-  } = props ?? {};
-
-  return twMerge(
-    clsx([
-      'tj-radio-group-root group/tj-radio-group',
-      size === 'sm' && '[--RadioGroup-gap:0.625rem]',
-      size === 'md' && '[--RadioGroup-gap:0.875rem]',
-      size === 'lg' && '[--RadioGroup-gap:1.25rem]',
-      'flex',
-      r`m-[var(--unstable\_RadioGroup-margin)]`,
-      orientation === 'horizontal' ? 'flex-row' : 'flex-col',
-      'rounded-[6px]',
-      theme.variants[variant][color].className,
-      orientation === 'horizontal' && 'gap-x-[var(--RadioGroup-gap)]',
-      orientation === 'vertical' && 'gap-y-[var(--RadioGroup-gap)]',
-    ]),
-  );
-}
-
-type RadioGroupRootVariants = BaseVariants & {
-  disableIcon?: boolean;
-  orientation?: 'horizontal' | 'vertical';
-  overlay?: boolean;
-} & {
-  slotProps?: {
-    root?: ComponentProps<'div'>;
+const useUtilityClasses = (ownerState: RadioGroupOwnerState) => {
+  const { orientation, size, variant, color } = ownerState;
+  const slots = {
+    root: [
+      "root",
+      orientation,
+      variant && `variant${capitalize(variant)}`,
+      color && `color${capitalize(color)}`,
+      size && `size${capitalize(size)}`,
+    ],
   };
-} & PassingProps;
 
-type RadioGroupRootProps<T extends ReactTags> = Difference<
-  DynamicComponentProps<T>,
-  RadioGroupRootVariants
-> &
-  RadioGroupRootVariants;
+  return slotClasses("RadioGroup", slots);
+};
 
-function RadioGroupRoot<T extends ReactTags = 'div'>(
-  {
-    // ---- passing props ----
-    // base variants
-    size = 'md',
+const RadioGroup = React.forwardRef(function RadioGroup(inProps, ref) {
+  const props = inProps as RadioGroupProps;
 
-    // non-base variants
+  const {
+    className,
+    component,
+    children,
+    name: nameProp,
     defaultValue,
     disableIcon = false,
-    name,
+    overlay,
+    value: valueProp,
     onChange,
-    overlay = false,
-    value,
-    // -----------------------
-
-    // ---- non-passing props ----
-    // base variants
-    color = 'neutral',
-    variant = 'plain',
-
-    // non-base variants
-    className,
-    orientation = 'vertical',
-
-    // slot props
+    color = "neutral",
+    variant = "plain",
+    size: sizeProp = "md",
+    orientation = "vertical",
+    role = "radiogroup",
+    slots = {},
     slotProps = {},
+    ...other
+  } = props;
 
-    // others
-    component = 'div',
-    children,
-    ...otherProps
-    // ---------------------------
-  }: RadioGroupRootProps<T>,
-  ref: ForwardedRef<unknown>,
-) {
-  const instanceName = useUniqueId();
-  const slotPropsWithoutClassName = useMemo(
-    () => excludeClassName(slotProps),
-    [slotProps],
+  const [value, setValueState] = useControlled({
+    controlled: valueProp,
+    default: defaultValue,
+    name: "RadioGroup",
+  });
+  const formControl = React.useContext(FormControlContext);
+  const size = inProps.size || formControl?.size || sizeProp;
+
+  const ownerState = {
+    orientation,
+    size,
+    variant,
+    color,
+    role,
+    ...props,
+  };
+
+  const classes = useUtilityClasses(ownerState);
+
+  const name = useId(nameProp);
+
+  const contextValue = React.useMemo(
+    () => ({
+      disableIcon,
+      overlay,
+      orientation,
+      size,
+      name,
+      value,
+      onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+        setValueState(event.target.value);
+
+        if (onChange) {
+          onChange(event);
+        }
+      },
+    }),
+    [
+      disableIcon,
+      name,
+      onChange,
+      overlay,
+      orientation,
+      setValueState,
+      size,
+      value,
+    ],
   );
+
+  const [SlotRoot, rootProps] = useSlot("root", {
+    ref,
+    className: clsx(classes.root, className, "tj-surface"),
+    elementType: "div",
+    externalForwardedProps: { ...other, component, slots, slotProps },
+    ownerState,
+    additionalProps: {
+      role,
+      // The `id` is just for the completeness, it does not have any effect because RadioGroup (div) is non-labelable element
+      // MDN: "If it is not a labelable element, then the for attribute has no effect"
+      // https://developer.mozilla.org/en-US/docs/Web/HTML/Element/label#attr-for
+      id: formControl?.htmlFor,
+      "aria-labelledby": formControl?.labelId,
+      "aria-describedby": formControl?.["aria-describedby"],
+    },
+  });
 
   return (
-    <RadioGroupContext.Provider
-      value={{
-        size,
-        defaultValue,
-        disableIcon,
-        overlay,
-        name: name ?? instanceName,
-        value,
-        onChange,
-      }}
-    >
-      {createElement(
-        component,
-        {
-          ref,
-          role: 'radiogroup',
-          className: twMerge(
-            radioGroupRootVariants({
-              color,
-              size,
-              variant,
-              orientation,
-            }),
-            className,
-            slotProps.root?.className ?? '',
-          ),
-          ...otherProps,
-          ...(slotPropsWithoutClassName.root ?? {}),
-        },
-        children,
-      )}
+    <RadioGroupContext.Provider value={contextValue}>
+      <SlotRoot {...rootProps}>
+        {/* Prevent radios from getting the FormControl's context because a single FormControl can only have one Radio */}
+        <FormControlContext.Provider value={undefined}>
+          {React.Children.map(children, (child, index) =>
+            React.isValidElement(child)
+              ? React.cloneElement(child, {
+                  // to let Radio knows when to apply margin(Inline|Block)Start
+                  ...(index === 0 && { "data-first-child": "" }),
+                  ...(index === React.Children.count(children) - 1 && {
+                    "data-last-child": "",
+                  }),
+                  "data-parent": "RadioGroup",
+                } as Record<string, string>)
+              : child,
+          )}
+        </FormControlContext.Provider>
+      </SlotRoot>
     </RadioGroupContext.Provider>
   );
-}
-
-export const RadioGroup = forwardRef(RadioGroupRoot) as <
-  T extends ReactTags = 'div',
->(
-  props: RadioGroupRootProps<T> & { ref?: ForwardedRef<unknown> },
-) => JSX.Element;
-
-export const generatorInputs: GeneratorInput[] = [
-  {
-    generatorFn: radioGroupRootVariants,
-    variants: {
-      color: ['primary', 'neutral', 'danger', 'success', 'warning'],
-      size: ['sm', 'md', 'lg'],
-      variant: ['solid', 'soft', 'outlined', 'plain'],
-      orientation: ['horizontal', 'vertical'],
-    },
-  },
-];
+}) as OverridableComponent<RadioGroupTypeMap>;
+export default RadioGroup;

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "buildCommand": "pnpm run build",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/docs/components/icon-adapter",
+      "destination": "/docs/getting-started/migration/#icons",
+      "permanent": true
+    },
+    {
+      "source": "/docs/utils/icon-class",
+      "destination": "/docs/getting-started/migration/#icons",
+      "permanent": true
+    },
+    {
+      "source": "/docs/apis/icon-adapter",
+      "destination": "/docs/getting-started/migration/#icons",
+      "permanent": true
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+.tj-Checkbox-root {
+  @apply inline-flex relative;
+  --Icon-fontSize: var(--Checkbox-size);
+  line-height: var(--Checkbox-size);
+  color: var(--joy-palette-text-primary);
+}
+.tj-Checkbox-root.tj-overlay {
+  position: initial;
+}
+.tj-Checkbox-root.tj-sizeSm {
+  --Checkbox-size: 1rem;
+  font-size: var(--joy-fontSize-sm);
+  gap: var(--Checkbox-gap, 0.5rem);
+}
+.tj-Checkbox-root.tj-sizeMd {
+  --Checkbox-size: 1.25rem;
+  font-size: var(--joy-fontSize-md);
+  gap: var(--Checkbox-gap, 0.625rem);
+}
+.tj-Checkbox-root.tj-sizeLg {
+  --Checkbox-size: 1.5rem;
+  font-size: var(--joy-fontSize-lg);
+  gap: var(--Checkbox-gap, 0.75rem);
+}
+.tj-Checkbox-root.tj-sizeSm ~ * {
+  --FormHelperText-margin: 0 0 0 1.5rem;
+}
+.tj-Checkbox-root.tj-sizeMd ~ * {
+  --FormHelperText-margin: 0.25rem 0 0 1.875rem;
+}
+.tj-Checkbox-root.tj-sizeLg ~ * {
+  --FormHelperText-margin: 0.375rem 0 0 2.25rem;
+}
+.tj-Checkbox-root.tj-disabled {
+  color: var(--tj-plainDisabledColor);
+}
+.tj-Checkbox-root.tj-disableIcon {
+  color: var(--tj-variantColor);
+}
+.tj-Checkbox-root.tj-disableIcon.tj-disabled {
+  color: var(--tj-variantDisabledColor);
+}
+
+.tj-Checkbox-checkbox {
+  @apply inline-flex items-center justify-center box-border shrink-0;
+  --Icon-color: currentColor;
+  border-radius: min(var(--joy-radius-sm), 0.25rem);
+  width: var(--Checkbox-size);
+  height: var(--Checkbox-size);
+}
+.tj-Checkbox-checkbox.tj-colorNeutral:not(
+    .tj-variantSolid,
+    .tj-checked,
+    .tj-indeterminate,
+    .tj-disabled
+  ) {
+  --Icon-color: var(--joy-palette-text-icon);
+}
+.tj-Checkbox-action {
+  @apply absolute text-left;
+  z-index: 1;
+  inset: calc(-1 * var(--variant-borderWidth, 0px));
+  border-radius: var(--Checkbox-actionRadius, inherit);
+}
+.tj-Checkbox-root.tj-overlay .tj-Checkbox-action {
+  border-radius: var(
+    --Checkbox-actionRadius,
+    var(--unstable_actionRadius, inherit)
+  );
+}
+.tj-Checkbox-input {
+  @apply absolute opacity-0 w-full h-full cursor-pointer;
+  margin: 0;
+}
+.tj-Checkbox-label {
+  @apply flex-1;
+  min-width: 0;
+}
+.tj-Checkbox-root.tj-disableIcon .tj-Checkbox-checkbox {
+  @apply contents;
+}
+.tj-Checkbox-root.tj-disableIcon .tj-Checkbox-label {
+  @apply pointer-events-none;
+  z-index: 1;
+}
+
+.tj-Checkbox-checkbox.tj-surface {
+  --tj-surfaceFallback: var(--joy-palette-background-surface);
+}
+.tj-Checkbox-input,
+.tj-Switch-input,
+.tj-Radio-input {
+  font: revert;
+  color: revert;
+}

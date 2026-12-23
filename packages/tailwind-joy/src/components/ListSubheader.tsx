@@ -1,186 +1,86 @@
-import { clsx } from 'clsx';
-import type {
-  ComponentProps,
-  ForwardedRef,
-  Dispatch,
-  SetStateAction,
-} from 'react';
+"use client";
+import * as React from "react";
+import clsx from "clsx";
+import type { OverridableComponent } from "@mui/types";
 import {
-  forwardRef,
-  createContext,
-  createElement,
-  useContext,
-  useMemo,
-  useEffect,
-} from 'react';
-import { r, twMerge, useUniqueId } from '../base/alias';
-import { paddingBlock } from '../base/conditional';
-import { addPrefix, toVariableClass } from '../base/modifier';
-import { theme } from '../base/theme';
-import { baseTokens, colorTokens } from '../base/tokens';
+  unstable_useId as useId,
+  unstable_capitalize as capitalize,
+} from "@mui/utils";
+import ListSubheaderContext from "./ListSubheaderContext.js";
+import useSlot from "../internal/useSlot.js";
+import { slotClasses } from "../internal/classes.js";
 import type {
-  ReactTags,
-  DynamicComponentProps,
-  Difference,
-  BaseVariants,
-  GeneratorInput,
-} from '../base/types';
-import { isTailwindVersion4, excludeClassName } from '../base/utils';
+  ListSubheaderProps,
+  ListSubheaderOwnerState,
+  ListSubheaderTypeMap,
+} from "./ListSubheaderProps.js";
 
-export const ListSubheaderContext = createContext<
-  undefined | Dispatch<SetStateAction<string>>
->(undefined);
-
-function listSubheaderRootVariants(
-  props?: Pick<BaseVariants, 'color' | 'variant'> & {
-    isTailwind4?: boolean;
-    instanceColor?: BaseVariants['color'];
-    sticky?: boolean;
-  },
-) {
-  const {
-    color,
-    variant,
-    isTailwind4 = false,
-    instanceColor,
-    sticky = false,
-  } = props ?? {};
-
-  return twMerge(
-    clsx([
-      'tj-list-subheader-root group/tj-list-subheader',
-      'box-border',
-      'flex',
-      'items-center',
-      '[margin-inline:var(--ListItem-marginInline)]',
-      paddingBlock(isTailwind4, 'var(--ListItem-paddingY)'),
-      'ps-[var(--ListItem-paddingLeft)]',
-      'pe-[var(--ListItem-paddingRight)]',
-      '[min-block-size:var(--ListItem-minHeight)]',
-      theme.typography['body-xs'].className,
-      'text-[length:max(0.75em,0.625rem)]',
-      'uppercase',
-      'tracking-[0.1em]',
-      sticky && [
-        'sticky',
-        'top-[var(--ListItem-stickyTop,0px)]',
-        'z-[1]',
-        'bg-[color:var(--ListItem-stickyBackground)]',
-      ],
-      color
-        ? baseTokens[color].mainChannel.replace(
-            /(joy-[a-z0-9]+-[a-z0-9]+)/g,
-            r`text-[color:var(--\_Link-color,var(--$1))]`,
-          )
-        : colorTokens.text.tertiary,
-      instanceColor &&
-        addPrefix(
-          toVariableClass(baseTokens.text.secondary, '_Link-color'),
-          '[&:not([data-skip-inverted-colors])]:',
-        ),
-      variant && color && theme.variants[variant][color].className,
-    ]),
-  );
-}
-
-type ListSubheaderRootVariants = Pick<BaseVariants, 'color' | 'variant'> & {
-  sticky?: boolean;
-} & {
-  slotProps?: {
-    root?: ComponentProps<'div'>;
+const useUtilityClasses = (ownerState: ListSubheaderOwnerState) => {
+  const { variant, color, sticky } = ownerState;
+  const slots = {
+    root: [
+      "root",
+      sticky && "sticky",
+      color && `color${capitalize(color)}`,
+      variant && `variant${capitalize(variant)}`,
+    ],
   };
+
+  return slotClasses("ListSubheader", slots);
 };
 
-type ListSubheaderRootProps<T extends ReactTags> = Difference<
-  DynamicComponentProps<T>,
-  ListSubheaderRootVariants
-> &
-  ListSubheaderRootVariants;
+const ListSubheader = React.forwardRef(function ListSubheader(inProps, ref) {
+  const props = inProps as ListSubheaderProps;
 
-function ListSubheaderRoot<T extends ReactTags = 'div'>(
-  {
-    // ---- non-passing props ----
-    // base variants
-    color,
-    variant,
-
-    // non-base variants
-    className,
-    id,
-    sticky = false,
-
-    // slot props
-    slotProps = {},
-
-    // others
-    component = 'div',
-    children,
-    ...otherProps
-    // ---------------------------
-  }: ListSubheaderRootProps<T>,
-  ref: ForwardedRef<unknown>,
-) {
-  const instanceId = useUniqueId();
-  const setSubheaderId = useContext(ListSubheaderContext);
-  const slotPropsWithoutClassName = useMemo(
-    () => excludeClassName(slotProps),
-    [slotProps],
-  );
-
-  const refinedId = id ?? instanceId;
-  const refinedColor = variant ? (color ?? 'neutral') : color;
-
-  useEffect(() => {
-    if (setSubheaderId) {
-      setSubheaderId(refinedId);
-    }
-  }, [setSubheaderId, refinedId]);
-
-  return createElement(
+  const {
     component,
-    {
-      ref,
-      className: twMerge(
-        listSubheaderRootVariants({
-          color: refinedColor,
-          variant,
-          isTailwind4: isTailwindVersion4(),
-          instanceColor: color,
-          sticky,
-        }),
-        className,
-        slotProps.root?.className ?? '',
-      ),
-      id: refinedId,
-      ...otherProps,
-      ...(slotPropsWithoutClassName.root ?? {}),
-    },
+    className,
     children,
-  );
-}
+    id: idOverride,
+    sticky = false,
+    variant,
+    color,
+    slots = {},
+    slotProps = {},
+    ...other
+  } = props;
+  const id = useId(idOverride);
+  const setSubheaderId = React.useContext(ListSubheaderContext);
 
-export const ListSubheader = forwardRef(ListSubheaderRoot) as <
-  T extends ReactTags = 'div',
->(
-  props: ListSubheaderRootProps<T> & { ref?: ForwardedRef<unknown> },
-) => JSX.Element;
+  React.useEffect(() => {
+    if (setSubheaderId) {
+      setSubheaderId(id || "");
+    }
+  }, [setSubheaderId, id]);
 
-export const generatorInputs: GeneratorInput[] = [
-  {
-    generatorFn: listSubheaderRootVariants,
-    variants: {
-      color: [undefined, 'primary', 'neutral', 'danger', 'success', 'warning'],
-      variant: [undefined, 'solid', 'soft', 'outlined', 'plain'],
-      isTailwind4: [false, true],
-      instanceColor: [
-        undefined,
-        'primary',
-        'neutral',
-        'danger',
-        'success',
-        'warning',
-      ],
-      sticky: [false, true],
+  const ownerState = {
+    instanceColor: inProps.color,
+    ...props,
+    id,
+    sticky,
+    variant,
+    color: variant ? (color ?? "neutral") : color,
+  };
+
+  const classes = useUtilityClasses(ownerState);
+  const externalForwardedProps = { ...other, component, slots, slotProps };
+
+  const [SlotRoot, rootProps] = useSlot("root", {
+    ref,
+    className: clsx(
+      classes.root,
+      className,
+      variant && "tj-surface",
+      color && "tj-tinted",
+    ),
+    elementType: "div",
+    externalForwardedProps,
+    ownerState,
+    additionalProps: {
+      id,
     },
-  },
-];
+  });
+
+  return <SlotRoot {...rootProps}>{children}</SlotRoot>;
+}) as OverridableComponent<ListSubheaderTypeMap>;
+export default ListSubheader;

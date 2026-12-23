@@ -1,147 +1,68 @@
-import { clsx } from 'clsx';
-import type { ComponentProps, ForwardedRef } from 'react';
-import { forwardRef, createElement, useMemo } from 'react';
-import { twMerge } from '../base/alias';
-import { toVariableClass } from '../base/modifier';
-import { theme } from '../base/theme';
-import { baseTokens, colorTokens } from '../base/tokens';
+"use client";
+import * as React from "react";
+import clsx from "clsx";
+import type { OverridableComponent } from "@mui/types";
+import { unstable_capitalize as capitalize } from "@mui/utils";
+import useSlot from "../internal/useSlot.js";
+import { slotClasses } from "../internal/classes.js";
 import type {
-  ReactTags,
-  DynamicComponentProps,
-  Difference,
-  BaseVariants,
-  GeneratorInput,
-} from '../base/types';
-import { excludeClassName } from '../base/utils';
+  SheetProps,
+  SheetOwnerState,
+  SheetTypeMap,
+} from "./SheetProps.js";
 
-function sheetRootVariants(
-  props?: Pick<BaseVariants, 'color' | 'variant'> & {
-    childRadius?: boolean;
-  },
-) {
-  const { color = 'neutral', variant = 'plain', childRadius } = props ?? {};
-  const resolvedBgToken =
-    theme.variants[variant][color].tokens.backgroundColor ||
-    baseTokens.background.surface;
+const useUtilityClasses = (ownerState: SheetOwnerState) => {
+  const { variant, color } = ownerState;
 
-  return twMerge(
-    clsx([
-      'tj-sheet-root group/tj-sheet',
-      color !== 'neutral' || variant === 'solid'
-        ? '[--Icon-color:currentColor] dark:[--Icon-color:currentColor]'
-        : toVariableClass(baseTokens.text.icon, 'Icon-color'),
-      toVariableClass(resolvedBgToken, 'ListItem-stickyBackground'),
-      toVariableClass(resolvedBgToken, 'Sheet-background'),
-      childRadius && [
-        '[--List-radius:calc(var(--tj-Sheet-childRadius)-var(--variant-borderWidth,0px))]',
-        '[--unstable_actionRadius:calc(var(--tj-Sheet-childRadius)-var(--variant-borderWidth,0px))]',
-      ],
-      colorTokens.background.surface,
-      'relative',
-      ['text-[1rem]', 'leading-normal', colorTokens.text.secondary],
-      theme.variants[variant][color].className,
-    ]),
-  );
-}
-
-type SheetRootVariants = Pick<BaseVariants, 'color' | 'variant'> & {
-  // NOTE: There are no non-base variants yet.
-} & {
-  slotProps?: {
-    root?: ComponentProps<'div'>;
+  const slots = {
+    root: [
+      "root",
+      variant && `variant${capitalize(variant)}`,
+      color && `color${capitalize(color)}`,
+    ],
   };
+
+  return slotClasses("Sheet", slots);
 };
 
-type SheetRootProps<T extends ReactTags> = Difference<
-  DynamicComponentProps<T>,
-  SheetRootVariants
-> &
-  SheetRootVariants;
+const Sheet = React.forwardRef(function Sheet(inProps, ref) {
+  const props = inProps as SheetProps;
 
-function SheetRoot<T extends ReactTags = 'div'>(
-  {
-    // ---- non-passing props ----
-    // base variants
-    color,
-    variant,
-
-    // non-base variants
+  const {
     className,
-    style,
-
-    // slot props
+    color = "neutral",
+    component = "div",
+    variant = "plain",
+    invertedColors = false,
+    slots = {},
     slotProps = {},
+    ...other
+  } = props;
 
-    // others
-    component = 'div',
-    children,
-    ...otherProps
-    // ---------------------------
-  }: SheetRootProps<T>,
-  ref: ForwardedRef<unknown>,
-) {
-  const slotPropsWithoutClassName = useMemo(
-    () => excludeClassName(slotProps),
-    [slotProps],
-  );
-
-  const resolvedClassNames = twMerge(className).split(' ');
-  const resolvedBorderRadiusWithArbitraryValue = useMemo(() => {
-    const regExp = /^rounded-\[([^\]]+)\]$/;
-
-    return resolvedClassNames
-      .filter((text) => regExp.test(text))
-      .at(0)
-      ?.replace(regExp, '$1');
-  }, [resolvedClassNames]);
-  const resolvedBorderRadiusWithArbitraryProperty = useMemo(() => {
-    const regExp = /^\[border-radius:([^\]]+)\]$/;
-
-    return resolvedClassNames
-      .filter((text) => regExp.test(text))
-      .at(0)
-      ?.replace(regExp, '$1');
-  }, [resolvedClassNames]);
-
-  const instanceChildRadius =
-    resolvedBorderRadiusWithArbitraryProperty ||
-    resolvedBorderRadiusWithArbitraryValue;
-
-  return createElement(
+  const ownerState = {
+    ...props,
+    color,
     component,
-    {
-      ref,
-      className: twMerge(
-        sheetRootVariants({
-          color,
-          variant,
-          childRadius: instanceChildRadius !== undefined,
-        }),
-        className,
-        slotProps.root?.className ?? '',
-      ),
-      style: {
-        ...style,
-        '--tj-Sheet-childRadius': instanceChildRadius,
-      },
-      ...otherProps,
-      ...(slotPropsWithoutClassName.root ?? {}),
-    },
-    children,
-  );
-}
+    invertedColors,
+    variant,
+  };
 
-export const Sheet = forwardRef(SheetRoot) as <T extends ReactTags = 'div'>(
-  props: SheetRootProps<T> & { ref?: ForwardedRef<unknown> },
-) => JSX.Element;
+  const classes = useUtilityClasses(ownerState);
+  const externalForwardedProps = { ...other, component, slots, slotProps };
 
-export const generatorInputs: GeneratorInput[] = [
-  {
-    generatorFn: sheetRootVariants,
-    variants: {
-      color: ['primary', 'neutral', 'danger', 'success', 'warning'],
-      variant: ['solid', 'soft', 'outlined', 'plain'],
-      childRadius: [false, true],
-    },
-  },
-];
+  const [SlotRoot, rootProps] = useSlot("root", {
+    ref,
+    className: clsx(
+      classes.root,
+      className,
+      "tj-surface",
+      invertedColors && "tj-inverted",
+    ),
+    elementType: "div",
+    externalForwardedProps,
+    ownerState,
+  });
+
+  return <SlotRoot {...rootProps} />;
+}) as OverridableComponent<SheetTypeMap>;
+export default Sheet;

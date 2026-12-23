@@ -1,0 +1,58 @@
+---
+title: 설치
+description: React 19 앱에서 Tailwind Joy를 설치하고 Tailwind CSS 4와 함께 사용합니다.
+---
+
+## 패키지 설치
+
+React 19와 React DOM 19를 사용하는 앱에서 Tailwind Joy를 설치합니다.
+
+```sh
+pnpm add tailwind-joy
+```
+
+## Tailwind CSS 4 설정
+
+이미 Tailwind CSS 4를 설정했다면 [스타일 불러오기](#스타일-불러오기)로 넘어가세요. Vite 기반 React TypeScript 앱에서는 다음 개발 의존성을 설치하고 플러그인을 추가합니다.
+
+```sh
+pnpm add -D tailwindcss@4 @tailwindcss/vite@4 @types/react@19 @types/react-dom@19
+```
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+});
+```
+
+## 스타일 불러오기
+
+`src/main.tsx`에서 전역 CSS를 한 번만 불러옵니다. CSS 파일의 가져오기 순서를 지켜 주세요.
+
+```css title="src/index.css"
+@import "tailwindcss";
+@import "tailwind-joy/styles.css";
+```
+
+라이브러리는 미리 빌드한 컴포넌트 스타일을 제공합니다. 앱에서 직접 사용한 유틸리티 클래스만 탐색하면 됩니다. 패키지 전용 safelist나 테마 공급자는 필요하지 않습니다.
+
+기본 중단점에는 추가 설정이 필요 없습니다. `@theme`에서 중단점을 변경했다면 [스타일과 레이아웃](/ko/docs/getting-started/styling/)의 안내에 따라 CLI와 `BreakpointProvider`를 연결하세요.
+
+## 첫 컴포넌트 표시
+
+`src/App.tsx`를 다음 예제로 바꾸고 앱에서 `pnpm dev`를 실행합니다.
+
+import { Code } from "@astrojs/starlight/components";
+import Agreement from "../../../../../guide/FirstKo";
+import code from "../../../../../guide/FirstKo.tsx?raw";
+
+<Code code={code} lang="tsx" title="src/App.tsx" />
+<div class="not-content guide-example">
+  <Agreement client:load />
+</div>
+
+체크박스를 선택하면 버튼이 활성화됩니다. 버튼을 누르면 선택이 해제됩니다. 둥근 모서리는 앱의 `rounded-xl` 유틸리티가 적용된 결과입니다. 이제 [기본 사용법](/ko/docs/getting-started/usage/)으로 넘어가세요.

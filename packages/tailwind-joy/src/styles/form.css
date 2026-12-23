@@ -1,0 +1,83 @@
+.tj-FormControl-root {
+  @apply flex relative flex-col;
+  --unstable_RadioGroup-margin: 0.5rem 0;
+  --FormLabel-alignSelf: flex-start;
+  --FormLabel-asteriskColor: var(--joy-palette-danger-500);
+  --FormLabel-margin: 0 0 var(--tj-labelGap);
+  --FormHelperText-margin: 0.375rem 0 0;
+  --FormHelperText-fontSize: var(--joy-fontSize-sm);
+  --FormHelperText-lineHeight: var(--joy-lineHeight-sm);
+}
+.tj-FormControl-root.tj-horizontal {
+  @apply flex-row;
+  --FormLabel-alignSelf: auto;
+  --FormLabel-margin: 0 calc(2 * var(--tj-labelGap)) 0 0;
+}
+.tj-FormControl-root.tj-horizontal > label ~ .tj-Switch-root {
+  --unstable_Switch-margin: 0 0 0 auto;
+}
+.tj-FormControl-root.tj-sizeSm {
+  --FormLabel-fontSize: var(--joy-fontSize-xs);
+  --FormLabel-lineHeight: var(--joy-lineHeight-xl);
+  --tj-labelGap: 0.25rem;
+  --FormHelperText-fontSize: var(--joy-fontSize-xs);
+  --FormHelperText-lineHeight: var(--joy-lineHeight-xl);
+}
+.tj-FormControl-root.tj-sizeMd {
+  --FormLabel-fontSize: var(--joy-fontSize-sm);
+  --FormLabel-lineHeight: var(--joy-lineHeight-sm);
+  --tj-labelGap: 0.375rem;
+}
+.tj-FormControl-root.tj-sizeLg {
+  --FormLabel-fontSize: var(--joy-fontSize-md);
+  --FormLabel-lineHeight: var(--joy-lineHeight-md);
+  --tj-labelGap: 0.5rem;
+}
+.tj-FormControl-root[class*="tj-color"] {
+  --FormHelperText-color: var(--tj-500);
+}
+.tj-FormControl-root.tj-error {
+  --FormHelperText-color: var(--joy-palette-danger-500);
+}
+.tj-FormControl-root.tj-disabled {
+  --FormLabel-color: var(
+    --tj-plainDisabledColor,
+    var(--joy-palette-neutral-plainDisabledColor)
+  );
+  --FormHelperText-color: var(--FormLabel-color);
+}
+
+.tj-FormLabel-root {
+  @apply flex items-center flex-wrap select-none;
+  --Icon-fontSize: calc(var(--FormLabel-lineHeight) * 1em);
+  -webkit-tap-highlight-color: transparent;
+  align-self: var(--FormLabel-alignSelf);
+  gap: 2px;
+  font-size: var(--FormLabel-fontSize, var(--joy-fontSize-sm));
+  font-weight: var(--joy-fontWeight-md);
+  line-height: var(--FormLabel-lineHeight, var(--joy-lineHeight-sm));
+  color: var(--FormLabel-color, var(--joy-palette-text-primary));
+  margin: var(--FormLabel-margin, 0px);
+}
+.tj-FormLabel-asterisk {
+  color: var(--FormLabel-asteriskColor);
+}
+.tj-FormHelperText-root {
+  @apply flex items-center;
+  --Icon-fontSize: calc(var(--FormHelperText-lineHeight) * 1em);
+  gap: 2px;
+  font-size: var(--FormHelperText-fontSize, var(--joy-fontSize-sm));
+  line-height: var(--FormHelperText-lineHeight, var(--joy-lineHeight-sm));
+  color: var(--FormHelperText-color, var(--joy-palette-text-tertiary));
+  margin: var(--FormHelperText-margin, 0px);
+}
+.tj-FormLabel-root + .tj-FormHelperText-root {
+  --FormHelperText-margin: 0px;
+}
+.tj-FormControl-root.tj-error .tj-FormHelperText-root {
+  --Icon-color: currentColor;
+}
+
+legend.tj-FormLabel-root {
+  padding: revert;
+}

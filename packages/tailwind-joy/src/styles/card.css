@@ -1,0 +1,171 @@
+.tj-Card-root {
+  @apply relative flex flex-col box-content;
+  --Icon-color: currentColor;
+  --Card-childRadius: max(
+    (var(--Card-radius) - var(--variant-borderWidth)) - var(--Card-padding),
+    min(
+      var(--Card-padding) / 2,
+      (var(--Card-radius) - var(--variant-borderWidth)) / 2
+    )
+  );
+  --AspectRatio-radius: var(--Card-childRadius);
+  --unstable_actionMargin: calc(-1 * var(--variant-borderWidth));
+  --unstable_actionRadius: var(--Card-radius);
+  --CardCover-radius: calc(var(--Card-radius) - var(--variant-borderWidth));
+  --CardOverflow-offset: calc(-1 * var(--Card-padding));
+  --CardOverflow-radius: var(--CardCover-radius);
+  --Divider-inset: calc(-1 * var(--Card-padding));
+  --tj-surfaceFallback: var(--joy-palette-background-surface);
+  padding: var(--Card-padding);
+  border-radius: var(--Card-radius);
+  line-height: var(--joy-lineHeight-md);
+}
+.tj-Card-root.tj-colorNeutral:not(.tj-variantSolid) {
+  --Icon-color: var(--joy-palette-text-icon);
+}
+.tj-Card-root.tj-sizeSm {
+  --Card-radius: var(--joy-radius-sm);
+  --Card-padding: 0.625rem;
+  gap: 0.5rem;
+  font-size: var(--joy-fontSize-sm);
+}
+.tj-Card-root.tj-sizeMd {
+  --Card-radius: var(--joy-radius-md);
+  --Card-padding: 1rem;
+  gap: 0.75rem 1rem;
+  font-size: var(--joy-fontSize-md);
+}
+.tj-Card-root.tj-sizeLg {
+  --Card-radius: var(--joy-radius-lg);
+  --Card-padding: 1.5rem;
+  gap: 1rem 1.5rem;
+  font-size: var(--joy-fontSize-lg);
+}
+.tj-CardCover-root {
+  @apply absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: var(--CardCover-radius);
+}
+.tj-CardCover-root [data-first-child] {
+  @apply flex justify-center items-center w-full h-full object-cover box-border;
+  border-radius: var(--CardCover-radius);
+  margin: 0;
+  padding: 0;
+}
+.tj-CardCover-root [data-first-child] > img {
+  @apply w-full h-full object-cover;
+}
+.tj-CardContent-root,
+.tj-CardActions-root {
+  @apply flex flex-col box-content;
+  z-index: 1;
+  padding: var(--unstable_padding);
+}
+:is(.tj-Card-root, .tj-CardContent-root, .tj-CardActions-root).tj-horizontal {
+  @apply flex-row;
+}
+.tj-CardContent-root {
+  flex: 9999;
+  column-gap: var(--Card-padding);
+  row-gap: max(2px, calc(0.1875 * var(--Card-padding)));
+}
+.tj-CardOverflow-root > .tj-CardContent-root {
+  --unstable_padding: calc(var(--Card-padding) * 0.75) 0px;
+}
+.tj-CardActions-root {
+  --Button-radius: var(--Card-childRadius);
+  --IconButton-radius: var(--Card-childRadius);
+  --unstable_padding: calc(0.75 * var(--Card-padding)) 0 0 0;
+  gap: calc(0.625 * var(--Card-padding));
+}
+.tj-CardActions-root:is(.tj-horizontal, .tj-horizontal-reverse) {
+  @apply items-center;
+}
+.tj-CardActions-root.tj-horizontal-reverse {
+  @apply flex-row-reverse;
+}
+.tj-CardOverflow-root > .tj-CardActions-root {
+  --unstable_padding: calc(0.75 * var(--Card-padding)) 0 var(--Card-padding);
+}
+.tj-Card-root:not(.tj-ModalDialog-root)
+  > .tj-Divider-root
+  + .tj-CardActions-root {
+  --unstable_padding: 0;
+}
+.tj-CardActions-root.tj-buttonFlex > :not(.tj-IconButton-root) {
+  flex: var(--tj-buttonFlex);
+}
+.tj-CardActions-root.tj-buttonFlex > :not(button) > .tj-Button-root {
+  width: 100%;
+}
+.tj-CardActions-root:not(.tj-buttonFlex) > .tj-Button-root:only-child {
+  flex: auto;
+}
+
+/* The nearest card sets the overflow edges for its children. */
+.tj-Card-root.tj-vertical,
+.tj-ModalDialog-root {
+  --_CardOverflow-flexDirection: column;
+  --_CardOverflow-margin: 0 var(--CardOverflow-offset);
+  --_CardOverflow-padding: 0 var(--Card-padding);
+  --tj-firstMargin: var(--CardOverflow-offset) var(--CardOverflow-offset) 0;
+  --tj-lastMargin: 0 var(--CardOverflow-offset) var(--CardOverflow-offset);
+  --tj-firstRadius: var(--CardOverflow-radius) var(--CardOverflow-radius) 0 0;
+  --tj-lastRadius: 0 0 var(--CardOverflow-radius) var(--CardOverflow-radius);
+  --tj-overflowWidth: calc(100% + -2 * var(--CardOverflow-offset));
+  --tj-overflowHeight: auto;
+  --tj-overflowZ: 1;
+}
+.tj-Card-root.tj-horizontal:not(.tj-ModalDialog-root) {
+  --_CardOverflow-flexDirection: row;
+  --_CardOverflow-margin: var(--CardOverflow-offset) 0;
+  --_CardOverflow-padding: var(--Card-padding) 0;
+  --tj-firstMargin: var(--CardOverflow-offset) 0 var(--CardOverflow-offset)
+    var(--CardOverflow-offset);
+  --tj-lastMargin: var(--CardOverflow-offset) var(--CardOverflow-offset)
+    var(--CardOverflow-offset) 0;
+  --tj-firstRadius: var(--CardOverflow-radius) 0 0 var(--CardOverflow-radius);
+  --tj-lastRadius: 0 var(--CardOverflow-radius) var(--CardOverflow-radius) 0;
+  --tj-overflowWidth: auto;
+  --tj-overflowHeight: calc(100% + -2 * var(--CardOverflow-offset));
+  --tj-overflowZ: auto;
+}
+.tj-CardOverflow-root {
+  @apply self-stretch relative flex box-content;
+  --AspectRatio-margin: var(--_CardOverflow-margin);
+  --tj-overflowRadius: calc(
+    var(--CardOverflow-radius) - var(--variant-borderWidth)
+  );
+  flex-direction: var(--_CardOverflow-flexDirection);
+  margin: var(--_CardOverflow-margin);
+  padding: var(--_CardOverflow-padding);
+  border-radius: var(--_CardOverflow-radius);
+}
+.tj-CardOverflow-root[data-first-child] {
+  --AspectRatio-radius: var(--tj-overflowRadius) var(--tj-overflowRadius) 0 0;
+  --_CardOverflow-radius: var(--tj-firstRadius);
+  margin: var(--tj-firstMargin);
+}
+.tj-CardOverflow-root[data-last-child] {
+  --AspectRatio-radius: 0 0 var(--tj-overflowRadius) var(--tj-overflowRadius);
+  --_CardOverflow-radius: var(--tj-lastRadius);
+  margin: var(--tj-lastMargin);
+}
+.tj-Card-root.tj-horizontal > .tj-CardOverflow-root[data-first-child] {
+  --AspectRatio-radius: var(--tj-overflowRadius) 0 0 var(--tj-overflowRadius);
+}
+.tj-Card-root.tj-horizontal > .tj-CardOverflow-root[data-last-child] {
+  --AspectRatio-radius: 0 var(--tj-overflowRadius) var(--tj-overflowRadius) 0;
+}
+.tj-Card-root > .tj-CardOverflow-root[data-last-child][data-first-child] {
+  --AspectRatio-radius: var(--tj-overflowRadius);
+  margin: var(--CardOverflow-offset);
+}
+.tj-CardOverflow-root > .tj-Button-root:only-child {
+  --Button-margin: var(--_CardOverflow-margin);
+  --Button-radius: var(--tj-lastRadius);
+  width: var(--tj-overflowWidth);
+  height: var(--tj-overflowHeight);
+  z-index: var(--tj-overflowZ);
+}

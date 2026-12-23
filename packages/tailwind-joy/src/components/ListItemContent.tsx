@@ -1,86 +1,51 @@
-import { clsx } from 'clsx';
-import type { ComponentProps, ForwardedRef } from 'react';
-import { forwardRef, createElement, useMemo } from 'react';
-import { twMerge } from '../base/alias';
+"use client";
+import * as React from "react";
+import clsx from "clsx";
+import type { OverridableComponent } from "@mui/types";
+import useSlot from "../internal/useSlot.js";
+import { slotClasses } from "../internal/classes.js";
 import type {
-  ReactTags,
-  DynamicComponentProps,
-  Difference,
-  GeneratorInput,
-} from '../base/types';
-import { excludeClassName } from '../base/utils';
+  ListItemContentProps,
+  ListItemContentTypeMap,
+} from "./ListItemContentProps.js";
 
-function listItemContentRootVariants() {
-  return twMerge(
-    clsx([
-      'tj-list-item-content-root group/tj-list-item-content',
-      'flex-auto',
-      'min-w-0',
-    ]),
-  );
-}
-
-type ListItemContentRootVariants = {
-  // NOTE: There are no non-base variants yet.
-} & {
-  slotProps?: {
-    root?: ComponentProps<'div'>;
+const useUtilityClasses = () => {
+  const slots = {
+    root: ["root"],
   };
+
+  return slotClasses("ListItemContent", slots);
 };
 
-type ListItemContentRootProps<T extends ReactTags> = Difference<
-  DynamicComponentProps<T>,
-  ListItemContentRootVariants
-> &
-  ListItemContentRootVariants;
+const ListItemContent = React.forwardRef(
+  function ListItemContent(inProps, ref) {
+    const props = inProps as ListItemContentProps;
 
-function ListItemContentRoot<T extends ReactTags = 'div'>(
-  {
-    // ---- non-passing props ----
-    // non-base variants
-    className,
+    const {
+      component,
+      className,
+      children,
+      slots = {},
+      slotProps = {},
+      ...other
+    } = props;
 
-    // slot props
-    slotProps = {},
+    const ownerState = {
+      ...props,
+    };
 
-    // others
-    component = 'div',
-    children,
-    ...otherProps
-    // ---------------------------
-  }: ListItemContentRootProps<T>,
-  ref: ForwardedRef<unknown>,
-) {
-  const slotPropsWithoutClassName = useMemo(
-    () => excludeClassName(slotProps),
-    [slotProps],
-  );
+    const classes = useUtilityClasses();
+    const externalForwardedProps = { ...other, component, slots, slotProps };
 
-  return createElement(
-    component,
-    {
+    const [SlotRoot, rootProps] = useSlot("root", {
       ref,
-      className: twMerge(
-        listItemContentRootVariants(),
-        className,
-        slotProps.root?.className ?? '',
-      ),
-      ...otherProps,
-      ...(slotPropsWithoutClassName.root ?? {}),
-    },
-    children,
-  );
-}
+      className: clsx(classes.root, className),
+      elementType: "div",
+      externalForwardedProps,
+      ownerState,
+    });
 
-export const ListItemContent = forwardRef(ListItemContentRoot) as <
-  T extends ReactTags = 'div',
->(
-  props: ListItemContentRootProps<T> & { ref?: ForwardedRef<unknown> },
-) => JSX.Element;
-
-export const generatorInputs: GeneratorInput[] = [
-  {
-    generatorFn: listItemContentRootVariants,
-    variants: {},
+    return <SlotRoot {...rootProps}>{children}</SlotRoot>;
   },
-];
+) as OverridableComponent<ListItemContentTypeMap>;
+export default ListItemContent;

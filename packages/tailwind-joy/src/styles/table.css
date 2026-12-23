@@ -1,0 +1,145 @@
+.tj-Table-root {
+  @apply table-fixed w-full border-separate;
+  --Table-headerUnderlineThickness: 2px;
+  --TableCell-borderColor: var(--tj-variantBorder, var(--joy-palette-divider));
+  --TableCell-headBackground: var(
+    --Sheet-background,
+    var(--joy-palette-background-surface)
+  );
+  --tj-corner: var(--TableCell-cornerRadius, var(--unstable_actionRadius));
+  border-spacing: 0px;
+  border-radius: var(--tj-corner);
+  line-height: var(--joy-lineHeight-md);
+}
+.tj-Table-root.tj-sizeSm {
+  --unstable_TableCell-height: var(--TableCell-height, 32px);
+  --TableCell-paddingX: 0.25rem;
+  --TableCell-paddingY: 0.25rem;
+  font-size: var(--joy-fontSize-xs);
+  font-weight: var(--joy-fontWeight-md);
+}
+.tj-Table-root.tj-sizeMd {
+  --unstable_TableCell-height: var(--TableCell-height, 40px);
+  --TableCell-paddingX: 0.5rem;
+  --TableCell-paddingY: 0.375rem;
+  font-size: var(--joy-fontSize-sm);
+}
+.tj-Table-root.tj-sizeLg {
+  --unstable_TableCell-height: var(--TableCell-height, 48px);
+  --TableCell-paddingX: 0.75rem;
+  --TableCell-paddingY: 0.5rem;
+  font-size: var(--joy-fontSize-md);
+}
+.tj-Table-root caption {
+  color: var(--joy-palette-text-tertiary);
+  padding: calc(2 * var(--TableCell-paddingY)) var(--TableCell-paddingX);
+}
+.tj-Table-root :is(td, th) {
+  @apply box-content;
+  border-style: none;
+  padding: var(--TableCell-paddingY) var(--TableCell-paddingX);
+  height: var(--unstable_TableCell-height);
+  border-color: var(--TableCell-borderColor);
+}
+.tj-Table-root td {
+  background-color: var(--TableCell-dataBackground);
+}
+.tj-Table-root.tj-noWrap td,
+.tj-Table-root th {
+  @apply truncate;
+}
+.tj-Table-root th {
+  @apply text-left;
+  font-weight: var(--joy-fontWeight-lg);
+  background-color: var(--TableCell-headBackground);
+  color: var(--joy-palette-text-secondary);
+}
+.tj-Table-root thead th {
+  @apply align-bottom;
+}
+.tj-Table-root thead th:first-of-type {
+  border-top-left-radius: var(--tj-corner);
+}
+.tj-Table-root thead th:last-of-type {
+  border-top-right-radius: var(--tj-corner);
+}
+.tj-Table-root tfoot tr > * {
+  background-color: var(
+    --TableCell-footBackground,
+    var(--joy-palette-background-level1)
+  );
+}
+.tj-Table-root tfoot tr > :first-of-type {
+  border-bottom-left-radius: var(--tj-corner);
+}
+.tj-Table-root tfoot tr > :last-of-type {
+  border-bottom-right-radius: var(--tj-corner);
+}
+
+.tj-Table-root.tj-rowBorders thead th,
+.tj-Table-root.tj-rowBorders tr:not(:last-of-type) > :is(td, th[scope="row"]),
+.tj-Table-root:is(.tj-borderAxisX, .tj-borderAxisBoth)
+  tbody
+  tr:last-of-type
+  :is(td, th[scope="row"]),
+.tj-Table-root:is(.tj-borderAxisX, .tj-borderAxisBoth) tfoot :is(td, th) {
+  border-bottom: 1px solid var(--TableCell-borderColor);
+}
+.tj-Table-root.tj-rowBorders thead th:not([colspan]) {
+  border-bottom-width: var(--Table-headerUnderlineThickness);
+}
+.tj-Table-root.tj-rowBorders tfoot :is(td, th),
+.tj-Table-root:is(.tj-borderAxisX, .tj-borderAxisBoth)
+  thead
+  tr:first-of-type
+  th {
+  border-top: 1px solid var(--TableCell-borderColor);
+}
+.tj-Table-root.tj-columnBorders tr > :not(:first-of-type),
+.tj-Table-root.tj-columnBorders tr > th + td,
+.tj-Table-root.tj-columnBorders tr > td + th,
+.tj-Table-root.tj-columnBorders
+  thead
+  tr:not(:first-of-type)
+  th:not([colspan]):first-of-type,
+.tj-Table-root:is(.tj-borderAxisY, .tj-borderAxisBoth) tr > :first-of-type {
+  border-left: 1px solid var(--TableCell-borderColor);
+}
+.tj-Table-root:is(.tj-borderAxisY, .tj-borderAxisBoth)
+  tr
+  > :last-of-type:not(:first-of-type) {
+  border-right: 1px solid var(--TableCell-borderColor);
+}
+.tj-Table-root.tj-odd tbody tr:nth-of-type(odd),
+.tj-Table-root.tj-even tbody tr:nth-of-type(even),
+.tj-Table-root tbody tr.tj-striped {
+  background: var(
+    --TableRow-stripeBackground,
+    var(--joy-palette-background-level2)
+  );
+  color: var(--joy-palette-text-primary);
+}
+.tj-Table-root.tj-hoverRow tbody tr:hover {
+  background: var(
+    --TableRow-hoverBackground,
+    var(--joy-palette-background-level3)
+  );
+}
+.tj-Table-root.tj-stickyHeader thead th {
+  @apply sticky;
+  top: 0;
+  z-index: var(--joy-zIndex-table);
+}
+.tj-Table-root.tj-stickyHeader thead tr:nth-of-type(2) th {
+  top: var(--unstable_TableCell-height);
+}
+.tj-Table-root.tj-stickyFooter tfoot :is(td, th) {
+  @apply sticky;
+  bottom: 0;
+  z-index: var(--joy-zIndex-table);
+  color: var(--joy-palette-text-secondary);
+  font-weight: var(--joy-fontWeight-lg);
+}
+.tj-Table-root.tj-stickyFooter tfoot tr:not(:last-of-type) :is(td, th) {
+  bottom: var(--unstable_TableCell-height);
+}

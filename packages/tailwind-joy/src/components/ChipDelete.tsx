@@ -1,179 +1,119 @@
-import { clsx } from 'clsx';
-import type { ComponentProps, ForwardedRef } from 'react';
-import { forwardRef, createElement, useContext, useMemo } from 'react';
-import { MdClose } from 'react-icons/md';
-import { twMerge } from '../base/alias';
+"use client";
+import * as React from "react";
+import type { OverridableComponent } from "@mui/types";
+import {
+  unstable_capitalize as capitalize,
+  unstable_useForkRef as useForkRef,
+} from "@mui/utils";
+import ChipContext from "./ChipContext.js";
+import useSlot from "../internal/useSlot.js";
+import { slotClasses } from "../internal/classes.js";
 import type {
-  ReactTags,
-  DynamicComponentProps,
-  Difference,
-  BaseVariants,
-  GeneratorInput,
-} from '../base/types';
-import { excludeClassName } from '../base/utils';
-import { ChipContext } from './Chip';
-import { iconButtonRootVariants } from './IconButton';
-import { iconClassVariants } from './internal/class-adapter';
-import { VariantColorContext } from './internal/contexts';
+  ChipDeleteProps,
+  ChipDeleteOwnerState,
+  ChipDeleteTypeMap,
+} from "./ChipDeleteProps.js";
+import { useButton } from "../internal/useButton.js";
+import { useVariantColor } from "../internal/variantColor.js";
+import { Cancel } from "../internal/icons.js";
 
-type ChipDeleteMouseEvent = Parameters<
-  NonNullable<ComponentProps<'button'>['onClick']>
->[0];
-
-type ChipDeleteKeyboardEvent = Parameters<
-  NonNullable<ComponentProps<'button'>['onKeyDown']>
->[0];
-
-type PassingProps = Pick<
-  ComponentProps<'button'>,
-  'disabled' | 'onClick' | 'onKeyDown'
->;
-
-function chipDeleteRootVariants(
-  props?: Pick<BaseVariants, 'color' | 'variant'>,
-) {
-  const { color = 'neutral', variant = 'plain' } = props ?? {};
-
-  return twMerge(
-    clsx([
-      'tj-chip-delete-root group/tj-chip-delete',
-      iconButtonRootVariants({ color, variant }),
-      '[--IconButton-size:var(--Chip-deleteSize,2rem)]',
-      '[--Icon-fontSize:calc(var(--IconButton-size,2rem)/1.3)]',
-      'min-w-[var(--IconButton-size,2rem)]',
-      'min-h-[var(--IconButton-size,2rem)]',
-      'text-[0.875rem]',
-      'ps-[2px] pe-[2px]',
-      '[pointer-events:visible]',
-      'rounded-[var(--Chip-deleteRadius,50%)]',
-      'z-[1]',
-      'p-0',
-    ]),
-  );
-}
-
-type ChipDeleteRootVariants = Pick<BaseVariants, 'color' | 'variant'> & {
-  onDelete?: (e: ChipDeleteMouseEvent | ChipDeleteKeyboardEvent) => void;
-} & {
-  slotProps?: {
-    root?: ComponentProps<'button'>;
+const useUtilityClasses = (ownerState: ChipDeleteOwnerState) => {
+  const { focusVisible, variant, color, disabled } = ownerState;
+  const slots = {
+    root: [
+      "root",
+      disabled && "disabled",
+      focusVisible && "focusVisible",
+      variant && `variant${capitalize(variant)}`,
+      color && `color${capitalize(color)}`,
+    ],
   };
-} & PassingProps;
 
-type ChipDeleteRootProps<T extends ReactTags> = Difference<
-  DynamicComponentProps<T>,
-  ChipDeleteRootVariants
-> &
-  ChipDeleteRootVariants;
+  return slotClasses("ChipDelete", slots);
+};
 
-function ChipDeleteRoot<T extends ReactTags = 'button'>(
-  {
-    // ---- passing props ----
-    disabled,
-    onClick,
-    onKeyDown,
-    // -----------------------
+const ChipDelete = React.forwardRef(function ChipDelete(inProps, ref) {
+  const props = inProps as ChipDeleteProps;
 
-    // ---- non-passing props ----
-    // base variants
-    color,
-    variant,
-
-    // non-base variants
-    className,
-    onDelete,
-
-    // slot props
-    slotProps = {},
-
-    // others
-    component = 'button',
+  const {
     children,
-    ...otherProps
-    // ---------------------------
-  }: ChipDeleteRootProps<T>,
-  ref: ForwardedRef<unknown>,
-) {
-  const variantColor = useContext(VariantColorContext);
-  const chip = useContext(ChipContext);
-  const slotPropsWithoutClassName = useMemo(
-    () => excludeClassName(slotProps),
-    [slotProps],
-  );
-
-  const instanceColor = color ?? variantColor.color;
-  const instanceVariant =
-    variant ??
-    (variantColor.variant === 'outlined' ? 'plain' : variantColor.variant);
-  const instanceDisabled = disabled ?? chip.disabled;
-
-  return createElement(
+    variant: variantProp = "plain",
+    color: colorProp = "neutral",
+    disabled: disabledProp,
+    onKeyDown,
+    onDelete,
+    onClick,
     component,
-    {
-      ref,
-      className: twMerge(
-        chipDeleteRootVariants({
-          color: instanceColor,
-          variant: instanceVariant,
-        }),
-        className,
-        slotProps.root?.className ?? '',
-      ),
-      ...{
-        disabled: instanceDisabled,
-        onClick: (e) => {
-          if (!instanceDisabled && onDelete) {
-            onDelete(
-              // @ts-expect-error
-              e,
-            );
-          }
-          if (onClick) {
-            onClick(
-              // @ts-expect-error
-              e,
-            );
-          }
-        },
-        onKeyDown: (e) => {
-          if (['Backspace', 'Enter', 'Delete'].includes(e.key)) {
-            e.preventDefault();
-            if (!instanceDisabled && onDelete) {
-              onDelete(
-                // @ts-expect-error
-                e,
-              );
-            }
-          }
-          if (onKeyDown) {
-            onKeyDown(
-              // @ts-expect-error
-              e,
-            );
-          }
-        },
-      },
-      ...otherProps,
-      ...(slotPropsWithoutClassName.root ?? {}),
-    },
-    children ?? (
-      <MdClose className={iconClassVariants({ color: instanceColor })} />
-    ),
-  );
-}
+    slots = {},
+    slotProps = {},
+    ...other
+  } = props;
+  const chipContext = React.useContext(ChipContext);
+  const { variant = variantProp, color: inheritedColor = colorProp } =
+    useVariantColor(inProps.variant, inProps.color, true);
+  const color = inProps.color || inheritedColor;
+  const disabled = disabledProp ?? chipContext.disabled;
 
-export const ChipDelete = forwardRef(ChipDeleteRoot) as <
-  T extends ReactTags = 'button',
->(
-  props: ChipDeleteRootProps<T> & { ref?: ForwardedRef<unknown> },
-) => JSX.Element;
+  const buttonRef = React.useRef<HTMLElement>(null);
+  const handleRef = useForkRef(buttonRef, ref);
 
-export const generatorInputs: GeneratorInput[] = [
-  {
-    generatorFn: chipDeleteRootVariants,
-    variants: {
-      color: ['primary', 'neutral', 'danger', 'success', 'warning'],
-      variant: ['solid', 'soft', 'outlined', 'plain'],
+  const { focusVisible, getRootProps } = useButton({
+    ...props,
+    disabled,
+    rootRef: handleRef,
+  });
+
+  const ownerState = {
+    ...props,
+    disabled,
+    variant,
+    color,
+    focusVisible,
+  };
+
+  const classes = useUtilityClasses(ownerState);
+  const externalForwardedProps = { ...other, component, slots, slotProps };
+
+  const handleClickDelete = (
+    event: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+  ) => {
+    if (!disabled && onDelete) {
+      onDelete(event);
+    }
+    if (onClick) {
+      onClick(event);
+    }
+  };
+
+  const handleKeyDelete = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (["Backspace", "Enter", "Delete"].includes(event.key)) {
+      event.preventDefault();
+      if (!disabled && onDelete) {
+        onDelete(event);
+      }
+    }
+    if (onKeyDown) {
+      onKeyDown(event);
+    }
+  };
+
+  const [SlotRoot, rootProps] = useSlot("root", {
+    ref,
+    elementType: "button",
+    getSlotProps: getRootProps,
+    externalForwardedProps,
+    ownerState,
+    additionalProps: {
+      onKeyDown: handleKeyDelete,
+      onClick: handleClickDelete,
     },
-  },
-];
+    className: [
+      classes.root,
+      "tj-IconButton-root tj-surface tj-interactive tj-focus",
+    ],
+  });
+
+  const { onDelete: excludeOnDelete, ...restOfRootProps } = rootProps;
+  return <SlotRoot {...restOfRootProps}>{children ?? <Cancel />}</SlotRoot>;
+}) as OverridableComponent<ChipDeleteTypeMap>;
+export default ChipDelete;

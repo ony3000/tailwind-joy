@@ -1,0 +1,51 @@
+.directory {
+  margin-top: 1.5rem;
+}
+.result-count {
+  color: var(--muted);
+  margin-top: 0.55rem;
+  font-size: 0.87rem;
+}
+.directory h2 {
+  font-size: 1.32rem;
+  font-weight: 660;
+  color: var(--ink);
+  margin: 2rem 0 0.8rem;
+}
+.directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  gap: 1rem;
+}
+.directory-entry {
+  padding: 1.2rem;
+  border-color: var(--line);
+  background-color: var(--sl-color-bg);
+  box-shadow: none;
+  gap: 0.55rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.directory-entry:is(:hover, :focus-visible) {
+  border-color: var(--sl-color-accent);
+  background: var(--wash);
+}
+.directory-entry strong {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--ink);
+  font-size: 1.03rem;
+}
+.directory-entry svg {
+  color: var(--sl-color-accent);
+  flex-shrink: 0;
+}
+.directory-entry p {
+  font-size: 0.93rem;
+  line-height: 1.65;
+}
+.directory-entry small {
+  font-size: 0.78rem;
+  font-family: var(--sl-font-mono);
+}

@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": false,
+    // @tailwindcss/node 4.3.0 references unpublished internal declarations.
+    // Keep the exception local to the Node CLI, away from the public types.
+    "skipLibCheck": true
+  },
+  "include": ["src/cli"],
+  "exclude": []
+}

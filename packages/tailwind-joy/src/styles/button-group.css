@@ -1,0 +1,85 @@
+.tj-group {
+  @apply flex;
+  --variant-borderWidth: 0px;
+  --ButtonGroup-separatorSize: calc(var(--ButtonGroup-connected) * 1px);
+  --ButtonGroup-separatorColor: var(--tj-outlinedBorder);
+  --ButtonGroup-radius: var(--joy-radius-sm);
+  --Divider-inset: 0.5rem;
+  --unstable_childRadius: calc(
+    (1 - var(--ButtonGroup-connected)) * var(--ButtonGroup-radius) -
+      var(--variant-borderWidth, 0px)
+  );
+  border-radius: var(--ButtonGroup-radius);
+}
+.tj-group.tj-variantOutlined {
+  --ButtonGroup-separatorSize: 1px;
+}
+.tj-group.tj-vertical {
+  @apply flex-col;
+}
+.tj-group > * {
+  --Button-radius: var(--unstable_childRadius);
+  --IconButton-radius: var(--Button-radius);
+}
+.tj-group > :only-child {
+  --Button-radius: var(--ButtonGroup-radius);
+}
+.tj-group > :not([data-first-child], [data-last-child], :only-child) {
+  border-radius: var(--unstable_childRadius);
+}
+.tj-group.tj-horizontal > [data-first-child] {
+  --Button-radius: var(--ButtonGroup-radius) var(--unstable_childRadius)
+    var(--unstable_childRadius) var(--ButtonGroup-radius);
+}
+.tj-group.tj-horizontal > [data-last-child] {
+  --Button-radius: var(--unstable_childRadius) var(--ButtonGroup-radius)
+    var(--ButtonGroup-radius) var(--unstable_childRadius);
+}
+.tj-group.tj-vertical > [data-first-child] {
+  --Button-radius: var(--ButtonGroup-radius) var(--ButtonGroup-radius)
+    var(--unstable_childRadius) var(--unstable_childRadius);
+}
+.tj-group.tj-vertical > [data-last-child] {
+  --Button-radius: var(--unstable_childRadius) var(--unstable_childRadius)
+    var(--ButtonGroup-radius) var(--ButtonGroup-radius);
+}
+.tj-group.tj-horizontal > :not([data-last-child], :only-child) {
+  border-right: var(--ButtonGroup-separatorSize) solid
+    var(--ButtonGroup-separatorColor);
+}
+.tj-group.tj-vertical > :not([data-last-child], :only-child) {
+  border-bottom: var(--ButtonGroup-separatorSize) solid
+    var(--ButtonGroup-separatorColor);
+}
+.tj-group.tj-horizontal > :not([data-first-child], :only-child) {
+  border-left: var(--ButtonGroup-separatorSize) solid
+    var(--ButtonGroup-separatorColor);
+  --Button-margin: 0 0 0 calc(var(--ButtonGroup-separatorSize) * -1);
+  --IconButton-margin: var(--Button-margin);
+}
+.tj-group.tj-vertical > :not([data-first-child], :only-child) {
+  border-top: var(--ButtonGroup-separatorSize) solid
+    var(--ButtonGroup-separatorColor);
+  --Button-margin: calc(var(--ButtonGroup-separatorSize) * -1) 0 0 0;
+  --IconButton-margin: var(--Button-margin);
+}
+.tj-group :is(.tj-Button-root, .tj-IconButton-root):not(:disabled) {
+  z-index: 1;
+}
+.tj-group :is(.tj-Button-root, .tj-IconButton-root):disabled {
+  --ButtonGroup-separatorColor: var(--tj-outlinedDisabledBorder);
+}
+.tj-group
+  :is(.tj-Button-root, .tj-IconButton-root):is(
+    :hover,
+    :focus-visible,
+    .tj-focusVisible
+  ) {
+  z-index: 2;
+}
+.tj-group.tj-flexButtons > :not(.tj-IconButton-root) {
+  flex: var(--tj-buttonFlex);
+}
+.tj-group.tj-flexButtons > :not(button) > .tj-Button-root {
+  @apply w-full;
+}

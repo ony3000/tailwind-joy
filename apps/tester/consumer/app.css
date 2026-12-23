@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@import "tailwind-joy/styles.css";
+
+body {
+  font-family: "Courier New", monospace;
+}
+
+:root {
+  --joy-palette-primary-solidBg: #7346cc;
+}

@@ -1,143 +1,93 @@
-import { clsx } from 'clsx';
-import type { ComponentProps, ForwardedRef } from 'react';
-import { forwardRef, useContext, useMemo } from 'react';
-import { twMerge } from '../base/alias';
-import { marginBlock, marginInline } from '../base/conditional';
+"use client";
+import * as React from "react";
+import clsx from "clsx";
+import { unstable_capitalize as capitalize } from "@mui/utils";
+import type { OverridableComponent } from "@mui/types";
+import RowListContext from "./RowListContext.js";
+import ComponentListContext from "./ComponentListContext.js";
+import useSlot from "../internal/useSlot.js";
+import { slotClasses } from "../internal/classes.js";
 import type {
-  ReactTags,
-  DynamicComponentProps,
-  Difference,
-  GeneratorInput,
-} from '../base/types';
-import { isTailwindVersion4, excludeClassName } from '../base/utils';
-import { Divider } from './Divider';
-import { RowListContext, ComponentListContext } from './List';
+  ListDividerProps,
+  ListDividerOwnerState,
+  ListDividerTypeMap,
+} from "./ListDividerProps.js";
 
-function listDividerRootVariants(props?: {
-  isTailwind4?: boolean;
-  inset?: 'context' | 'gutter' | 'startDecorator' | 'startContent';
-  row?: boolean;
-}) {
-  const { isTailwind4 = false, inset = 'context', row = false } = props ?? {};
-
-  return twMerge(
-    clsx([
-      'tj-list-divider-root group/tj-list-divider',
-      inset === 'context' && '[--Divider-inset:calc(-1*var(--List-padding))]',
-      row
-        ? [
-            marginInline(isTailwind4, 'var(--ListDivider-gap)'),
-            inset === 'gutter' &&
-              marginBlock(isTailwind4, 'var(--ListItem-paddingY)'),
-            '[&:not([data-first-child])]:ms-[calc(var(--List-gap)+var(--ListDivider-gap))]',
-          ]
-        : [
-            '[&:not([data-first-child])]:[margin-block-start:calc(var(--List-gap)+var(--ListDivider-gap))]',
-            '[margin-block-end:var(--ListDivider-gap)]',
-            inset === 'gutter' && [
-              'ms-[var(--ListItem-paddingLeft)]',
-              'me-[var(--ListItem-paddingRight)]',
-            ],
-            inset === 'startDecorator' && 'ms-[var(--ListItem-paddingLeft)]',
-            inset === 'startContent' &&
-              'ms-[calc(var(--ListItem-paddingLeft)+var(--ListItemDecorator-size))]',
-          ],
-    ]),
-  );
-}
-
-type ListDividerRootVariants = {
-  inset?: 'context' | 'gutter' | 'startDecorator' | 'startContent';
-  orientation?: 'horizontal' | 'vertical';
-} & {
-  slotProps?: {
-    root?: ComponentProps<'li'>;
+const useUtilityClasses = (ownerState: ListDividerOwnerState) => {
+  const { orientation, inset } = ownerState;
+  const slots = {
+    root: [
+      "root",
+      orientation,
+      // `insetContext` class is already produced by Divider
+      inset && inset !== "context" && `inset${capitalize(inset)}`,
+    ],
   };
+
+  return slotClasses("ListDivider", slots);
 };
 
-type ListDividerRootProps<T extends ReactTags> = Difference<
-  DynamicComponentProps<T>,
-  ListDividerRootVariants
-> &
-  ListDividerRootVariants;
+const ListDivider = React.forwardRef(function ListDivider(inProps, ref) {
+  const props = inProps as ListDividerProps;
 
-function ListDividerRoot<T extends ReactTags = 'li'>(
-  {
-    // ---- non-passing props ----
-    // non-base variants
+  const row = React.useContext(RowListContext);
+  const listComponent = React.useContext(ComponentListContext);
+
+  const {
+    component: componentProp,
+    role: roleProp,
     className,
-    inset = 'context',
-    orientation,
-
-    // slot props
-    slotProps = {},
-
-    // others
-    component,
     children,
-    ...otherProps
-    // ---------------------------
-  }: ListDividerRootProps<T>,
-  ref: ForwardedRef<unknown>,
-) {
-  const rowList = useContext(RowListContext);
-  const componentList = useContext(ComponentListContext);
-  const slotPropsWithoutClassName = useMemo(
-    () => excludeClassName(slotProps),
-    [slotProps],
-  );
+    inset = "context",
+    orientation: orientationProp,
+    slots = {},
+    slotProps = {},
+    ...other
+  } = props;
 
-  const [listElement] = componentList?.split(':') || ['', ''];
+  const [listElement] = listComponent?.split(":") || ["", ""];
+  const component =
+    componentProp ||
+    (listElement && !listElement.match(/^(ul|ol|menu)$/) ? "div" : "li");
+  const role = roleProp || (component === "li" ? "separator" : undefined);
 
-  const refinedComponent: ReactTags =
-    component ||
-    (listElement && !listElement.match(/^(ul|ol|menu)$/) ? 'div' : 'li');
-  const refinedRole =
-    otherProps.role || (refinedComponent === 'li' ? 'separator' : undefined);
-  const refinedOrientation =
-    orientation || (rowList ? 'vertical' : 'horizontal');
+  const orientation = orientationProp || (row ? "vertical" : "horizontal");
+  const ownerState = {
+    ...props,
+    inset,
+    row,
+    orientation,
+    component,
+    role,
+  };
 
-  return (
-    // @ts-expect-error
-    <Divider
-      component={refinedComponent}
-      ref={ref}
-      className={twMerge(
-        listDividerRootVariants({
-          isTailwind4: isTailwindVersion4(),
-          inset,
-          row: Boolean(rowList),
+  const classes = useUtilityClasses(ownerState);
+  const externalForwardedProps = { ...other, component, slots, slotProps };
+
+  const [SlotRoot, rootProps] = useSlot("root", {
+    ref,
+    className: clsx(
+      classes.root,
+      className,
+      "tj-Divider-root",
+      row && "tj-row",
+      Boolean(children) && "tj-withChildren",
+      inset === "context" && "tj-insetContext",
+    ),
+    elementType: "li",
+    externalForwardedProps,
+    ownerState,
+    additionalProps: {
+      role,
+      ...(role === "separator" &&
+        orientation === "vertical" && {
+          // The implicit aria-orientation of separator is 'horizontal'
+          // https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Roles/separator_role
+          "aria-orientation": "vertical",
         }),
-        slotProps.root?.className ?? '',
-      )}
-      role={refinedRole}
-      aria-orientation={
-        refinedRole === 'separator' && refinedOrientation === 'vertical'
-          ? 'vertical'
-          : undefined
-      }
-      orientation={refinedOrientation}
-      {...otherProps}
-      {...(slotPropsWithoutClassName.root ?? {})}
-    >
-      {children}
-    </Divider>
-  );
-}
-
-export const ListDivider = forwardRef(ListDividerRoot) as <
-  T extends ReactTags = 'li',
->(
-  props: ListDividerRootProps<T> & { ref?: ForwardedRef<unknown> },
-) => JSX.Element;
-
-export const generatorInputs: GeneratorInput[] = [
-  {
-    generatorFn: listDividerRootVariants,
-    variants: {
-      isTailwind4: [false, true],
-      inset: ['context', 'gutter', 'startDecorator', 'startContent'],
-      row: [false, true],
     },
-  },
-];
+  });
+
+  return <SlotRoot {...rootProps}>{children}</SlotRoot>;
+}) as OverridableComponent<ListDividerTypeMap>;
+export default ListDivider;
