@@ -27,7 +27,7 @@
   ],
   "types": "./dist/index.d.ts",
   "bin": {
-    "tailwind-joy": "./bin/tailwind-joy.js"
+    "tailwind-joy": "bin/tailwind-joy.js"
   },
   "exports": {
     ".": {
