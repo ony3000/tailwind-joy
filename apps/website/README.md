@@ -59,5 +59,30 @@ Browser tests default to Chrome. To use Playwright Chromium, run
 Set the project root to `apps/website`, include source files outside the root,
 and use Node.js 24 and the repository's pinned pnpm version. `vercel.json`
 runs `pnpm run build`, serves `dist/` and redirects retired icon helpers.
-Keep `site` in `src/catalog.ts` aligned with the production domain. The build
-also retains `/sitemap.xml` as an alias for the sitemap index.
+Local and Vercel builds use `https://tailwind-joy.vercel.app` for canonical
+URLs. Both hosts retain `/sitemap.xml` as an alias for the sitemap index.
+
+## Deploy on Cloudflare Pages
+
+Connect the GitHub repository to the `tailwind-joy` Pages project. Enable
+automatic production deployments for `master` and include only `dev` under
+**Custom branches** for previews. Use the repository root, build system v3,
+Node.js from `.nvmrc`, and the following settings for both environments.
+
+- Set `PNPM_VERSION=10.14.0` and `SKIP_DEPENDENCY_INSTALL=1`.
+- Run `pnpm --filter website... install --frozen-lockfile && pnpm build:website`
+  to install the site and its workspace dependencies and build the docs.
+- Serve `apps/website/dist`.
+
+`scripts/deployment.ts` uses the Pages branch to select a stable URL for
+bookmarks, language links and sitemaps. The production build adds
+`X-Robots-Tag: noindex` on `tailwind-joy.pages.dev`. Pages supplies this header
+on `dev.tailwind-joy.pages.dev` and other preview URLs. Pagefind works on both.
+The build converts the redirects in `vercel.json` to Pages rules.
+
+Reproduce either Pages build locally from the repository root.
+
+```sh
+CF_PAGES=1 CF_PAGES_BRANCH=dev pnpm build:website
+CF_PAGES=1 CF_PAGES_BRANCH=master pnpm build:website
+```

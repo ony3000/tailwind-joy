@@ -12,17 +12,20 @@ import {
   guides,
   languages,
   prefix,
-  site,
   topics,
 } from "../src/catalog.ts";
 import type { API } from "../src/reference/metadata.ts";
+import { getDeployment } from "./deployment.ts";
 
 interface Page {
   links: Set<string>;
   ids: Set<string>;
   lang?: string;
   redirect?: string;
+  canonical?: string;
+  ogUrl?: string;
 }
+const { site, files } = getDeployment(process.env);
 const read = (path: string) => readFileSync(path, "utf8");
 const apis: Record<string, API> = JSON.parse(read("src/generated/api.json"));
 const pages = new Map<string, Page>();
@@ -49,12 +52,21 @@ for (const file of readdirSync("dist", { recursive: true, encoding: "utf8" })) {
         page.ids.add(attrs.id);
       }
       if (node.tagName === "a" && attrs.href) page.links.add(attrs.href);
+      if (node.tagName === "link" && attrs.rel === "canonical")
+        page.canonical = attrs.href;
+      if (node.tagName === "link" && attrs.hreflang)
+        assert.equal(new URL(attrs.href).origin, site, `hreflang at ${path}`);
+      if (node.tagName === "meta" && attrs.property === "og:url")
+        page.ogUrl = attrs.content;
       if (node.tagName === "meta" && attrs["http-equiv"] === "refresh")
         page.redirect = attrs.content.split("url=")[1];
     }
     if ("childNodes" in node) node.childNodes.forEach(visit);
   }
   visit(parse(html));
+  const url = site + (page.redirect ?? path.replace(/\/404\.html$/, "/404/"));
+  assert.equal(page.canonical, url, `canonical at ${path}`);
+  if (!page.redirect) assert.equal(page.ogUrl, url, `og:url at ${path}`);
   pages.set(path, page);
 }
 
@@ -136,6 +148,8 @@ writeFileSync(
   "dist/robots.txt",
   `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap-index.xml\n`,
 );
+for (const [name, content] of Object.entries(files))
+  writeFileSync("dist/" + name, content);
 console.log(
   `Checked ${pages.size} HTML files, local links, API anchors, ${legacy.length} legacy paths and ${indexed.length} sitemap entries.`,
 );
