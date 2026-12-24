@@ -16,6 +16,16 @@ export default defineConfig({
     starlight({
       title: "Tailwind Joy",
       favicon: "/logo.svg",
+      head: [
+        {
+          tag: "link",
+          attrs: {
+            rel: "apple-touch-icon",
+            sizes: "180x180",
+            href: "/apple-touch-icon.png",
+          },
+        },
+      ],
       expressiveCode: { defaultProps: { wrap: true } },
       credits: false,
       social: [
