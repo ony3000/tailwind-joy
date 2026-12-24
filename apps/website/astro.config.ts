@@ -2,11 +2,12 @@ import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 import starlight from "@astrojs/starlight";
 import tailwindcss from "@tailwindcss/vite";
-import { sidebar, site } from "./src/catalog";
+import { getDeployment } from "./scripts/deployment";
+import { sidebar } from "./src/catalog";
 import { redirects } from "./vercel.json";
 
 export default defineConfig({
-  site,
+  site: getDeployment(process.env).site,
   output: "static",
   // Also generate redirect HTML when the build is hosted without Vercel.
   redirects: Object.fromEntries(

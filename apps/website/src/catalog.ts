@@ -1,4 +1,3 @@
-export const site = "https://tailwind-joy.vercel.app";
 export type Lang = "en" | "ko";
 export const languages = ["en", "ko"] as const;
 export const prefix = (lang: Lang) => (lang === "ko" ? "/ko" : "");
