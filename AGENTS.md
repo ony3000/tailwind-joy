@@ -40,3 +40,5 @@ This branch has no test suite, configured runner, or coverage threshold. Earlier
 ## Pull Requests
 
 Fill in the **Summary** section of `.github/pull_request_template.md`. Explain what changed and why, link related issues when applicable, and include screenshots for visible UI changes.
+
+If an AI agent opens a pull request, name the agent on the last line of the pull request description.
