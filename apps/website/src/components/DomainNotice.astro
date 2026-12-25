@@ -1,0 +1,160 @@
+---
+import { Icon } from "@astrojs/starlight/components";
+
+const ko = Astro.locals.starlightRoute.lang === "ko";
+const destination = "tailwind-joy.pages.dev";
+---
+
+<div
+  id="domain-notice"
+  data-host={Astro.site?.hostname}
+  data-pagefind-ignore
+  role="note"
+  hidden
+>
+  <Icon name="information" size="1rem" />
+  <p>
+    {ko ? "문서 사이트 주소가 " : "The documentation site is moving to "}
+    <a href={`https://${destination}`} translate="no">
+      {destination}
+    </a>
+    {ko ? "로 변경될 예정입니다." : "."}
+  </p>
+  <button
+    type="button"
+    aria-label={ko ? "주소 변경 안내 닫기" : "Dismiss site move notice"}
+  >
+    <Icon name="close" size="1.125rem" />
+  </button>
+</div>
+
+<script is:inline>
+  // Reserve the space before the browser scrolls to a deep link. Local and
+  // preview builds share Vercel's site URL, so check the actual host too.
+  (() => {
+    const notice = document.getElementById("domain-notice");
+    if (location.hostname !== notice.dataset.host) return;
+
+    const key = "tailwind-joy:domain-notice-dismissed";
+    function dismissed() {
+      try {
+        return sessionStorage.getItem(key) === "1";
+      } catch {
+        return false;
+      }
+    }
+    if (dismissed()) return;
+
+    const link = notice.querySelector("a");
+    function syncLink() {
+      link.href =
+        link.origin + location.pathname + location.search + location.hash;
+    }
+
+    const root = document.documentElement;
+    function measure() {
+      const height = notice.getBoundingClientRect().height + "px";
+      if (root.style.getPropertyValue("--notice-height") === height) return;
+      root.style.setProperty("--notice-height", height);
+      // Starlight remeasures the header for its active TOC item on resize.
+      window.dispatchEvent(new Event("resize"));
+    }
+    const observer = new ResizeObserver(measure);
+    function hide() {
+      observer.disconnect();
+      notice.hidden = true;
+      root.style.removeProperty("--notice-height");
+      window.dispatchEvent(new Event("resize"));
+    }
+
+    syncLink();
+    notice.hidden = false;
+    measure();
+    observer.observe(notice);
+    window.addEventListener("hashchange", syncLink);
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      if (dismissed()) hide();
+      else syncLink();
+    });
+    notice.querySelector("button").addEventListener("click", () => {
+      hide();
+      try {
+        sessionStorage.setItem(key, "1");
+      } catch {
+        // Closing still works for this page when browser storage is blocked.
+      }
+    });
+  })();
+</script>
+
+<style>
+  #domain-notice:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-block-start: var(--sl-nav-pad-y);
+    margin-inline: calc(-1 * var(--sl-nav-pad-x));
+    padding: 0.625rem var(--sl-nav-pad-x);
+    border-top: 1px solid var(--line);
+    background: var(--sl-color-accent-low);
+    color: var(--ink);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  @media (width < 50rem) {
+    /* The header reserves room for the menu button on its first row only. */
+    :global([data-has-sidebar]) #domain-notice:not([hidden]) {
+      margin-inline-end: calc(
+        -1 *
+          (var(--sl-nav-pad-x) + var(--sl-nav-gap) + var(--sl-menu-button-size))
+      );
+    }
+  }
+  #domain-notice > :global(svg) {
+    flex: none;
+    align-self: flex-start;
+    margin-top: 0.15rem;
+    color: var(--sl-color-accent-high);
+  }
+  @media (width <= 22rem) {
+    #domain-notice > :global(svg) {
+      display: none;
+    }
+  }
+  p {
+    min-width: 0;
+    text-wrap: pretty;
+  }
+  a {
+    display: inline-block;
+    max-width: 100%;
+    color: var(--sl-color-accent-high);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+  }
+  button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.625rem -0.625rem -0.625rem 0;
+    background: transparent;
+    color: inherit;
+    border: 0;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    outline-offset: -0.2rem;
+  }
+  button:hover {
+    background: color-mix(
+      in srgb,
+      var(--sl-color-accent-high) 10%,
+      transparent
+    );
+  }
+</style>
