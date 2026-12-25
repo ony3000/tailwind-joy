@@ -3,6 +3,7 @@ import Search from "@astrojs/starlight/components/Search.astro";
 import ThemeSelect from "@astrojs/starlight/components/ThemeSelect.astro";
 import LanguageSelect from "@astrojs/starlight/components/LanguageSelect.astro";
 import SocialIcons from "@astrojs/starlight/components/SocialIcons.astro";
+import DomainNotice from "./DomainNotice.astro";
 const { lang, siteTitleHref, hasSidebar } = Astro.locals.starlightRoute;
 const ko = lang === "ko";
 const base = ko ? "/ko" : "";
@@ -47,6 +48,7 @@ const items = [
     <LanguageSelect />
   </div>
 </div>
+{Astro.site?.hostname === "tailwind-joy.vercel.app" && <DomainNotice />}
 <script>
   // Starlight renders the fixed header and the mobile menu as siblings.
   // Let Modal and Drawer compensate both for the missing scrollbar.
@@ -78,7 +80,7 @@ const items = [
     align-items: center;
   }
   .mast {
-    height: 100%;
+    height: calc(100% - var(--notice-height, 0px));
     gap: 1.35rem;
     color: var(--muted);
     max-width: 105rem;
