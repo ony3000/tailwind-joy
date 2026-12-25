@@ -2,6 +2,8 @@
 
 Tailwind Joy provides 79 [Joy UI](https://mui.com/joy-ui/getting-started/) components for React 19 and Tailwind CSS 4. It ships ES modules, TypeScript declarations and a precompiled stylesheet. The app supplies the font and global styles.
 
+Explore the [documentation](https://tailwind-joy.pages.dev/) for guides, interactive demos, and the API reference.
+
 ## Get started
 
 In a React 19 app with Tailwind CSS 4 configured, install the library.

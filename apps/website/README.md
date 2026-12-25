@@ -60,7 +60,9 @@ Set the project root to `apps/website`, include source files outside the root,
 and use Node.js 24 and the repository's pinned pnpm version. `vercel.json`
 runs `pnpm run build`, serves `dist/` and redirects retired icon helpers.
 Local and Vercel builds use `https://tailwind-joy.vercel.app` for canonical
-URLs. Both hosts retain `/sitemap.xml` as an alias for the sitemap index.
+URLs. Vercel sends `X-Robots-Tag: noindex` on every path. Keep crawling
+enabled in `robots.txt` so search engines can read this header. Direct links
+and Pagefind search continue to work on both hosts.
 
 ## Deploy on Cloudflare Pages
 
@@ -75,10 +77,12 @@ Node.js from `.nvmrc`, and the following settings for both environments.
 - Serve `apps/website/dist`.
 
 `scripts/deployment.ts` uses the Pages branch to select a stable URL for
-bookmarks, language links and sitemaps. The production build adds
-`X-Robots-Tag: noindex` on `tailwind-joy.pages.dev`. Pages supplies this header
-on `dev.tailwind-joy.pages.dev` and other preview URLs. Pagefind works on both.
-The build converts the redirects in `vercel.json` to Pages rules.
+bookmarks, language links and sitemaps. Only `https://tailwind-joy.pages.dev`
+should appear in search results. The production build scopes `noindex` to
+deployment URLs such as `<hash>.tailwind-joy.pages.dev` in `_headers`. Pages
+supplies `noindex` on `dev.tailwind-joy.pages.dev` and other previews.
+The build copies only the redirects from `vercel.json` into Pages rules.
+Both hosts retain `/sitemap.xml` as an alias for the sitemap index.
 
 Reproduce either Pages build locally from the repository root.
 

@@ -2,6 +2,7 @@
   "name": "tailwind-joy",
   "version": "1.0.0",
   "description": "React component library that styles the components of Joy UI in the Tailwind CSS way.",
+  "homepage": "https://tailwind-joy.pages.dev/",
   "keywords": [
     "react",
     "react-component",
