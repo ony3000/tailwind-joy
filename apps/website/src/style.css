@@ -45,6 +45,19 @@
 html[data-has-hero] {
   --sl-nav-pad-x: clamp(1.25rem, 5vw, 4rem);
 }
+/* Keep Starlight's responsive first row, including the mobile menu button.
+   Its page frame, sidebars and table of contents need both rows. */
+html:has(#domain-notice:not([hidden])) {
+  --mast-height: var(--sl-nav-height);
+  --header-height: calc(var(--mast-height) + var(--notice-height));
+  scroll-padding-top: calc(
+    1.5rem + var(--header-height) + var(--sl-mobile-toc-height)
+  );
+
+  .page {
+    --sl-nav-height: var(--header-height);
+  }
+}
 @media (width < 50rem) {
   /* Apply scroll lock padding to the container without shrinking the button. */
   nav.sidebar {
@@ -54,7 +67,7 @@ html[data-has-hero] {
     z-index: var(--sl-z-index-navbar);
     display: flex;
     align-items: center;
-    height: var(--sl-nav-height);
+    height: var(--mast-height, var(--sl-nav-height));
   }
   .sidebar .sl-menu-button {
     position: static;
