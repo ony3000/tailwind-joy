@@ -10,8 +10,10 @@ export function getDeployment(env: NodeJS.ProcessEnv) {
   if (branch !== "master" && branch !== "dev")
     throw new Error(`Unsupported Pages branch: ${branch}`);
 
-  // Pages already sends noindex on previews, including the dev branch alias.
-  if (branch === "master") files._headers = "/*\n  X-Robots-Tag: noindex\n";
+  // Index the stable production URL only. Pages already excludes previews.
+  if (branch === "master")
+    files._headers =
+      "https://:hash.tailwind-joy.pages.dev/*\n  X-Robots-Tag: noindex\n";
   files._redirects = vercel.redirects
     .flatMap(({ source, destination, permanent }) =>
       [source, source + "/"].map(
