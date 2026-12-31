@@ -81,8 +81,12 @@ bookmarks, language links and sitemaps. Only `https://tailwind-joy.pages.dev`
 should appear in search results. The production build scopes `noindex` to
 deployment URLs such as `<hash>.tailwind-joy.pages.dev` in `_headers`. Pages
 supplies `noindex` on `dev.tailwind-joy.pages.dev` and other previews.
-The build copies only the redirects from `vercel.json` into Pages rules.
+Both Pages builds copy the legacy redirects from `vercel.json`.
 Both hosts retain `/sitemap.xml` as an alias for the sitemap index.
+
+Only the Pages `master` build adds the Google Search Console verification file.
+Its `200` rule in `_redirects` serves the requested `.html` URL directly.
+Keep the file available after verification so Google can recheck ownership.
 
 Reproduce either Pages build locally from the repository root.
 

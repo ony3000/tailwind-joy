@@ -36,11 +36,24 @@ test("Pages permits indexing on the production domain and excludes deployment UR
   expect(preview.files).not.toHaveProperty("_headers");
 });
 
+test("only Pages production serves Google's verification file without a redirect", () => {
+  const production = getDeployment({ ...pages, CF_PAGES_BRANCH: "master" });
+  const preview = getDeployment({ ...pages, CF_PAGES_BRANCH: "dev" });
+  const name = "googlebb4826ae0898a82d";
+  const file = `${name}.html`;
+  expect(production.files[file]).toBe(`google-site-verification: ${file}`);
+  expect(production.files._redirects.split("\n")).toContain(
+    `/${file} /${name} 200`,
+  );
+  expect(preview.files[file]).toBeUndefined();
+  expect(preview.files._redirects).not.toContain(name);
+});
+
 test("Pages keeps the legacy redirects on both branches", () => {
   const production = getDeployment({ ...pages, CF_PAGES_BRANCH: "master" });
   const preview = getDeployment({ ...pages, CF_PAGES_BRANCH: "dev" });
-  expect(preview.files._redirects).toBe(production.files._redirects);
-  const rules = production.files._redirects.trim().split("\n");
+  expect(production.files._redirects).toContain(preview.files._redirects);
+  const rules = preview.files._redirects.trim().split("\n");
   for (const source of [
     "/docs/components/icon-adapter",
     "/docs/utils/icon-class",
